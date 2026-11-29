@@ -13,6 +13,21 @@ const localFile = path.join(process.cwd(), '.data', 'advent-calendar.json');
 let localCache = null;
 let localReady = false;
 const ADVENT_ROLE_ID = '804382163536576616';
+const DAY_ONE_EXCLUDED_NAMES = [
+  'LEA SHADES',
+  'STEFANO RAVIOLI',
+  'FANE MILICA',
+  'LUPU OVIDIU',
+  'VLAD STOICA',
+  'FRANARU VASILE',
+  'MIHAI MACELARU',
+  'BAROS ANDREI',
+  'MARIUS MARK',
+  'SHADES ANTONIO',
+  'XENDER NDC',
+  'MIHAIL PARVU',
+  'ERWIN MORETTI'
+];
 
 export const ADVENT_PRIZES = [
   'ISU',
@@ -98,6 +113,38 @@ async function readMembers() {
     /^\d+$/.test(String(row[19] || '').trim()) &&
     String(row[3] || '').trim()
   );
+}
+
+function normalizeAdventName(value = '') {
+  return String(value)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toUpperCase();
+}
+
+function isDayOneExcludedParticipant(participant) {
+  const name = normalizeAdventName(participant?.name);
+  if (DAY_ONE_EXCLUDED_NAMES.includes(name)) return true;
+  const callsign = callsignNumber(participant?.callsign);
+  if ((callsign >= 400 && callsign <= 499)
+    || (callsign >= 500 && callsign <= 599)
+    || (callsign >= 600 && callsign <= 699)) return true;
+  const rank = normalizeAdventName(participant?.rank);
+  if (/(^|[^0-9])(400|500|600)([^0-9]|$)/.test(rank)) return true;
+  return false;
+}
+
+const ONE_WIN_ONLY_DAYS = new Set([9, 18, 24]);
+
+function adventWinnerKey(participant) {
+  if (!participant) return '';
+  const discordId = String(participant.discordId || '').trim();
+  if (discordId) return `discord:${discordId}`;
+  const callsign = callsignNumber(participant.callsign);
+  if (callsign) return `callsign:${callsign}`;
+  return `name:${normalizeAdventName(participant.name)}`;
 }
 
 async function loadLocal() {
@@ -191,16 +238,37 @@ export async function sweepAdventDraws(now = new Date()) {
   const hourReached = date.hour > 21 || (date.hour === 21 && date.minute >= 0);
   if (!hourReached) return [];
   const results = [];
+  const repeatWinnerKeys = new Set();
   for (let day = 1; day <= date.day; day++) {
     const state = await readState(date.year, day);
-    if (!state.winner && state.participants.length) {
-      const winner = state.participants[randomInt(state.participants.length)];
+    let eligibleParticipants = state.participants;
+    if (day === 1) {
+      eligibleParticipants = eligibleParticipants.filter(participant => !isDayOneExcludedParticipant(participant));
+    } else if (ONE_WIN_ONLY_DAYS.has(day)) {
+      eligibleParticipants = eligibleParticipants.filter(participant =>
+        !repeatWinnerKeys.has(adventWinnerKey(participant))
+      );
+    }
+    const currentWinnerInvalid =
+      (day === 1 && state.winner && isDayOneExcludedParticipant(state.winner))
+      || (ONE_WIN_ONLY_DAYS.has(day) && state.winner && repeatWinnerKeys.has(adventWinnerKey(state.winner)));
+    if ((!state.winner || currentWinnerInvalid) && eligibleParticipants.length) {
+      const winner = eligibleParticipants[randomInt(eligibleParticipants.length)];
       state.winner = { ...winner };
       state.drawnAt = now.toISOString();
+      state.notified = false;
+      await writeState(state);
+    } else if (currentWinnerInvalid && !eligibleParticipants.length) {
+      state.winner = null;
+      state.drawnAt = null;
+      state.notified = false;
       await writeState(state);
     }
     if (state.winner && !state.notified) {
       await sendAdventWinnerWebhook(state);
+    }
+    if (ONE_WIN_ONLY_DAYS.has(day) && state.winner) {
+      repeatWinnerKeys.add(adventWinnerKey(state.winner));
     }
     results.push(state);
   }
@@ -322,7 +390,8 @@ export default async function handler(req, res) {
     state.participants.push({
       discordId: requesterId,
       name: String(member[3] || '').trim(),
-      callsign: String(member[2] || '').trim()
+      callsign: String(member[2] || '').trim(),
+      rank: String(member[4] || '').trim()
     });
     await writeState(state);
     return json(res, 200, { success: true, registered: true, participantCount: state.participants.length, day });
