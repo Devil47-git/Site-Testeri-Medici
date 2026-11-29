@@ -2,11 +2,7 @@
     "functions":  {
                       "api/**/*.js":  {
                                           "maxDuration":  30,
-                                          "includeFiles":  "assets/guide/**"
-                                      },
-                      "api/test-definitions.js":  {
-                                          "maxDuration":  30,
-                                          "includeFiles":  "tests.js"
+                                          "includeFiles":  "assets/guide/**,tests.js"
                                       }
                   },
     "crons":  [
