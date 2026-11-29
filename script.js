@@ -1911,39 +1911,34 @@ function openAttendanceEditDialog(targetDiscordId, entryStart) {
 }
 function openAttendanceSyncConfirmDialog(dateKey) {
   return new Promise(resolve => {
-    document.querySelector('#attendance-sync-dialog')?.remove();
+    document.querySelector('#attendance-sync-modal')?.remove();
     const dayIndex = attendanceDayIndex(dateKey);
     const dayName = ATTENDANCE_DAYS[dayIndex] || '';
     const formattedDate = new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(`${dateKey}T12:00:00Z`));
-    const dialog = document.createElement('dialog');
-    dialog.id = 'attendance-sync-dialog';
-    dialog.className = 'attendance-edit-dialog attendance-sync-dialog';
-    dialog.innerHTML = `<form method="dialog" class="attendance-edit-form attendance-sync-form"><div class="attendance-sync-head"><span class="attendance-sync-badge" aria-hidden="true">📊</span><div><p class="eyebrow">SINCRONIZARE DOCUMENT</p><h3>Confirmi sincronizarea pontajelor?</h3></div></div><div class="attendance-sync-date-pill"><span>Zi selectată</span><strong>${escapeHtml(dayName ? `${dayName}, ${formattedDate}` : formattedDate)}</strong></div><p class="attendance-cancel-description">Pontajele din această zi vor fi scrise în fila <strong>EVIDENTA ACTIVITATE</strong> din Google Sheets.</p><ul class="attendance-sync-rules"><li>Membrii fără pontaj în ziua selectată vor primi <strong>0</strong>.</li><li>Valorile existente de tip <strong>60+</strong> vor deveni <strong>60+0</strong> (sau cu minutele aferente).</li></ul><div class="attendance-edit-actions"><button type="button" class="outline" data-sync-cancel>Renunță</button><button type="submit" class="primary">Sincronizează documentul</button></div></form>`;
-    document.body.append(dialog);
+    const backdrop = document.createElement('div');
+    backdrop.id = 'attendance-sync-modal';
+    backdrop.className = 'modal-backdrop open';
+    backdrop.innerHTML = `<div class="modal attendance-sync-modal" role="dialog" aria-modal="true" aria-labelledby="attendance-sync-title"><button class="close" type="button" aria-label="Închide" data-sync-cancel>×</button><p class="eyebrow">SINCRONIZARE DOCUMENT</p><h2 id="attendance-sync-title">Confirmi sincronizarea?</h2><p class="muted attendance-sync-subtitle">Pontajele din această zi vor fi scrise în fila <strong>EVIDENTA ACTIVITATE</strong> din Google Sheets.</p><div class="attendance-sync-date-pill"><span>Zi selectată</span><strong>${escapeHtml(dayName ? `${dayName}, ${formattedDate}` : formattedDate)}</strong></div><ul class="attendance-sync-rules"><li>Membrii fără pontaj în ziua selectată vor primi <strong>0</strong>.</li><li>Valorile existente de tip <strong>60+</strong> vor deveni <strong>60+0</strong> (sau cu minutele aferente).</li></ul><div class="attendance-sync-actions"><button type="button" class="outline" data-sync-cancel>Renunță</button><button type="button" class="primary" data-sync-confirm>Sincronizează documentul</button></div></div>`;
+    document.body.append(backdrop);
     let settled = false;
+    const onKeyDown = event => {
+      if (event.key === 'Escape') finish(false);
+    };
     const finish = confirmed => {
       if (settled) return;
       settled = true;
-      dialog.close();
-      dialog.remove();
+      document.removeEventListener('keydown', onKeyDown);
+      backdrop.remove();
       resolve(confirmed);
     };
-    dialog.addEventListener('close', () => {
-      dialog.remove();
-      if (!settled) {
-        settled = true;
-        resolve(false);
-      }
+    document.addEventListener('keydown', onKeyDown);
+    backdrop.addEventListener('click', event => {
+      if (event.target === backdrop) finish(false);
     });
-    dialog.addEventListener('click', event => {
-      if (event.target === dialog) finish(false);
-    });
-    dialog.querySelector('[data-sync-cancel]').addEventListener('click', () => finish(false));
-    dialog.querySelector('form').addEventListener('submit', event => {
-      event.preventDefault();
-      finish(true);
-    });
-    dialog.showModal();
+    backdrop.querySelectorAll('[data-sync-cancel]').forEach(button => button.addEventListener('click', () => finish(false)));
+    const confirmButton = backdrop.querySelector('[data-sync-confirm]');
+    confirmButton.addEventListener('click', () => finish(true));
+    confirmButton.focus();
   });
 }
 async function syncSelectedAttendanceDay() {
