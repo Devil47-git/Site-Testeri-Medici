@@ -19,6 +19,16 @@ const BONUS_SYNC_KEY_PREFIX = 'site-testeri-medici:bonus-hr-sync';
 const ATTENDANCE_DOCS_SYNC_COOLDOWN_SECONDS = 60;
 const attendanceRedis = new SupabaseKV();
 
+function parseStoredValue(value, fallback = null) {
+  if (value == null) return fallback;
+  if (typeof value === 'object') return value;
+  if (typeof value !== 'string') return fallback;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return fallback;
+  }
+}
 function json(res, status, body) { return res.status(status).json(body); }
 export function attendanceTypesForFunctionIds(functionIds) {
   return attendanceTypesForFunctions(Array.isArray(functionIds) ? functionIds.join('|') : '');
@@ -119,8 +129,8 @@ async function sendBonusPeriodSummary(index) {
     const events = await attendanceRedis.command('SMEMBERS', bonusPeriodSyncKey(index));
     const counts = new Map();
     for (const value of events) {
-      const event = JSON.parse(value);
-      if (!event.discordId) continue;
+      const event = parseStoredValue(value);
+      if (!event?.discordId) continue;
       const current = counts.get(event.discordId) || { rank: event.rank, name: event.name, count: 0 };
       current.count += 1;
       counts.set(event.discordId, current);
@@ -503,11 +513,10 @@ export async function writeAttendanceToSheet(sheets, memberName, dateKey, minute
 }
 export async function writeDepartmentAttendanceToSheet(sheets, members, entries, dateKey) {
   const [sourceResult, targetResult, callsignResult] = await Promise.all([
-    sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: TEST_PONTAJE_RANGE }),
+    sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: TEST_PONTAJE_RANGE }).catch(() => ({ data: { values: [] } })),
     sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: attendanceSheetNamesRange() }),
     sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: `'${attendanceSheetTitle()}'!B1:B400` })
   ]);
-  const sourceNames = new Set((sourceResult.data.values || []).map(row => normalizedName(row[0])).filter(Boolean));
   const targetRows = new Map();
   const callsigns = callsignResult.data.values || [];
   (targetResult.data.values || []).forEach((row, index) => {
@@ -522,19 +531,13 @@ export async function writeDepartmentAttendanceToSheet(sheets, members, entries,
     range: attendanceSheetColumnRange(dayColumn, 1, 400)
   })).data.values || [];
   const membersByName = new Map(members.map(member => [normalizedName(member.name), member]));
-  const targetNames = targetResult.data.values || [];
   const updates = [...targetRows].flatMap(([name, rowNumber]) => {
     const member = membersByName.get(name);
-    if (rowNumber === null) {
-      if (member && attendanceHasEntryOnDate(entries[member.discordId], dateKey)) throw new Error(`Numele ${member.name} apare de mai multe ori în EVIDENTA ACTIVITATE.`);
-      return [];
-    }
-    const memberName = String(targetNames[rowNumber - 1]?.[0] || '').trim();
+    if (rowNumber === null) return [];
     const callsign = callsignNumber(callsigns[rowNumber - 1]?.[0]);
     if (hasExcludedAttendanceCallsign(callsign)) return [];
     const memberEntries = member ? entries[member.discordId] : [];
     const hasEntry = attendanceHasEntryOnDate(memberEntries, dateKey);
-    if (hasEntry && !sourceNames.has(name)) throw new Error(`Persoana ${memberName} nu a fost găsită în fila TEST PONTAJE, coloana D.`);
     const minutes = hasEntry ? attendanceRoundedMinutesForDate(memberEntries, dateKey) : 0;
     const value = attendanceCellUpdate(cellValues[rowNumber - 1]?.[0], minutes);
     return value == null ? [] : [{ range: attendanceSheetCell(dayColumn, rowNumber), values: [[value]] }];
@@ -584,7 +587,7 @@ async function closeExpiredDepartmentEntries(members, now) {
   let closed = 0;
   values.forEach((value, index) => {
     if (!value) return;
-    const data = JSON.parse(value);
+    const data = parseStoredValue(value, []);
     const result = closeExpiredAttendanceEntries(Array.isArray(data) ? data : data?.entries, now);
     if (!result.closed) return;
     closed += result.closed;
@@ -697,34 +700,42 @@ export default async function handler(req, res) {
           }
           return json(res, 200, { success: true, review, sheetUpdated, warning, cooldownSeconds: ATTENDANCE_DOCS_SYNC_COOLDOWN_SECONDS });
         }
-        const sheets = await sheetsClient();
-        const ids = members.map(row => String(row[19] || '').trim());
-        const values = await attendanceRedis.pipeline(ids.map(id => ['GET', redisKey(id)]));
-        const departmentEntries = {};
-        values.forEach((value, index) => {
-          const data = value ? JSON.parse(value) : [];
-          const normalized = closeExpiredAttendanceEntries(Array.isArray(data) ? data : data?.entries, now);
-          departmentEntries[ids[index]] = normalized.entries;
-        });
-        const sheetMembers = members.map(row => ({ discordId: String(row[19] || '').trim(), name: String(row[3] || '').trim() }));
-        const updates = await writeDepartmentAttendanceToSheet(sheets, sheetMembers, departmentEntries, dateKey);
-        let warning = '';
-        if (updates.length) {
-          try {
-            const champion = await attendanceChampionFromSheet(sheets, members, dateKey);
-            await sendHospitalAttendanceWebhook({ requesterId, reviewer: members.find(row => String(row[19] || '').trim() === requesterId), dateKey, ...champion, minutes: Math.max(0, champion.minutes) });
-          } catch (error) {
-            console.error('Hospital attendance webhook failed:', error);
-            warning = 'Evidența a fost actualizată, dar mesajul nu a putut fi trimis în chatul spitalului.';
-          }
-        }
         try {
-          await sendBonusHrSyncLog({ requester, dateKey, now });
+          const sheets = await sheetsClient();
+          const ids = members.map(row => String(row[19] || '').trim());
+          const values = await attendanceRedis.pipeline(ids.map(id => ['GET', redisKey(id)]));
+          const departmentEntries = {};
+          values.forEach((value, index) => {
+            const data = parseStoredValue(value, []);
+            const normalized = closeExpiredAttendanceEntries(Array.isArray(data) ? data : data?.entries, now);
+            departmentEntries[ids[index]] = normalized.entries;
+          });
+          const sheetMembers = members.map(row => ({ discordId: String(row[19] || '').trim(), name: String(row[3] || '').trim() }));
+          const updates = await writeDepartmentAttendanceToSheet(sheets, sheetMembers, departmentEntries, dateKey);
+          let warning = '';
+          if (updates.length) {
+            try {
+              const champion = await attendanceChampionFromSheet(sheets, members, dateKey);
+              await sendHospitalAttendanceWebhook({ requesterId, reviewer: members.find(row => String(row[19] || '').trim() === requesterId), dateKey, ...champion, minutes: Math.max(0, champion.minutes) });
+            } catch (error) {
+              console.error('Hospital attendance webhook failed:', error);
+              warning = 'Evidența a fost actualizată, dar mesajul nu a putut fi trimis în chatul spitalului.';
+            }
+          }
+          try {
+            await sendBonusHrSyncLog({ requester, dateKey, now });
+          } catch (error) {
+            console.error('Bonus HR sync webhook failed:', error);
+            warning = [warning, 'Logul bonusurilor nu a putut fi trimis.'].filter(Boolean).join(' ');
+          }
+          return json(res, 200, { success: true, updated: updates.length, warning, cooldownSeconds: ATTENDANCE_DOCS_SYNC_COOLDOWN_SECONDS });
         } catch (error) {
-          console.error('Bonus HR sync webhook failed:', error);
-          warning = [warning, 'Logul bonusurilor nu a putut fi trimis.'].filter(Boolean).join(' ');
+          console.error('Department attendance document sync failed:', error);
+          const message = String(error?.message || '').includes('service account is not configured')
+            ? 'Sincronizarea cu Google Sheets nu este configurată pe server.'
+            : (error?.message || 'Pontajele nu au putut fi sincronizate în document.');
+          return json(res, 500, { error: message });
         }
-        return json(res, 200, { success: true, updated: updates.length, warning, cooldownSeconds: ATTENDANCE_DOCS_SYNC_COOLDOWN_SECONDS });
       }
       if (action === 'cancel') {
         const targetId = String(req.body?.targetDiscordId || '').trim();
@@ -909,7 +920,7 @@ export default async function handler(req, res) {
       rank: String(row[4] || '').trim()
     }));
     values.forEach((value, index) => {
-      const data = value ? JSON.parse(value) : [];
+      const data = parseStoredValue(value, []);
       const normalized = closeExpiredAttendanceEntries(Array.isArray(data) ? data : data?.entries, now);
       const id = ids[index];
       entries[id] = normalized.entries;
@@ -930,8 +941,10 @@ export default async function handler(req, res) {
       const reviews = await attendanceRedis.pipeline(reviewKeys.map(key => ['GET', key]));
       reviews.forEach((value, index) => {
         if (!value) return;
+        const parsedReview = parseStoredValue(value);
+        if (!parsedReview) return;
         reviewStates[reviewDateKey] ||= {};
-        reviewStates[reviewDateKey][ids[index]] = JSON.parse(value);
+        reviewStates[reviewDateKey][ids[index]] = parsedReview;
       });
     }
     return json(res, 200, { entries, activeEntries, members: departmentMembers, reviewStates, configured: true });

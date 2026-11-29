@@ -1909,9 +1909,47 @@ function openAttendanceEditDialog(targetDiscordId, entryStart) {
   });
   dialog.showModal();
 }
+function openAttendanceSyncConfirmDialog(dateKey) {
+  return new Promise(resolve => {
+    document.querySelector('#attendance-sync-dialog')?.remove();
+    const dayIndex = attendanceDayIndex(dateKey);
+    const dayName = ATTENDANCE_DAYS[dayIndex] || '';
+    const formattedDate = new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(`${dateKey}T12:00:00Z`));
+    const dialog = document.createElement('dialog');
+    dialog.id = 'attendance-sync-dialog';
+    dialog.className = 'attendance-edit-dialog attendance-sync-dialog';
+    dialog.innerHTML = `<form method="dialog" class="attendance-edit-form attendance-sync-form"><div class="attendance-sync-head"><span class="attendance-sync-badge" aria-hidden="true">📊</span><div><p class="eyebrow">SINCRONIZARE DOCUMENT</p><h3>Confirmi sincronizarea pontajelor?</h3></div></div><div class="attendance-sync-date-pill"><span>Zi selectată</span><strong>${escapeHtml(dayName ? `${dayName}, ${formattedDate}` : formattedDate)}</strong></div><p class="attendance-cancel-description">Pontajele din această zi vor fi scrise în fila <strong>EVIDENTA ACTIVITATE</strong> din Google Sheets.</p><ul class="attendance-sync-rules"><li>Membrii fără pontaj în ziua selectată vor primi <strong>0</strong>.</li><li>Valorile existente de tip <strong>60+</strong> vor deveni <strong>60+0</strong> (sau cu minutele aferente).</li></ul><div class="attendance-edit-actions"><button type="button" class="outline" data-sync-cancel>Renunță</button><button type="submit" class="primary">Sincronizează documentul</button></div></form>`;
+    document.body.append(dialog);
+    let settled = false;
+    const finish = confirmed => {
+      if (settled) return;
+      settled = true;
+      dialog.close();
+      dialog.remove();
+      resolve(confirmed);
+    };
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      if (!settled) {
+        settled = true;
+        resolve(false);
+      }
+    });
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) finish(false);
+    });
+    dialog.querySelector('[data-sync-cancel]').addEventListener('click', () => finish(false));
+    dialog.querySelector('form').addEventListener('submit', event => {
+      event.preventDefault();
+      finish(true);
+    });
+    dialog.showModal();
+  });
+}
 async function syncSelectedAttendanceDay() {
   if (activeAttendanceBusy || attendanceDocsCooldownUntil > Date.now()) return;
-  if (!window.confirm('Confirmi sincronizarea rândurilor completate din document? Rândurile fără pontaj vor primi 0, iar valorile de tip 60+ vor deveni 60+0.')) return;
+  const confirmed = await openAttendanceSyncConfirmDialog(activeAttendanceDate);
+  if (!confirmed) return;
   const dateKey = activeAttendanceDate;
   activeAttendanceBusy = true;
   activeAttendanceMessage = 'Se adaugă pontajele în document...';
