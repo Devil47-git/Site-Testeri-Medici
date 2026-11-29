@@ -133,10 +133,31 @@ export async function importResolvedGitHubCommits(fetchImpl = globalThis.fetch) 
 async function readDrafts() {
   if (!kv.isConfigured) throw new Error('Supabase storage is not configured');
   const drafts = await kv.getJson(DRAFTS_KEY);
-  return Array.isArray(drafts) ? drafts.filter(draft => String(draft?.sha || '').trim() === 'manual') : [];
+  return Array.isArray(drafts) ? drafts : [];
 }
 async function writeDrafts(drafts) {
   await kv.setJson(DRAFTS_KEY, drafts.slice(-100), { expirationSeconds: 60 * 60 * 24 * 400 });
+}
+function mergeUniqueDrafts(existingDrafts, incomingDrafts, postedIds) {
+  const seenIds = new Set(existingDrafts.map(item => String(item?.id || '')));
+  const seenShas = new Set(existingDrafts.map(item => String(item?.sha || '')).filter(sha => sha && sha !== 'manual'));
+  const added = [];
+  for (const draft of incomingDrafts) {
+    const id = String(draft?.id || '');
+    const sha = String(draft?.sha || '');
+    if (!id || seenIds.has(id) || postedIds.has(id)) continue;
+    if (sha && sha !== 'manual' && (seenShas.has(sha) || postedIds.has(sha))) continue;
+    seenIds.add(id);
+    if (sha && sha !== 'manual') seenShas.add(sha);
+    added.push(draft);
+  }
+  return { drafts: [...existingDrafts, ...added], added };
+}
+async function markDraftHandled(draft) {
+  const posted = await readPostedIds();
+  if (draft?.id) posted.add(String(draft.id));
+  if (draft?.sha && draft.sha !== 'manual') posted.add(String(draft.sha));
+  await writePostedIds(posted);
 }
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -144,8 +165,25 @@ export default async function handler(req, res) {
   let body = {};
   try { body = rawBody ? JSON.parse(rawBody) : {}; } catch { body = {}; }
 
-  if (req.method === 'POST' && req.headers?.['x-github-event']) {
-    return json(res, 200, { ignored: true });
+  const githubEvent = String(req.headers?.['x-github-event'] || '').trim().toLowerCase();
+  if (req.method === 'POST' && githubEvent) {
+    const secret = String(process.env.GITHUB_BUGFIX_WEBHOOK_SECRET || '').trim();
+    if (!verifyGitHubSignature(rawBody, req.headers?.['x-hub-signature-256'], secret)) {
+      return json(res, 401, { error: 'Invalid GitHub webhook signature' });
+    }
+    if (githubEvent === 'ping') return json(res, 200, { ok: true, pong: true });
+    if (githubEvent !== 'push') return json(res, 200, { ignored: true, event: githubEvent });
+    try {
+      const incoming = resolvedCommitDrafts(body);
+      if (!incoming.length) return json(res, 200, { ok: true, added: 0 });
+      const [existing, postedIds] = await Promise.all([readDrafts(), readPostedIds()]);
+      const { drafts, added } = mergeUniqueDrafts(existing, incoming, postedIds);
+      if (added.length) await writeDrafts(drafts);
+      return json(res, 200, { ok: true, added: added.length });
+    } catch (error) {
+      console.error('GitHub Bug Fixer webhook failed:', error);
+      return json(res, 500, { error: error.message || 'Webhook processing failed' });
+    }
   }
 
   if (!sameOrigin(req) && req.method !== 'GET') return json(res, 403, { error: 'Cross-origin request rejected' });
@@ -161,7 +199,24 @@ export default async function handler(req, res) {
     const requester = members.find(row => String(row[19] || '').trim() === authenticatedId);
     if (!requester || !isLeadershipRow(requester)) return json(res, 403, { error: 'Only leadership can manage Bug Fixer messages' });
     if (req.method === 'GET') {
-      return json(res, 200, { drafts: await readDrafts() });
+      let drafts = await readDrafts();
+      let imported = 0;
+      let syncWarning = '';
+      if (String(req.query?.sync || '') === '1') {
+        try {
+          const [incoming, postedIds] = await Promise.all([importResolvedGitHubCommits(), readPostedIds()]);
+          const merged = mergeUniqueDrafts(drafts, incoming, postedIds);
+          if (merged.added.length) {
+            drafts = merged.drafts;
+            imported = merged.added.length;
+            await writeDrafts(drafts);
+          }
+        } catch (error) {
+          console.error('GitHub commit sync failed:', error);
+          syncWarning = 'Commiturile recente de pe GitHub nu au putut fi sincronizate momentan.';
+        }
+      }
+      return json(res, 200, { drafts, imported, syncWarning });
     }
     if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
 
@@ -195,6 +250,7 @@ export default async function handler(req, res) {
     const draft = drafts.find(item => item.id === draftId);
     if (!draft) return json(res, 404, { error: 'Bug Fixer draft not found' });
     if (action === 'reject') {
+      await markDraftHandled(draft);
       await writeDrafts(drafts.filter(item => item.id !== draftId));
       return json(res, 200, { success: true });
     }
@@ -215,6 +271,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({ username: 'BUG FIXER', embeds: [embed] })
     });
     if (!response.ok) throw new Error(`Discord webhook failed (${response.status})`);
+    await markDraftHandled(draft);
     await writeDrafts(drafts.filter(item => item.id !== draftId));
     return json(res, 200, { success: true });
   } catch (error) {

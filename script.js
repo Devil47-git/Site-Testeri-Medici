@@ -1338,30 +1338,46 @@ function renderSettingsView(title) {
   return `<div class="panel view-panel"><h2>${title}</h2><p class="muted">Gestionează preferințele și sesiunea contului tău.</p><div class="settings-list"><p><b>Identitate:</b> ${currentUser?.name || '—'}</p><p><b>Callsign:</b> ${normalizeCallsign(currentUser?.callsign || currentUser?.callSign)}</p><p><b>Nivel acces:</b> ${isLeadershipUser(currentUser) ? 'Conducere' : 'Tester'}</p>${isLeadershipUser(currentUser) ? `<hr><section class="test-editor"><h3>Configurare teste</h3><div class="test-editor-controls"><label>Test<select id="test-editor-select">${catalog.map(test => `<option value="${test}">${displayTestName(test)}</option>`).join('')}</select></label><label>Titlu afișat<input id="test-editor-title" type="text"></label><label>Conținut card<textarea id="test-editor-description" rows="3"></textarea></label><label>Instrucțiuni<textarea id="test-editor-instructions" rows="3"></textarea></label><label>Greșeli permise<input id="test-editor-max-wrong" type="number" min="0" step="1"></label></div><div class="test-editor-question-header"><h4>Întrebări și răspunsuri</h4><button class="outline" id="add-test-question" type="button">＋ Adaugă întrebare</button></div><div id="test-editor-questions" class="test-editor-questions"></div><button class="primary" id="save-test-definition">Salvează testul</button><span id="test-editor-status" class="muted" role="status"></span></section>` : ''}</div></div>`;
 }
 function renderBugFixView() {
-  return `<section class="panel view-panel bugfix-review"><div class="panel-head"><div><p class="eyebrow">PANOU ADMINISTRATIV</p><h2>BUG FIXER — erori rezolvate</h2><p class="muted">Adaugă manual un bug rezolvat. Callsignurile 001, 002 și 004 pot aproba.</p></div></div><form id="bugfix-create-form" class="bugfix-create-form"><label>Titlu<input id="bugfix-create-title" type="text" maxlength="120" required placeholder="Ex.: Fix evidență concedii"></label><label>Detalii<textarea id="bugfix-create-details" rows="3" maxlength="1000" placeholder="Ce s-a reparat și cum se verifică"></textarea></label><button class="primary" type="submit">＋ Adaugă draft rezolvat</button></form><div id="bugfix-drafts"><p class="muted">Se încarcă previzualizările…</p></div><span id="bugfix-status" class="muted" role="status"></span></section>`;
+  return `<section class="panel view-panel bugfix-review"><div class="panel-head"><div><p class="eyebrow">PANOU ADMINISTRATIV</p><h2>BUG FIXER — erori rezolvate</h2><p class="muted">Commiturile cu <code>[resolved]</code> / <code>resolved</code> apar automat ca drafturi pentru confirmare (sau adaugă manual). Callsignurile 001, 002 și 004 pot aproba.</p></div><button class="outline" id="bugfix-sync-github" type="button">↻ Sincronizează din GitHub</button></div><form id="bugfix-create-form" class="bugfix-create-form"><label>Titlu<input id="bugfix-create-title" type="text" maxlength="120" required placeholder="Ex.: Fix evidență concedii"></label><label>Detalii<textarea id="bugfix-create-details" rows="3" maxlength="1000" placeholder="Ce s-a reparat și cum se verifică"></textarea></label><button class="primary" type="submit">＋ Adaugă draft rezolvat</button></form><div id="bugfix-drafts"><p class="muted">Se încarcă previzualizările…</p></div><span id="bugfix-status" class="muted" role="status"></span></section>`;
 }
 function wireBugFixView() {
   const list = document.querySelector('#bugfix-drafts');
   const status = document.querySelector('#bugfix-status');
   const form = document.querySelector('#bugfix-create-form');
+  const syncButton = document.querySelector('#bugfix-sync-github');
   if (!list || !currentUser?.discordId) return;
-  const loadDrafts = async () => {
+  const loadDrafts = async ({ sync = true } = {}) => {
+    if (syncButton) syncButton.disabled = true;
     try {
-      const response = await fetch(`/api/github/bugfix?requesterId=${encodeURIComponent(currentUser.discordId)}`);
+      const response = await fetch(`/api/github/bugfix?requesterId=${encodeURIComponent(currentUser.discordId)}${sync ? '&sync=1' : ''}`);
       const payload = await parseApiResponse(response);
       if (!response.ok) throw new Error(payload.error || 'Previzualizările BUG FIXER nu au putut fi încărcate.');
       const drafts = Array.isArray(payload.drafts) ? payload.drafts : [];
       const canApprove = ['001', '002', '004'].includes(normalizeCallsign(currentUser.callsign).replace(/\D/g, '').padStart(3, '0'));
-      list.innerHTML = drafts.length ? drafts.map(draft => `
+      if (status && payload.imported > 0) status.textContent = `${payload.imported} ${payload.imported === 1 ? 'commit rezolvat preluat' : 'commituri rezolvate preluate'} din GitHub.`;
+      else if (status && payload.syncWarning) status.textContent = payload.syncWarning;
+      list.innerHTML = drafts.length ? drafts.map(draft => {
+        const meta = draft.sha && draft.sha !== 'manual'
+          ? `GitHub · ${escapeHtml(draft.author || 'Necunoscut')} · ${escapeHtml(draft.sha)}`
+          : `Manual · ${escapeHtml(draft.author || 'Necunoscut')}`;
+        return `
         <article class="bugfix-draft" data-bugfix-draft="${escapeHtml(draft.id)}">
+          <p class="muted">${meta}</p>
           <label>Titlu<input data-bugfix-title type="text" maxlength="120" value="${escapeHtml(draft.title || '')}"></label>
           <label>Detalii<textarea data-bugfix-details rows="3" maxlength="1000">${escapeHtml(draft.details || '')}</textarea></label>
           <div class="bugfix-actions">${canApprove ? '<button class="primary" type="button" data-bugfix-approve>✅ Trimite „Rezolvat”</button><button class="outline" type="button" data-bugfix-reject>Șterge draftul</button>' : '<p class="muted">Aprobarea este disponibilă doar callsignurile 001, 002 și 004.</p>'}</div>
-        </article>`).join('') : '<p class="muted">Nu există commituri rezolvate în așteptare.</p>';
+        </article>`;
+      }).join('') : '<p class="muted">Nu există commituri rezolvate în așteptare.</p>';
     } catch (error) {
       list.innerHTML = `<p class="error-text">${escapeHtml(error.message)}</p>`;
+    } finally {
+      if (syncButton) syncButton.disabled = false;
     }
   };
+  syncButton?.addEventListener('click', () => {
+    if (status) status.textContent = 'Se verifică commiturile de pe GitHub…';
+    loadDrafts({ sync: true });
+  });
   form?.addEventListener('submit', async event => {
     event.preventDefault();
     const submitButton = form.querySelector('button[type="submit"]');
