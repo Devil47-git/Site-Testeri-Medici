@@ -489,7 +489,7 @@ export async function writeAttendanceToSheet(sheets, memberName, dateKey, minute
   const [sourceResult, targetResult, callsignResult] = await Promise.all([
     sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: TEST_PONTAJE_RANGE }),
     sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: attendanceSheetNamesRange() }),
-    sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: `'${attendanceSheetTitle()}'!B1:B400` })
+    sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: `'${attendanceSheetTitle()}'!C1:C400` })
   ]);
   const wantedName = normalizedName(memberName);
   const sourceNames = (sourceResult.data.values || []).flatMap((row, index) => normalizedName(row[0]) === wantedName ? [index + 1] : []);
@@ -515,7 +515,7 @@ export async function writeDepartmentAttendanceToSheet(sheets, members, entries,
   const [sourceResult, targetResult, callsignResult] = await Promise.all([
     sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: TEST_PONTAJE_RANGE }).catch(() => ({ data: { values: [] } })),
     sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: attendanceSheetNamesRange() }),
-    sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: `'${attendanceSheetTitle()}'!B1:B400` })
+    sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: `'${attendanceSheetTitle()}'!C1:C400` })
   ]);
   const targetRows = new Map();
   const callsigns = callsignResult.data.values || [];
@@ -535,7 +535,7 @@ export async function writeDepartmentAttendanceToSheet(sheets, members, entries,
     const member = membersByName.get(name);
     if (rowNumber === null) return [];
     const callsign = callsignNumber(callsigns[rowNumber - 1]?.[0]);
-    if (hasExcludedAttendanceCallsign(callsign)) return [];
+    if (hasExcludedAttendanceCallsign(callsign) || hasExcludedAttendanceCallsign(member?.callsign)) return [];
     const memberEntries = member ? entries[member.discordId] : [];
     const hasEntry = attendanceHasEntryOnDate(memberEntries, dateKey);
     const minutes = hasEntry ? attendanceRoundedMinutesForDate(memberEntries, dateKey) : 0;
@@ -710,7 +710,7 @@ export default async function handler(req, res) {
             const normalized = closeExpiredAttendanceEntries(Array.isArray(data) ? data : data?.entries, now);
             departmentEntries[ids[index]] = normalized.entries;
           });
-          const sheetMembers = members.map(row => ({ discordId: String(row[19] || '').trim(), name: String(row[3] || '').trim() }));
+          const sheetMembers = members.map(row => ({ discordId: String(row[19] || '').trim(), name: String(row[3] || '').trim(), callsign: String(row[2] || '').trim() }));
           const updates = await writeDepartmentAttendanceToSheet(sheets, sheetMembers, departmentEntries, dateKey);
           let warning = '';
           if (updates.length) {
