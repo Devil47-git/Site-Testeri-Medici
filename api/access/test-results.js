@@ -584,8 +584,14 @@ export default async function handler(req, res) {
       count.count += 1;
       counts.set(key, count);
     }
-    const ownCounts = [...counts.values()].filter(item => item.discordId === discordId);
-    return json(res, 200, { counts: ownCounts, processedCounts: lifetimeTestCounts(lifetimeRows).filter(item => item.discordId === discordId) });
+    const canViewAllCounts = canResetTestCounts(member);
+    const allCounts = [...counts.values()];
+    const allProcessedCounts = lifetimeTestCounts(lifetimeRows);
+    const visibleCounts = canViewAllCounts ? allCounts : allCounts.filter(item => item.discordId === discordId);
+    const visibleProcessedCounts = canViewAllCounts
+      ? allProcessedCounts
+      : allProcessedCounts.filter(item => item.discordId === discordId);
+    return json(res, 200, { counts: visibleCounts, processedCounts: visibleProcessedCounts });
   } catch (error) {
     console.error('Test history failed:', error);
     return json(res, 500, { error: 'Test history unavailable' });

@@ -600,6 +600,12 @@ test('candidate lookup matches callsign in column C and returns the name from co
   assert.equal(candidateForCallsign(rows, ''), null);
 });
 
+test('test history counts are available for all members to leadership', () => {
+  assert.match(testResultsSource, /const canViewAllCounts = canResetTestCounts\(member\)/);
+  assert.match(testResultsSource, /const visibleCounts = canViewAllCounts \? allCounts : allCounts\.filter/);
+  assert.match(testResultsSource, /const visibleProcessedCounts = canViewAllCounts/);
+});
+
 test('cooldown payment model calculates daily rates and formats a Discord mention', () => {
   const member = { callsign: 'M-507', discordId: '123456789', name: 'Cartier Mohammed', rank: 'Brancardier' };
   assert.equal(cooldownPaymentAmount('ALS', 3), 90000);
