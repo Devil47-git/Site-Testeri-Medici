@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @typedef {Object} Grant
  * @property {string} [discordId]
  * @property {string} [callsign]
@@ -34,9 +34,9 @@ const COOLDOWN_PAYMENT_LABELS = {
   PILOT: 'PILOT',
   MOTO: 'MOTO',
   REZIDENTIAT: 'REZIDENTIAT',
-  PARASUTIST: 'PARAÈ˜UTIST'
+  PARASUTIST: 'PARAȘUTIST'
 };
-const admissionRequirements = ['Verificarea È›inutei', 'Verificarea tatuajelor faciale', 'Verificarea cazierului', 'Minimum 50 de ore jucate', 'Controlul cu stetoscopul (amÄƒnunÈ›it, Ã®n salon)', 'Drug-testul'];
+const admissionRequirements = ['Verificarea ținutei', 'Verificarea tatuajelor faciale', 'Verificarea cazierului', 'Minimum 50 de ore jucate', 'Controlul cu stetoscopul (amănunțit, în salon)', 'Drug-testul'];
 const motoRequirements = ['Grad Medic-Rezident', 'Certificat S.M.U.L.S.', 'Permis Categoria A'];
 const alsRequirements = ['Verificare BLS', 'Verificare Radio', 'Au trecut minimum 3 zile de la promovarea ultimului test Radio sau BLS', 'Permis categoria B'];
 const rows = document.querySelector('#tester-rows');
@@ -77,43 +77,43 @@ const GUIDE_SECTIONS = [
   ['medicamente', 'Medicamente'],
   ['rp-smuls', 'Rp S.M.U.L.S. / Cert. S.M.U.L.S.'],
   ['rp-operatii', 'Rp Operatii.'],
-  ['animatii-utile', 'AnimaÈ›ii Utile'],
+  ['animatii-utile', 'Animații Utile'],
   ['rezidentiat', 'Rezidentiat'],
-  ['cert-parasutism', 'Ghid ParaÈ™utism'],
+  ['cert-parasutism', 'Ghid Parașutism'],
   ['rp-cert-moto', 'Rp Certificat Moto'],
   ['cert-pilot', 'Certificat Pilot'],
   ['isuls', 'I.S.U.L.S.']
 ];
 const GUIDE_CONTENT = {
   introducere: {
-    intro: 'Spitalul JudeÈ›ean Eclipse Medical Tower',
+    intro: 'Spitalul Județean Eclipse Medical Tower',
     sections: [
-      ['InformaÈ›ii esenÈ›iale pentru cadrele medicale', ['Medicii au obligaÈ›ia sÄƒ trateze pe toatÄƒ lumea.', 'Seriozitate È™i respect Ã®n orice situaÈ›ie.', 'Fii pregÄƒtit mereu cu bandaje, trusÄƒ de prim-ajutor, combustibil È™i truse de reparaÈ›ii.', 'PÄƒstreazÄƒ un ton calm È™i profesional, atÃ¢t IC cÃ¢t È™i OOC.', 'AjutÄƒ-È›i colegii È™i cere ajutor cÃ¢nd ai nevoie.', 'DacÄƒ eÈ™ti atacat, anunÈ›Äƒ poliÈ›ia È™i nu interveni singur.', 'RespectÄƒ regulamentul; comportamentul toxic sau abuzul se sancÈ›ioneazÄƒ.']],
-      ['Uniforme & roluri', ['Uniforma de Asistent este destinatÄƒ asistenÈ›ilor medicali de gardÄƒ.', 'Uniforma S.M.U.L.S. este folositÄƒ de Medicii Stagiari la autospeciale È™i descarcerare.', 'Halatul este destinat gradelor MR / MS / MP la operaÈ›ii sau ghiÈ™eu.', 'Personalul MR+ foloseÈ™te halatul la operaÈ›ii.']],
-      ['Extra', ['VerificÄƒ DUTY-ul din MDT, tasta DEL.', 'Este interzisÄƒ fentarea pontajului.', 'ON-DUTY se foloseÈ™te doar cÃ¢nd eÈ™ti Ã®n spital.']]
+      ['Informații esențiale pentru cadrele medicale', ['Medicii au obligația să trateze pe toată lumea.', 'Seriozitate și respect în orice situație.', 'Fii pregătit mereu cu bandaje, trusă de prim-ajutor, combustibil și truse de reparații.', 'Păstrează un ton calm și profesional, atât IC cât și OOC.', 'Ajută-ți colegii și cere ajutor când ai nevoie.', 'Dacă ești atacat, anunță poliția și nu interveni singur.', 'Respectă regulamentul; comportamentul toxic sau abuzul se sancționează.']],
+      ['Uniforme & roluri', ['Uniforma de Asistent este destinată asistenților medicali de gardă.', 'Uniforma S.M.U.L.S. este folosită de Medicii Stagiari la autospeciale și descarcerare.', 'Halatul este destinat gradelor MR / MS / MP la operații sau ghișeu.', 'Personalul MR+ folosește halatul la operații.']],
+      ['Extra', ['Verifică DUTY-ul din MDT, tasta DEL.', 'Este interzisă fentarea pontajului.', 'ON-DUTY se folosește doar când ești în spital.']]
     ]
   },
   regulament: {
-    intro: 'Regulamentul intern al Spitalului JudeÈ›ean de UrgenÈ›Äƒ Eclipse Medical Tower.',
+    intro: 'Regulamentul intern al Spitalului Județean de Urgență Eclipse Medical Tower.',
     sections: [
-      ['Regulament general', ['Comportamentul trebuie sÄƒ fie adecvat meseriei.', 'RespectÄƒ indicaÈ›iile conducerii È™i ale cadrelor medicale superioare.', 'Nu modifica vizual autospecialele Ã®n afara modelului aprobat.', 'ÃŽntre 21:00 È™i 04:00 sunt necesare minimum 3 cadre medicale cu Asistent Medical+ È™i certificate RADIO, BLS È™i ALS.', 'Nu folosi dispecerul OFF-DUTY.', 'Nu conduce autospeciale fÄƒrÄƒ gradul aferent.', 'Nu vorbi peste gradele superioare pe staÈ›ie.', 'Tatuajele È™i machiajele faciale nu sunt permise.']],
-      ['Pontaj È™i sancÈ›iuni', ['Pontajul minim este de 30 de minute.', 'Pontajele se deschid È™i se Ã®nchid cu maximum +/- 10 minute.', 'ÃŽnchide pontajul cÃ¢nd iei pauzÄƒ È™i treci pe camera de spital AFK.', 'Nu È™terge pontajele anulate.', 'DouÄƒ sÄƒptÄƒmÃ¢ni consecutive cu pontaj pe roÈ™u pot duce la DEMIS / DOWN.']]
+      ['Regulament general', ['Comportamentul trebuie să fie adecvat meseriei.', 'Respectă indicațiile conducerii și ale cadrelor medicale superioare.', 'Nu modifica vizual autospecialele în afara modelului aprobat.', 'Între 21:00 și 04:00 sunt necesare minimum 3 cadre medicale cu Asistent Medical+ și certificate RADIO, BLS și ALS.', 'Nu folosi dispecerul OFF-DUTY.', 'Nu conduce autospeciale fără gradul aferent.', 'Nu vorbi peste gradele superioare pe stație.', 'Tatuajele și machiajele faciale nu sunt permise.']],
+      ['Pontaj și sancțiuni', ['Pontajul minim este de 30 de minute.', 'Pontajele se deschid și se închid cu maximum +/- 10 minute.', 'Închide pontajul când iei pauză și treci pe camera de spital AFK.', 'Nu șterge pontajele anulate.', 'Două săptămâni consecutive cu pontaj pe roșu pot duce la DEMIS / DOWN.']]
     ]
   },
   'certifica-trusa': {
-    intro: 'Acordarea primului ajutor Ã®n diferite situaÈ›ii de urgenÈ›Äƒ',
+    intro: 'Acordarea primului ajutor în diferite situații de urgență',
     sections: [
-      ['Acordarea primului ajutor este foarte importantÄƒ Ã®n situaÈ›iile de urgenÈ›Äƒ', ['Acordarea primului ajutor este foarte importantÄƒ Ã®n situaÈ›iile de urgenÈ›Äƒ, deoarece intervenÈ›ia rapidÄƒ È™i corectÄƒ poate salva viaÈ›a unei persoane. Un paramedic trebuie sÄƒ Ã®È™i pÄƒstreze calmul, sÄƒ analizeze situaÈ›ia È™i sÄƒ acorde Ã®ngrijirile necesare Ã®n funcÈ›ie de starea pacientului.']],
-      ['1. Primirea pacientului la faÈ›a locului', ['Atunci cÃ¢nd ajungem la locul unui incident, primul lucru pe care trebuie sÄƒ Ã®l facem este sÄƒ ne asigurÄƒm cÄƒ zona este sigurÄƒ atÃ¢t pentru noi, cÃ¢t È™i pentru victimÄƒ. Ulterior, ne apropiem de pacient, Ã®l examinÄƒm È™i verificÄƒm dacÄƒ este conÈ™tient. UrmÄƒrim respiraÈ›ia prin metoda P.A.S. (PriveÈ™te, AscultÄƒ, Simte), observÄƒm eventualele rÄƒni È™i evaluÄƒm starea generalÄƒ. DacÄƒ pacientul prezintÄƒ o stare stabilÄƒ, Ã®l putem aÈ™eza Ã®ntr-o poziÈ›ie de siguranÈ›Äƒ È™i aÈ™teptÄƒm intervenÈ›ia sau transportul medical.']],
-      ['2. AccidentÄƒri la nivelul mÃ¢inilor È™i picioarelor', ['ÃŽn cazul unei persoane care a suferit o accidentare la nivelul mÃ¢inii sau piciorului, trebuie sÄƒ examinÄƒm zona afectatÄƒ pentru a identifica eventuale fracturi, luxaÈ›ii sau rÄƒni. DacÄƒ observÄƒm cÄƒ membrul este luxat sau existÄƒ suspiciunea unei fracturi, acesta trebuie imobilizat pentru a preveni agravarea leziunii. Putem folosi atele È™i bandaje pentru susÈ›inerea membrului afectat. Pacientul trebuie ajutat sÄƒ se deplaseze sau sÄƒ fie transportat pe targÄƒ, fÄƒrÄƒ a pune presiune pe zona accidentatÄƒ.']],
-      ['3. Accidente de maÈ™inÄƒ sau motocicletÄƒ', ['ÃŽn cazul unui accident rutier, paramedicul trebuie sÄƒ verifice mai Ã®ntÃ¢i starea pacientului. Se examineazÄƒ conÈ™tienÈ›a, respiraÈ›ia, pulsul È™i eventualele rÄƒni vizibile. DacÄƒ pacientul este conÈ™tient È™i respirÄƒ normal, se verificÄƒ existenÈ›a unor traumatisme È™i se acordÄƒ primul ajutor Ã®n funcÈ›ie de leziuni. DacÄƒ existÄƒ suspiciunea unei leziuni la nivelul coloanei cervicale, capul È™i gÃ¢tul trebuie menÈ›inute Ã®n poziÈ›ie neutrÄƒ, evitÃ¢nd miÈ™cÄƒrile inutile.', 'DacÄƒ pacientul nu prezintÄƒ puls È™i nu respirÄƒ normal, situaÈ›ia devine extrem de gravÄƒ, fiind necesarÄƒ Ã®nceperea resuscitÄƒrii cardio-respiratorii. Se efectueazÄƒ compresii toracice È™i ventilaÈ›ii, dacÄƒ salvatorul este instruit, È™i se utilizeazÄƒ defibrilatorul automat extern cÃ¢t mai repede. Pacientul trebuie transportat la spital de cÄƒtre personalul medical.']],
-      ['4. Explozie la o benzinÄƒrie sau la o maÈ™inÄƒ', ['ÃŽn urma unei explozii, victimele pot suferi arsuri de diferite grade. Primul pas este evaluarea pacientului È™i identificarea zonelor afectate. ÃŽn cazul arsurilor, zona trebuie rÄƒcitÄƒ cu apÄƒ curentÄƒ timp de aproximativ 20 de minute, dacÄƒ acest lucru este posibil È™i sigur. Ulterior, arsura se acoperÄƒ cu un pansament steril, neaderent. Nu se aplicÄƒ creme, uleiuri sau alte substanÈ›e pe arsurÄƒ. ÃŽn cazul unor arsuri extinse sau grave, pacientul trebuie transportat urgent la spital.']],
-      ['5. CÄƒi respiratorii blocate', ['Blocarea cÄƒilor respiratorii reprezintÄƒ o urgenÈ›Äƒ medicalÄƒ, deoarece pacientul nu mai poate respira corespunzÄƒtor. AceastÄƒ situaÈ›ie poate fi provocatÄƒ de un obiect strÄƒin care blocheazÄƒ cÄƒile respiratorii. DacÄƒ persoana poate tuÈ™i, trebuie Ã®ncurajatÄƒ sÄƒ continue sÄƒ tuÈ™eascÄƒ. DacÄƒ nu poate respira, vorbi sau tuÈ™i eficient, se aplicÄƒ manevrele de dezobstrucÈ›ie corespunzÄƒtoare. DacÄƒ pacientul Ã®È™i pierde cunoÈ™tinÈ›a È™i nu respirÄƒ normal, se Ã®ncepe resuscitarea cardio-respiratorie È™i se solicitÄƒ ajutor medical de urgenÈ›Äƒ.']],
-      ['6. È˜ocul anafilactic', ['È˜ocul anafilactic este o reacÈ›ie alergicÄƒ foarte gravÄƒ, care poate apÄƒrea dupÄƒ contactul cu anumite alimente, medicamente sau Ã®nÈ›epÄƒturi de insecte. Pacientul poate prezenta umflarea feÈ›ei sau a gÃ¢tului, dificultÄƒÈ›i de respiraÈ›ie, ameÈ›eli È™i scÄƒderea tensiunii arteriale. ÃŽn aceastÄƒ situaÈ›ie trebuie solicitat imediat ajutorul medical. Tratamentul de primÄƒ linie este administrarea adrenalinei intramuscular, conform protocolului medical. Pacientul trebuie monitorizat permanent pÃ¢nÄƒ la sosirea echipajului specializat.']],
-      ['7. Dureri insuportabile dupÄƒ un accident', ['DupÄƒ un accident, pacientul poate prezenta dureri foarte puternice, mai ales dacÄƒ existÄƒ o fracturÄƒ sau o altÄƒ leziune gravÄƒ. Paramedicul trebuie sÄƒ examineze zona afectatÄƒ, sÄƒ identifice eventualele deformÄƒri È™i sÄƒ evalueze intensitatea durerii. Membrul accidentat trebuie imobilizat, iar pacientul trebuie supravegheat È™i transportat la spital. Medicamentele pentru calmarea durerii se administreazÄƒ numai de personal medical autorizat, Ã®n funcÈ›ie de starea pacientului È™i de protocol.']],
-      ['8. Pacient Ã®necat', ['ÃŽn cazul unei persoane care s-a Ã®necat, este important ca salvatorul sÄƒ nu se punÄƒ Ã®n pericol. DupÄƒ scoaterea victimei din apÄƒ, se verificÄƒ dacÄƒ este conÈ™tientÄƒ È™i dacÄƒ respirÄƒ normal. DacÄƒ nu respirÄƒ normal, se solicitÄƒ ajutor de urgenÈ›Äƒ È™i se Ã®ncepe resuscitarea cardio-respiratorie, conform pregÄƒtirii salvatorului. ÃŽn cazul Ã®necului, ventilaÈ›iile au o importanÈ›Äƒ deosebitÄƒ. Pacientul trebuie evaluat È™i transportat la spital chiar dacÄƒ Ã®È™i revine.']],
-      ['9. Medicamente È™i materiale medicale', ['Un paramedic trebuie sÄƒ cunoascÄƒ principalele medicamente È™i materialele medicale utilizate Ã®n intervenÈ›iile de urgenÈ›Äƒ. Printre acestea se numÄƒrÄƒ analgezicele pentru calmarea durerii, medicamentele pentru alergii, adrenalina pentru reacÈ›iile anafilactice, medicamentele utilizate Ã®n stopul cardio-respirator È™i soluÈ›iile pentru Ã®ngrijirea rÄƒnilor. De asemenea, echipamentul medical poate include seringi sterile, ace, comprese, bandaje, folii pentru arsuri, defibrilator È™i aparaturÄƒ pentru monitorizarea pacientului.', 'Este important ca medicamentele sÄƒ fie administrate numai de personal calificat, Ã®n dozele È™i condiÈ›iile prevÄƒzute de protocoalele medicale.']],
-      ['ÃŽntrebÄƒri pe baza textului', ['1. Care sunt primii paÈ™i pe care trebuie sÄƒ Ã®i urmeze un paramedic atunci cÃ¢nd ajunge la locul unui accident?', '2. Ce trebuie sÄƒ facem atunci cÃ¢nd Ã®ntÃ¢lnim un pacient care prezintÄƒ o posibilÄƒ fracturÄƒ sau luxaÈ›ie la nivelul mÃ¢inii ori piciorului?', '3. Care sunt principalele manevre necesare atunci cÃ¢nd un pacient se aflÄƒ Ã®n stop cardio-respirator?', '4. Ce simptome poate prezenta o persoanÄƒ care suferÄƒ un È™oc anafilactic È™i care este tratamentul de primÄƒ linie?', '5. De ce este importantÄƒ verificarea respiraÈ›iei È™i a stÄƒrii de conÈ™tienÈ›Äƒ Ã®n cazul unui pacient Ã®necat?']]
+      ['Acordarea primului ajutor este foarte importantă în situațiile de urgență', ['Acordarea primului ajutor este foarte importantă în situațiile de urgență, deoarece intervenția rapidă și corectă poate salva viața unei persoane. Un paramedic trebuie să își păstreze calmul, să analizeze situația și să acorde îngrijirile necesare în funcție de starea pacientului.']],
+      ['1. Primirea pacientului la fața locului', ['Atunci când ajungem la locul unui incident, primul lucru pe care trebuie să îl facem este să ne asigurăm că zona este sigură atât pentru noi, cât și pentru victimă. Ulterior, ne apropiem de pacient, îl examinăm și verificăm dacă este conștient. Urmărim respirația prin metoda P.A.S. (Privește, Ascultă, Simte), observăm eventualele răni și evaluăm starea generală. Dacă pacientul prezintă o stare stabilă, îl putem așeza într-o poziție de siguranță și așteptăm intervenția sau transportul medical.']],
+      ['2. Accidentări la nivelul mâinilor și picioarelor', ['În cazul unei persoane care a suferit o accidentare la nivelul mâinii sau piciorului, trebuie să examinăm zona afectată pentru a identifica eventuale fracturi, luxații sau răni. Dacă observăm că membrul este luxat sau există suspiciunea unei fracturi, acesta trebuie imobilizat pentru a preveni agravarea leziunii. Putem folosi atele și bandaje pentru susținerea membrului afectat. Pacientul trebuie ajutat să se deplaseze sau să fie transportat pe targă, fără a pune presiune pe zona accidentată.']],
+      ['3. Accidente de mașină sau motocicletă', ['În cazul unui accident rutier, paramedicul trebuie să verifice mai întâi starea pacientului. Se examinează conștiența, respirația, pulsul și eventualele răni vizibile. Dacă pacientul este conștient și respiră normal, se verifică existența unor traumatisme și se acordă primul ajutor în funcție de leziuni. Dacă există suspiciunea unei leziuni la nivelul coloanei cervicale, capul și gâtul trebuie menținute în poziție neutră, evitând mișcările inutile.', 'Dacă pacientul nu prezintă puls și nu respiră normal, situația devine extrem de gravă, fiind necesară începerea resuscitării cardio-respiratorii. Se efectuează compresii toracice și ventilații, dacă salvatorul este instruit, și se utilizează defibrilatorul automat extern cât mai repede. Pacientul trebuie transportat la spital de către personalul medical.']],
+      ['4. Explozie la o benzinărie sau la o mașină', ['În urma unei explozii, victimele pot suferi arsuri de diferite grade. Primul pas este evaluarea pacientului și identificarea zonelor afectate. În cazul arsurilor, zona trebuie răcită cu apă curentă timp de aproximativ 20 de minute, dacă acest lucru este posibil și sigur. Ulterior, arsura se acoperă cu un pansament steril, neaderent. Nu se aplică creme, uleiuri sau alte substanțe pe arsură. În cazul unor arsuri extinse sau grave, pacientul trebuie transportat urgent la spital.']],
+      ['5. Căi respiratorii blocate', ['Blocarea căilor respiratorii reprezintă o urgență medicală, deoarece pacientul nu mai poate respira corespunzător. Această situație poate fi provocată de un obiect străin care blochează căile respiratorii. Dacă persoana poate tuși, trebuie încurajată să continue să tușească. Dacă nu poate respira, vorbi sau tuși eficient, se aplică manevrele de dezobstrucție corespunzătoare. Dacă pacientul își pierde cunoștința și nu respiră normal, se începe resuscitarea cardio-respiratorie și se solicită ajutor medical de urgență.']],
+      ['6. Șocul anafilactic', ['Șocul anafilactic este o reacție alergică foarte gravă, care poate apărea după contactul cu anumite alimente, medicamente sau înțepături de insecte. Pacientul poate prezenta umflarea feței sau a gâtului, dificultăți de respirație, amețeli și scăderea tensiunii arteriale. În această situație trebuie solicitat imediat ajutorul medical. Tratamentul de primă linie este administrarea adrenalinei intramuscular, conform protocolului medical. Pacientul trebuie monitorizat permanent până la sosirea echipajului specializat.']],
+      ['7. Dureri insuportabile după un accident', ['După un accident, pacientul poate prezenta dureri foarte puternice, mai ales dacă există o fractură sau o altă leziune gravă. Paramedicul trebuie să examineze zona afectată, să identifice eventualele deformări și să evalueze intensitatea durerii. Membrul accidentat trebuie imobilizat, iar pacientul trebuie supravegheat și transportat la spital. Medicamentele pentru calmarea durerii se administrează numai de personal medical autorizat, în funcție de starea pacientului și de protocol.']],
+      ['8. Pacient înecat', ['În cazul unei persoane care s-a înecat, este important ca salvatorul să nu se pună în pericol. După scoaterea victimei din apă, se verifică dacă este conștientă și dacă respiră normal. Dacă nu respiră normal, se solicită ajutor de urgență și se începe resuscitarea cardio-respiratorie, conform pregătirii salvatorului. În cazul înecului, ventilațiile au o importanță deosebită. Pacientul trebuie evaluat și transportat la spital chiar dacă își revine.']],
+      ['9. Medicamente și materiale medicale', ['Un paramedic trebuie să cunoască principalele medicamente și materialele medicale utilizate în intervențiile de urgență. Printre acestea se numără analgezicele pentru calmarea durerii, medicamentele pentru alergii, adrenalina pentru reacțiile anafilactice, medicamentele utilizate în stopul cardio-respirator și soluțiile pentru îngrijirea rănilor. De asemenea, echipamentul medical poate include seringi sterile, ace, comprese, bandaje, folii pentru arsuri, defibrilator și aparatură pentru monitorizarea pacientului.', 'Este important ca medicamentele să fie administrate numai de personal calificat, în dozele și condițiile prevăzute de protocoalele medicale.']],
+      ['Întrebări pe baza textului', ['1. Care sunt primii pași pe care trebuie să îi urmeze un paramedic atunci când ajunge la locul unui accident?', '2. Ce trebuie să facem atunci când întâlnim un pacient care prezintă o posibilă fractură sau luxație la nivelul mâinii ori piciorului?', '3. Care sunt principalele manevre necesare atunci când un pacient se află în stop cardio-respirator?', '4. Ce simptome poate prezenta o persoană care suferă un șoc anafilactic și care este tratamentul de primă linie?', '5. De ce este importantă verificarea respirației și a stării de conștiență în cazul unui pacient înecat?']]
     ]
   }
 };
@@ -160,20 +160,20 @@ function refreshCurrentView() {
   const active = document.querySelector('.nav-item.active')?.dataset.view || 'overview';
   renderView(active);
 }
-function candidateSummary(member, result = 'Admis') { if (!member) return ''; return `Candidat: @[${normalizeCallsign(member.callsign)}] ${member.name || 'â€”'}\nGrad: ${member.rank || 'â€”'}\nRezultat: ${result}`; }
+function candidateSummary(member, result = 'Admis') { if (!member) return ''; return `Candidat: @[${normalizeCallsign(member.callsign)}] ${member.name || '—'}\nGrad: ${member.rank || '—'}\nRezultat: ${result}`; }
 async function loadRemoteGrants() {
   if (!currentUser?.discordId) return;
   let payload;
   try {
     const response = await fetch(`/api/access/grants?requesterId=${encodeURIComponent(currentUser.discordId)}`);
-    if (!response.ok) { setSyncDetail('Sincronizarea accesului a eÈ™uat'); return; }
+    if (!response.ok) { setSyncDetail('Sincronizarea accesului a eșuat'); return; }
     payload = await response.json().catch(() => null);
   } catch (error) {
     console.error(error);
-    setSyncDetail('Sincronizarea accesului a eÈ™uat');
+    setSyncDetail('Sincronizarea accesului a eșuat');
     return;
   }
-  if (!payload) { setSyncDetail('Sincronizarea accesului a eÈ™uat'); return; }
+  if (!payload) { setSyncDetail('Sincronizarea accesului a eșuat'); return; }
   const grantsPayload = Array.isArray(payload?.grants) ? payload.grants : [];
   if (!Array.isArray(payload?.grants)) {
     testers = [];
@@ -240,11 +240,11 @@ function startAttendanceDocsCooldown(seconds) {
       clearInterval(attendanceDocsCooldownTimer);
       attendanceDocsCooldownTimer = null;
       button.disabled = activeAttendanceBusy || attendanceLoadPending || Boolean(attendanceSyncError) || !sheetSyncAllowedForSelectedAttendance();
-      button.textContent = 'SincronizeazÄƒ documentul';
+      button.textContent = 'Sincronizează documentul';
       return;
     }
     button.disabled = true;
-    button.textContent = `SincronizeazÄƒ documentul (${remaining}s)`;
+    button.textContent = `Sincronizează documentul (${remaining}s)`;
   };
   updateButton();
   attendanceDocsCooldownTimer = setInterval(updateButton, 1000);
@@ -253,7 +253,7 @@ function sheetSyncAllowedForSelectedAttendance() {
   return attendanceSheetSyncAllowed(activeAttendanceDate);
 }
 async function saveRemoteGrant(callsign, grantedTests, remove = false, targetDiscordId = '', individualRemoval = false) {
-  if (!currentUser?.discordId) throw new Error('Sesiunea nu conÈ›ine Discord ID.');
+  if (!currentUser?.discordId) throw new Error('Sesiunea nu conține Discord ID.');
   const response = await fetch('/api/access/grants', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ requesterId: currentUser.discordId, targetDiscordId, callsign, grantedTests, remove, individualRemoval }) });
   const payload = await parseApiResponse(response);
   if (!response.ok) throw new Error(payload.error || 'Accesul nu a putut fi salvat.');
@@ -262,7 +262,7 @@ async function saveRemoteGrant(callsign, grantedTests, remove = false, targetDis
 async function parseApiResponse(response) {
   const text = await response.text();
   try { return JSON.parse(text); }
-  catch { throw new Error(text.trim().slice(0, 240) || `RÄƒspuns invalid de la server (${response.status}).`); }
+  catch { throw new Error(text.trim().slice(0, 240) || `Răspuns invalid de la server (${response.status}).`); }
 }
 function setSyncDetail(message) { const el = document.querySelector('#sync-detail'); if (el) el.textContent = message; }
 /** @param {unknown} value @returns {string} */
@@ -271,7 +271,7 @@ function escapeHtml(value) { return String(value == null ? '' : value).replace(/
 function normalizeCallsign(value) { const number = String(value || '').replace(/\D/g, ''); return number ? `M-${number.padStart(3, '0')}` : ''; }
 /** @param {unknown} value @returns {number} */
 function callsignNumber(value) { const digits = String(value == null ? '' : value).replace(/\D/g, ''); const n = Number(digits); return Number.isFinite(n) ? n : 0; }
-const TEST_CALLSIGN_LIMITS = { 'Test ALS': 690, 'Test SMULS': 499, 'Test MOTO': 399, 'Test PILOT': 399, 'Test paraÈ™utiÈ™ti': 299 };
+const TEST_CALLSIGN_LIMITS = { 'Test ALS': 690, 'Test SMULS': 499, 'Test MOTO': 399, 'Test PILOT': 399, 'Test parașutiști': 299 };
 function callsignLimitForTest(testName) { return TEST_CALLSIGN_LIMITS[testName] ?? null; }
 function callsignWithinTestLimit(callsign, testName) {
   const limit = callsignLimitForTest(testName);
@@ -337,7 +337,7 @@ function memberHasTestAccess(member, test) { return !isLeadershipUser(member) &&
 function normalizeText(value) { return String(value || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
 function isAdmissionChecklistReminder(value) {
   const normalize = text => normalizeText(text).replace(/[^A-Z0-9]+/g, ' ').trim();
-  return normalize(value) === normalize('VerificÄƒ È›inuta, tatuajele faciale, cazierul, minimum 50 de ore, controlul cu stetoscopul È™i drug-testul Ã®nainte de proba teoreticÄƒ.');
+  return normalize(value) === normalize('Verifică ținuta, tatuajele faciale, cazierul, minimum 50 de ore, controlul cu stetoscopul și drug-testul înainte de proba teoretică.');
 }
 function memberCanGiveTest(member, test) {
   return (member?.grantedTests || []).includes(test);
@@ -366,8 +366,8 @@ function avatarFor(member) {
     ? `<div class="avatar ${colorClass} has-photo"><img src="${escapeHtml(url)}" alt="${initials}" loading="lazy" onerror="this.parentElement.textContent='${initials}'"></div>`
     : `<div class="avatar ${colorClass}">${initials}</div>`;
 }
-function memberNameFor(member) { return String(member?.name || '').trim() || normalizeCallsign(member?.callsign) || 'â€”'; }
-function rankFor(member) { return String(member?.rank || '').trim() || String(member?.gradeGroup || '').trim() || 'â€”'; }
+function memberNameFor(member) { return String(member?.name || '').trim() || normalizeCallsign(member?.callsign) || '—'; }
+function rankFor(member) { return String(member?.rank || '').trim() || String(member?.gradeGroup || '').trim() || '—'; }
 function memberStatus(member) {
   const status = normalizeText(member?.status);
   if (status === 'CO CIVIL' || status === 'CO-CIVIL') return 'Co Civil';
@@ -381,11 +381,11 @@ function testerFunctionsForDisplay(member) {
     [/\bTESTER\b/, 'Tester'],
     [/MOTO/, 'Moto'],
     [/PILOT/, 'Pilot'],
-    [/PARACHUTIST|PARAÈ˜UTISM/, 'Test Parasutism']
+    [/PARACHUTIST|PARAȘUTISM/, 'Test Parasutism']
   ];
   const labels = visibleFunctions.filter(([pattern]) => pattern.test(functions)).map(([, label]) => label);
-  if ((member?.grantedTests || []).includes('Test paraÈ™utiÈ™ti') && !labels.includes('Test Parasutism')) labels.push('Test Parasutism');
-  return labels.join(' | ') || 'â€”';
+  if ((member?.grantedTests || []).includes('Test parașutiști') && !labels.includes('Test Parasutism')) labels.push('Test Parasutism');
+  return labels.join(' | ') || '—';
 }
 function memberStatusHtml(member) {
   const status = memberStatus(member);
@@ -399,7 +399,7 @@ function testTagClass(test) {
     'Test SMULS': 'test-smuls',
     'Test MOTO': 'test-moto',
     'Test PILOT': 'test-pilot',
-    'Test paraÈ™utiÈ™ti': 'test-parachutism'
+    'Test parașutiști': 'test-parachutism'
   };
   return classes[test] || 'test-neutral';
 }
@@ -416,12 +416,12 @@ function memberAccessTests(member) {
 }
 function testerAccessHtml(member) {
   const visibleTests = memberAccessTests(member);
-  if (!visibleTests.length) return isLeadershipUser(member) ? '<span class="tag green">Acces general</span>' : '<span class="muted">FÄƒrÄƒ teste alocate</span>';
+  if (!visibleTests.length) return isLeadershipUser(member) ? '<span class="tag green">Acces general</span>' : '<span class="muted">Fără teste alocate</span>';
   return visibleTests.map(test => `<span class="tag test-tag ${testTagClass(test)}">${escapeHtml(displayTestName(test))}</span>`).join('');
 }
 function testerRowHtml(member, index) {
   const tags = testerAccessHtml(member);
-  const profileAction = hasLeadershipCallsign(currentUser) ? `<button class="more" type="button" data-member-profile="${escapeHtml(normalizeCallsign(member.callsign))}" aria-label="Vezi profilul ${escapeHtml(memberNameFor(member))}" title="Vezi profilul">â€¢â€¢â€¢</button>` : '';
+  const profileAction = hasLeadershipCallsign(currentUser) ? `<button class="more" type="button" data-member-profile="${escapeHtml(normalizeCallsign(member.callsign))}" aria-label="Vezi profilul ${escapeHtml(memberNameFor(member))}" title="Vezi profilul">•••</button>` : '';
   return `<tr><td>${escapeHtml(normalizeCallsign(member.callsign))}</td><td><div class="tester">${avatarFor(member)}<span>${escapeHtml(memberNameFor(member))}</span></div></td><td>${escapeHtml(rankFor(member))}</td><td><div class="tags">${tags}</div></td><td>${memberStatusHtml(member)}</td><td>${profileAction}</td></tr>`;
 }
 function testerTableHtml(members) {
@@ -441,7 +441,7 @@ const DASHBOARD_GROUPS = [
   { label: 'Conducere', members: member => (callsignNumber(member?.csNum) >= 1 && callsignNumber(member?.csNum) <= 20) },
   { label: 'Medici Primari', members: member => { const cs = callsignNumber(member?.csNum); return cs >= 101 && cs <= 115; } },
   { label: 'Medici Specialisti', members: member => { const cs = callsignNumber(member?.csNum); return cs >= 201 && cs <= 230; } },
-  { label: 'Medici RezidenÈ›i', members: member => { const cs = callsignNumber(member?.csNum); return cs >= 301 && cs <= 340 && RESIDENT_TESTER_PATTERN.test(normalizeText(member?.functions)); } }
+  { label: 'Medici Rezidenți', members: member => { const cs = callsignNumber(member?.csNum); return cs >= 301 && cs <= 340 && RESIDENT_TESTER_PATTERN.test(normalizeText(member?.functions)); } }
 ];
 function renderRows(list = testers) {
   const query = String(document.querySelector('#search')?.value || '').trim();
@@ -449,10 +449,10 @@ function renderRows(list = testers) {
   if (rows) rows.innerHTML = query ? filtered.map((member, index) => testerRowHtml(member, index)).join('') : '';
   if (testerGroups) {
     testerGroups.innerHTML = !query
-      ? '<div class="empty-state">CautÄƒ un tester dupÄƒ nume sau callsign.</div>'
+      ? '<div class="empty-state">Caută un tester după nume sau callsign.</div>'
       : filtered.length
         ? filtered.map(testerSearchResultHtml).join('')
-        : '<div class="empty-state">Nu existÄƒ testeri pentru cÄƒutarea È™i filtrul selectate.</div>';
+        : '<div class="empty-state">Nu există testeri pentru căutarea și filtrul selectate.</div>';
   }
   const count = document.querySelector('#tester-count');
   if (count) count.textContent = list.length;
@@ -460,7 +460,7 @@ function renderRows(list = testers) {
   if (active) active.textContent = list.length;
 }
 function testerSearchResultHtml(member) {
-  return `<article class="tester-search-result"><div class="search-result-person">${avatarFor(member)}<div><strong>${escapeHtml(memberNameFor(member))}</strong><small>${escapeHtml(normalizeCallsign(member.callsign))} Â· ${escapeHtml(rankFor(member))}</small></div></div><div class="search-result-tests tags">${testerAccessHtml(member)}</div>${memberStatusHtml(member)}</article>`;
+  return `<article class="tester-search-result"><div class="search-result-person">${avatarFor(member)}<div><strong>${escapeHtml(memberNameFor(member))}</strong><small>${escapeHtml(normalizeCallsign(member.callsign))} · ${escapeHtml(rankFor(member))}</small></div></div><div class="search-result-tests tags">${testerAccessHtml(member)}</div>${memberStatusHtml(member)}</article>`;
 }
 /** @type {Member[]} */
 let directoryMembers = [];
@@ -477,12 +477,12 @@ async function loadCooldownPayers() {
   if (cooldownPayersRequest) return cooldownPayersRequest;
   cooldownPayersRequest = (async () => {
     try {
-      if (!currentUser?.discordId) throw new Error('Sesiunea nu conÈ›ine Discord ID.');
+      if (!currentUser?.discordId) throw new Error('Sesiunea nu conține Discord ID.');
       const query = new URLSearchParams({ requesterId: currentUser.discordId, view: 'cooldown-payers' });
       const response = await fetch(`/api/access/directory?${query}`);
       const payload = await parseApiResponse(response);
-      if (!response.ok) throw new Error(payload.error || 'Lista plÄƒtitorilor nu a putut fi Ã®ncÄƒrcatÄƒ.');
-      if (!Array.isArray(payload.members)) throw new Error('RÄƒspuns invalid de la lista plÄƒtitorilor.');
+      if (!response.ok) throw new Error(payload.error || 'Lista plătitorilor nu a putut fi încărcată.');
+      if (!Array.isArray(payload.members)) throw new Error('Răspuns invalid de la lista plătitorilor.');
       cooldownPayerMembers = payload.members;
       cooldownPayersLoaded = true;
     } catch (error) {
@@ -538,14 +538,14 @@ function renderDashboardData() {
   if (testerList) {
     const groups = DASHBOARD_GROUPS.map(group => ({ label: group.label, members: sortMembers(testers.filter(group.members)) })).filter(group => group.members.length);
     const orphan = sortMembers(testers.filter(member => !DASHBOARD_GROUPS.some(group => group.members(member))));
-    if (orphan.length) groups.push({ label: 'AlÈ›i membri', members: orphan });
+    if (orphan.length) groups.push({ label: 'Alți membri', members: orphan });
     const rowHtml = member => {
       const directoryMember = directoryMembers.find(item => item.discordId === member.discordId);
       const displayMember = directoryMember ? { ...member, ...directoryMember, grantedTests: member.grantedTests } : member;
       const key = String(displayMember.discordId || normalizeCallsign(displayMember.callsign));
       return `<tr><td>${escapeHtml(normalizeCallsign(displayMember.callsign))}</td><td><div class="tester">${avatarFor(displayMember)}<span>${escapeHtml(memberNameFor(displayMember))}</span></div></td><td>${escapeHtml(rankFor(displayMember))}</td><td><div class="tags statistics-processed-cell">${processedTestBadgesHtml(displayMember, processedTestCounts)}</div></td><td><button type="button" class="outline site-guide-frame statistics-tests-toggle" data-statistics-member="${escapeHtml(key)}">Teste</button></td></tr>`;
     };
-    testerList.innerHTML = groups.length ? groups.map(group => `<section class="tester-group"><h3>${escapeHtml(group.label)}</h3><div class="table-wrap"><table class="tester-access-table statistics-access-table"><colgroup><col class="tester-callsign-column"><col class="tester-name-column"><col class="tester-rank-column"><col class="statistics-processed-col"><col class="tester-action-column"></colgroup><thead><tr><th>CALLSIGN</th><th>TESTER</th><th>RANK</th><th>TESTE PROCESATE</th><th></th></tr></thead><tbody>${group.members.map(rowHtml).join('')}</tbody></table></div></section>`).join('') : '<div class="empty-state">Nu existÄƒ testeri.</div>';
+    testerList.innerHTML = groups.length ? groups.map(group => `<section class="tester-group"><h3>${escapeHtml(group.label)}</h3><div class="table-wrap"><table class="tester-access-table statistics-access-table"><colgroup><col class="tester-callsign-column"><col class="tester-name-column"><col class="tester-rank-column"><col class="statistics-processed-col"><col class="tester-action-column"></colgroup><thead><tr><th>CALLSIGN</th><th>TESTER</th><th>RANK</th><th>TESTE PROCESATE</th><th></th></tr></thead><tbody>${group.members.map(rowHtml).join('')}</tbody></table></div></section>`).join('') : '<div class="empty-state">Nu există testeri.</div>';
   }
   const overview = document.querySelector('#overview-view');
   if (overview) overview.dataset.updatedAt = new Date().toISOString();
@@ -562,7 +562,7 @@ function processedTestGroups(member) {
   ];
 }
 function processedTestBadgesHtml(member, counts) {
-  if (isLeadershipUser(member)) return '<span class="statistics-no-processed-tests">â€”</span>';
+  if (isLeadershipUser(member)) return '<span class="statistics-no-processed-tests">—</span>';
   const memberId = String(member?.discordId || normalizeCallsign(member?.callsign));
   const memberCounts = counts[memberId] || {};
   const groups = processedTestGroups(member).filter(group =>
@@ -574,10 +574,10 @@ function processedTestBadgesHtml(member, counts) {
       const colorClass = testTagClass(group.label === 'Tester' ? group.label : group.tests[0]);
       return `<span class="statistics-processed-badge test-tag ${colorClass}"><span>${escapeHtml(group.label)}</span><strong>${count}</strong></span>`;
     }).join('')
-    : '<span class="statistics-no-processed-tests">â€”</span>';
+    : '<span class="statistics-no-processed-tests">—</span>';
 }
 function renderStatisticsView() {
-  return `<div class="panel view-panel statistics-view"><div class="panel-head"><div><h2>Statistica Teste</h2><p class="muted">Testerii È™i testele Ã®nregistrate pentru fiecare persoanÄƒ.</p></div></div><section class="tester-statistics-list" id="tester-statistics-list" aria-label="Statistica testerilor"></section></div>`;
+  return `<div class="panel view-panel statistics-view"><div class="panel-head"><div><h2>Statistica Teste</h2><p class="muted">Testerii și testele înregistrate pentru fiecare persoană.</p></div></div><section class="tester-statistics-list" id="tester-statistics-list" aria-label="Statistica testerilor"></section></div>`;
 }
 function renderProfileData() {
   if (!currentUser) return;
@@ -592,9 +592,9 @@ function renderProfileData() {
   const avatar = document.querySelector('#profile-avatar');
   if (avatar) avatar.innerHTML = avatarFor(profile);
   document.querySelector('#profile-name').textContent = name;
-  document.querySelector('#profile-callsign').textContent = callsign || 'â€”';
-  document.querySelector('#profile-member-name').textContent = String(directoryMember?.name || currentUser.name || 'â€”').trim();
-  document.querySelector('#profile-member-rank').textContent = String(directoryMember?.rank || currentUser.rank || 'â€”').trim();
+  document.querySelector('#profile-callsign').textContent = callsign || '—';
+  document.querySelector('#profile-member-name').textContent = String(directoryMember?.name || currentUser.name || '—').trim();
+  document.querySelector('#profile-member-rank').textContent = String(directoryMember?.rank || currentUser.rank || '—').trim();
   const profileTests = document.querySelector('#profile-tests');
   if (profileTests) profileTests.innerHTML = profileTestTagsHtml(profile);
   const profileHistory = document.querySelector('#profile-test-history');
@@ -610,7 +610,7 @@ function themeStorageKey(user) {
 function ensureChristmasSnowfall() {
   const snowfall = document.querySelector('#christmas-snowfall');
   if (!snowfall || snowfall.childElementCount) return;
-  const symbols = ['â„', 'â…', 'â†'];
+  const symbols = ['❄', '❅', '❆'];
   const flakes = document.createDocumentFragment();
   for (let index = 0; index < 36; index += 1) {
     const flake = document.createElement('span');
@@ -639,34 +639,34 @@ function applyUserTheme(user, theme = readStored(themeStorageKey(user), STANDARD
   const footerTitle = document.querySelector('#sidebar-theme-title');
   const footerSubtitle = document.querySelector('#sidebar-theme-subtitle');
   const brandSubtitle = document.querySelector('#eclipse-brand-subtitle');
-  if (footerTitle) footerTitle.textContent = selectedTheme === CHRISTMAS_THEME ? 'EdiÈ›ie de CrÄƒciun' : 'Sistem medical';
-  if (footerSubtitle) footerSubtitle.textContent = selectedTheme === CHRISTMAS_THEME ? 'SÄƒrbÄƒtori fericite' : 'v2.0.0 â€“ Eclipse';
-  if (brandSubtitle) brandSubtitle.textContent = selectedTheme === CHRISTMAS_THEME ? 'SPITAL DE CRÄ‚CIUN' : 'MEDICAL SYSTEM';
+  if (footerTitle) footerTitle.textContent = selectedTheme === CHRISTMAS_THEME ? 'Ediție de Crăciun' : 'Sistem medical';
+  if (footerSubtitle) footerSubtitle.textContent = selectedTheme === CHRISTMAS_THEME ? 'Sărbători fericite' : 'v2.0.0 – Eclipse';
+  if (brandSubtitle) brandSubtitle.textContent = selectedTheme === CHRISTMAS_THEME ? 'SPITAL DE CRĂCIUN' : 'MEDICAL SYSTEM';
   document.querySelectorAll('#profile-theme-picker [data-theme-choice]').forEach(option => {
     option.setAttribute('aria-pressed', String(option.dataset.themeChoice === selectedTheme));
   });
   if (button) {
-    const themeLabels = { [STANDARD_THEME]: 'standard', [ECLIPSE_THEME]: 'Eclipse', [CHRISTMAS_THEME]: 'CrÄƒciun' };
-    const themeIcons = { [STANDARD_THEME]: 'â—', [ECLIPSE_THEME]: 'â—‰', [CHRISTMAS_THEME]: 'â„' };
+    const themeLabels = { [STANDARD_THEME]: 'standard', [ECLIPSE_THEME]: 'Eclipse', [CHRISTMAS_THEME]: 'Crăciun' };
+    const themeIcons = { [STANDARD_THEME]: '◐', [ECLIPSE_THEME]: '◉', [CHRISTMAS_THEME]: '❄' };
     button.dataset.theme = selectedTheme;
-    button.title = `Tema ${themeLabels[selectedTheme]} este activÄƒ. ApasÄƒ pentru a selecta altÄƒ temÄƒ.`;
+    button.title = `Tema ${themeLabels[selectedTheme]} este activă. Apasă pentru a selecta altă temă.`;
     const icon = button.querySelector('span[aria-hidden="true"]');
     if (icon) icon.textContent = themeIcons[selectedTheme];
   }
 }
-const TEST_ICONS = { admission: 'ðŸŽ“', transfer: 'â‡„', certificate: 'ðŸ©º', als: 'âœš', smuls: 'âœ³', moto: 'ðŸ', pilot: 'ðŸš', parachutism: 'ðŸª‚' };
+const TEST_ICONS = { admission: '🎓', transfer: '⇄', certificate: '🩺', als: '✚', smuls: '✳', moto: '🏍', pilot: '🚁', parachutism: '🪂' };
 function testKindClass(test) {
-  return ({ 'Test admitere': 'admission', 'Test transfer': 'transfer', 'AdeverinÈ›Äƒ medicalÄƒ': 'certificate', 'Test ALS': 'als', 'Test SMULS': 'smuls', 'Test MOTO': 'moto', 'Test PILOT': 'pilot', 'Test paraÈ™utiÈ™ti': 'parachutism' })[test] || '';
+  return ({ 'Test admitere': 'admission', 'Test transfer': 'transfer', 'Adeverință medicală': 'certificate', 'Test ALS': 'als', 'Test SMULS': 'smuls', 'Test MOTO': 'moto', 'Test PILOT': 'pilot', 'Test parașutiști': 'parachutism' })[test] || '';
 }
 function testerTestCountGridHtml(member) {
   const tests = allowedForUser(member);
   if (!tests.length) return '<p class="statistics-no-tests muted">Nu are teste alocate.</p>';
   const counts = testRunCounts[member.discordId] || {};
   const hasTesterTests = coreTests.some(test => tests.includes(test));
-  const countCard = test => `<div class="statistics-test-count test-tag ${testTagClass(test)}" data-test-kind="${testKindClass(test)}"><i class="stat-icon" aria-hidden="true">${TEST_ICONS[testKindClass(test)] || 'âœš'}</i><span>${escapeHtml(displayTestName(test))}</span><strong>${Number(counts[test]) || 0}</strong></div>`;
+  const countCard = test => `<div class="statistics-test-count test-tag ${testTagClass(test)}" data-test-kind="${testKindClass(test)}"><i class="stat-icon" aria-hidden="true">${TEST_ICONS[testKindClass(test)] || '✚'}</i><span>${escapeHtml(displayTestName(test))}</span><strong>${Number(counts[test]) || 0}</strong></div>`;
   const visibleTests = tests.filter(test => !coreTests.includes(test));
   const bundleCard = hasTesterTests
-    ? `<details class="statistics-test-bundle"><summary class="statistics-test-count test-tag ${testTagClass('Tester')}" data-test-kind="tester"><i class="stat-icon" aria-hidden="true">ðŸ‘¤</i><span>TESTER</span><span class="statistics-test-bundle-toggle" aria-hidden="true">âŒ„</span><strong>${coreTests.reduce((total, test) => total + (Number(counts[test]) || 0), 0)}</strong></summary><div class="statistics-test-bundle-details">${coreTests.map(countCard).join('')}</div></details>`
+    ? `<details class="statistics-test-bundle"><summary class="statistics-test-count test-tag ${testTagClass('Tester')}" data-test-kind="tester"><i class="stat-icon" aria-hidden="true">👤</i><span>TESTER</span><span class="statistics-test-bundle-toggle" aria-hidden="true">⌄</span><strong>${coreTests.reduce((total, test) => total + (Number(counts[test]) || 0), 0)}</strong></summary><div class="statistics-test-bundle-details">${coreTests.map(countCard).join('')}</div></details>`
     : '';
   return bundleCard + visibleTests.map(countCard).join('');
 }
@@ -676,16 +676,16 @@ function profileTestTagsHtml(member, canRemove = false) {
   return visibleTests.length
     ? visibleTests.map(test => {
       const canRemoveTest = canRemove && !(test === 'Tester' && automaticTesterTests(member).length === coreTests.length);
-      return `<span class="profile-test-tag-item"><span class="tag test-tag ${testTagClass(test)}">${escapeHtml(displayTestName(test))}</span>${canRemoveTest ? `<button class="profile-test-remove" type="button" data-remove-profile-test="${escapeHtml(test)}" aria-label="Scoate ${escapeHtml(displayTestName(test))}" title="Scoate ${escapeHtml(displayTestName(test))}">Ã—</button>` : ''}</span>`;
+      return `<span class="profile-test-tag-item"><span class="tag test-tag ${testTagClass(test)}">${escapeHtml(displayTestName(test))}</span>${canRemoveTest ? `<button class="profile-test-remove" type="button" data-remove-profile-test="${escapeHtml(test)}" aria-label="Scoate ${escapeHtml(displayTestName(test))}" title="Scoate ${escapeHtml(displayTestName(test))}">×</button>` : ''}</span>`;
     }).join('')
-    : '<span class="muted">Nu ai certificÄƒri sau teste alocate.</span>';
+    : '<span class="muted">Nu ai certificări sau teste alocate.</span>';
 }
 async function loadTestRunCounts() {
   if (!currentUser?.discordId) { testRunCounts = {}; processedTestCounts = {}; return; }
   try {
     const response = await fetch(`/api/access/test-results?requesterId=${encodeURIComponent(currentUser.discordId)}`);
     const payload = await parseApiResponse(response);
-    if (!response.ok) throw new Error(payload.error || 'Istoricul testelor nu a putut fi Ã®ncÄƒrcat.');
+    if (!response.ok) throw new Error(payload.error || 'Istoricul testelor nu a putut fi încărcat.');
     testRunCounts = {};
     processedTestCounts = {};
     for (const item of payload.counts || []) {
@@ -705,19 +705,19 @@ async function loadTestRunCounts() {
 async function resetAllTestCounts() {
   const button = document.querySelector('#admin-reset-tests');
   const status = document.querySelector('#admin-reset-status');
-  if (!hasLeadershipCallsign(currentUser)) { status.textContent = 'Doar conducerea cu callsign 001â€“020 poate reseta testele.'; return; }
-  if (!window.confirm('Resetezi numÄƒrul testelor susÈ›inute pentru toÈ›i membrii? AceastÄƒ acÈ›iune nu poate fi anulatÄƒ.')) return;
+  if (!hasLeadershipCallsign(currentUser)) { status.textContent = 'Doar conducerea cu callsign 001–020 poate reseta testele.'; return; }
+  if (!window.confirm('Resetezi numărul testelor susținute pentru toți membrii? Această acțiune nu poate fi anulată.')) return;
   button.disabled = true;
-  status.textContent = 'Se reseteazÄƒâ€¦';
+  status.textContent = 'Se resetează…';
   try {
     const response = await fetch('/api/access/test-results', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ requesterId: currentUser.discordId, action: 'reset-counts' }) });
     const payload = await parseApiResponse(response);
-    if (!response.ok) throw new Error(payload.error || 'NumÄƒrÄƒtorile nu au putut fi resetate.');
+    if (!response.ok) throw new Error(payload.error || 'Numărătorile nu au putut fi resetate.');
     await loadTestRunCounts();
     renderProfileData();
     renderDashboardData();
     refreshCurrentView();
-    status.textContent = `Resetare finalizatÄƒ. Rezultate È™terse: ${Number(payload.cleared) || 0}.`;
+    status.textContent = `Resetare finalizată. Rezultate șterse: ${Number(payload.cleared) || 0}.`;
   } catch (error) {
     status.textContent = error.message;
   } finally {
@@ -725,10 +725,10 @@ async function resetAllTestCounts() {
   }
 }
 async function recordTestRun(testName, result = '', details = {}) {
-  if (!currentUser?.discordId) throw new Error('Sesiunea nu conÈ›ine Discord ID.');
+  if (!currentUser?.discordId) throw new Error('Sesiunea nu conține Discord ID.');
   const response = await fetch('/api/access/test-results', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...details, requesterId: currentUser.discordId, testName, result }) });
   const payload = await parseApiResponse(response);
-  if (!response.ok) throw new Error(payload.error || 'Testul susÈ›inut nu a putut fi Ã®nregistrat.');
+  if (!response.ok) throw new Error(payload.error || 'Testul susținut nu a putut fi înregistrat.');
   testRunCounts[currentUser.discordId] ||= {};
   testRunCounts[currentUser.discordId][testName] = (testRunCounts[currentUser.discordId][testName] || 0) + 1;
   processedTestCounts[currentUser.discordId] ||= {};
@@ -779,18 +779,18 @@ function renderGuideView() {
   const content = guideContent[section];
   if (!content) {
     const message = guideLoadError
-      ? `<p class="muted">Ghidul nu s-a putut Ã®ncÄƒrca: ${escapeHtml(guideLoadError)}</p><button type="button" class="outline" data-guide-retry>ÃŽncearcÄƒ din nou</button>`
-      : '<p class="muted">Se Ã®ncarcÄƒ ghidul spitaluluiâ€¦</p>';
-    return `<section class="panel guide-panel"><div class="guide-empty-state"><span class="guide-empty-icon" aria-hidden="true">${guideLoadError ? 'âš ï¸' : 'ðŸ“–'}</span><div>${message}</div></div></section>`;
+      ? `<p class="muted">Ghidul nu s-a putut încărca: ${escapeHtml(guideLoadError)}</p><button type="button" class="outline" data-guide-retry>Încearcă din nou</button>`
+      : '<p class="muted">Se încarcă ghidul spitalului…</p>';
+    return `<section class="panel guide-panel"><div class="guide-empty-state"><span class="guide-empty-icon" aria-hidden="true">${guideLoadError ? '⚠️' : '📖'}</span><div>${message}</div></div></section>`;
   }
   const editor = hasLeadershipCallsign(currentUser)
-    ? '<div class="guide-editor-toolbar"><button type="button" class="outline" data-guide-edit-action="start">EditeazÄƒ secÈ›iunea</button><button type="button" class="primary" data-guide-edit-action="save" hidden>SalveazÄƒ modificÄƒrile</button><button type="button" class="outline" data-guide-edit-action="cancel" hidden>AnuleazÄƒ</button><span class="guide-editor-status" role="status" aria-live="polite"></span></div>'
+    ? '<div class="guide-editor-toolbar"><button type="button" class="outline" data-guide-edit-action="start">Editează secțiunea</button><button type="button" class="primary" data-guide-edit-action="save" hidden>Salvează modificările</button><button type="button" class="outline" data-guide-edit-action="cancel" hidden>Anulează</button><span class="guide-editor-status" role="status" aria-live="polite"></span></div>'
     : '';
   const warning = guideLoadWarning
-    ? `<p class="guide-load-warning" role="status"><span class="guide-load-warning-icon" aria-hidden="true">â“˜</span><span>${escapeHtml(guideLoadWarning)}</span></p>`
+    ? `<p class="guide-load-warning" role="status"><span class="guide-load-warning-icon" aria-hidden="true">ⓘ</span><span>${escapeHtml(guideLoadWarning)}</span></p>`
     : '';
   const theme = document.body.classList.contains('christmas-theme') ? 'christmas' : document.body.classList.contains('eclipse-theme') ? 'eclipse' : 'standard';
-  return `<section class="panel guide-panel guide-theme-${theme}">${warning}<div class="panel-head"><div class="guide-heading"><p class="eyebrow"><span aria-hidden="true">âœš</span> GHID SPITAL Â· SECÈšIUNE INTERNÄ‚</p><h2>${escapeHtml(title)}</h2><p class="muted">InformaÈ›iile È™i imaginile ghidului spitalului sunt integrate aici Ã®n Panel Medici.</p></div>${editor}</div><article class="guide-official-content" data-guide-section-content="${section}"><div class="section active" id="${section}">${content}</div></article></section>`;
+  return `<section class="panel guide-panel guide-theme-${theme}">${warning}<div class="panel-head"><div class="guide-heading"><p class="eyebrow"><span aria-hidden="true">✚</span> GHID SPITAL · SECȚIUNE INTERNĂ</p><h2>${escapeHtml(title)}</h2><p class="muted">Informațiile și imaginile ghidului spitalului sunt integrate aici în Panel Medici.</p></div>${editor}</div><article class="guide-official-content" data-guide-section-content="${section}"><div class="section active" id="${section}">${content}</div></article></section>`;
 }
 function renderCertificaTrusaView() {
   const content = GUIDE_CONTENT['certifica-trusa'];
@@ -841,7 +841,7 @@ function wireGuideContentEvents() {
         viewContent.querySelector('[data-guide-edit-action="start"]').hidden = true;
         viewContent.querySelector('[data-guide-edit-action="save"]').hidden = false;
         viewContent.querySelector('[data-guide-edit-action="cancel"]').hidden = false;
-        viewContent.querySelector('.guide-editor-status').textContent = 'ModificÄƒ textul direct Ã®n ghid, apoi salveazÄƒ.';
+        viewContent.querySelector('.guide-editor-status').textContent = 'Modifică textul direct în ghid, apoi salvează.';
         activeHost.focus();
       } else if (editorAction.dataset.guideEditAction === 'cancel') {
         viewContent.innerHTML = renderGuideView();
@@ -893,7 +893,7 @@ async function saveGuideSection() {
   const section = host?.dataset.guideSectionContent;
   if (!host || !section || !currentUser?.discordId || !saveButton || !status) return;
   saveButton.disabled = true;
-  status.textContent = 'Se salveazÄƒâ€¦';
+  status.textContent = 'Se salvează…';
   try {
     const response = await fetch('/api/guide', {
       method: 'POST',
@@ -908,7 +908,7 @@ async function saveGuideSection() {
     renderGuideSubmenu();
   } catch (error) {
     console.error('Guide section save failed:', error);
-    status.textContent = error.message || 'Salvarea secÈ›iunii a eÈ™uat.';
+    status.textContent = error.message || 'Salvarea secțiunii a eșuat.';
     saveButton.disabled = false;
   }
 }
@@ -921,12 +921,12 @@ async function loadGuideContent() {
     return response;
   }).catch(async apiError => {
     const response = await fetch('/assets/guide/index.html');
-    if (!response.ok) throw new Error(`${apiError.message}; copia localÄƒ a rÄƒspuns cu HTTP ${response.status}`);
-    guideLoadWarning = 'Serverul ghidului a rÄƒspuns cu o eroare. ÃŽÈ›i afiÈ™Äƒm copia ghidului inclusÄƒ Ã®n site ca sÄƒ poÈ›i citi informaÈ›iile; editÄƒrile salvate recent online pot lipsi, iar salvarea modificÄƒrilor va funcÈ›iona din nou cÃ¢nd serviciul Ã®È™i revine.';
+    if (!response.ok) throw new Error(`${apiError.message}; copia locală a răspuns cu HTTP ${response.status}`);
+    guideLoadWarning = 'Serverul ghidului a răspuns cu o eroare. Îți afișăm copia ghidului inclusă în site ca să poți citi informațiile; editările salvate recent online pot lipsi, iar salvarea modificărilor va funcționa din nou când serviciul își revine.';
     return response;
   }).then(async response => {
     if (response.headers.get('X-Guide-Overrides-Status') === 'unavailable') {
-      guideLoadWarning = 'Ghidul este disponibil, dar modificÄƒrile salvate nu pot fi citite momentan.';
+      guideLoadWarning = 'Ghidul este disponibil, dar modificările salvate nu pot fi citite momentan.';
     }
     const source = await response.text();
     const document = new DOMParser().parseFromString(source, 'text/html');
@@ -1001,13 +1001,13 @@ async function loadGuideContent() {
       const sectionId = template.dataset.guideOverride;
       if (sectionIds.has(sectionId)) originalSections[sectionId] = template.innerHTML;
     });
-    if (!sections.length || !sectionIds.has('introducere')) throw new Error('Ghidul nu conÈ›ine secÈ›iunile aÈ™teptate.');
+    if (!sections.length || !sectionIds.has('introducere')) throw new Error('Ghidul nu conține secțiunile așteptate.');
     sections.forEach(section => { guideContent[section.id] = originalSections[section.id]; });
     guideSections = sectionLabels.length ? sectionLabels : GUIDE_SECTIONS.filter(([key]) => sectionIds.has(key));
     return guideContent;
   }).catch(error => {
     console.error('Guide content load failed:', error);
-    guideLoadError = error.message || 'Ghidul nu a putut fi Ã®ncÄƒrcat.';
+    guideLoadError = error.message || 'Ghidul nu a putut fi încărcat.';
     guideContentPromise = null;
     return {};
   });
@@ -1024,7 +1024,7 @@ function testAccessMarkup(testName) {
   const accessibleMembers = sortMembers(testers.filter(member => memberHasTestAccess(member, testName)));
   const members = accessibleMembers.length
     ? `<ul>${accessibleMembers.map(member => `<li><strong>${escapeHtml(memberNameFor(member))}</strong> <span>${escapeHtml(normalizeCallsign(member.callsign))}</span></li>`).join('')}</ul>`
-    : '<p class="muted">Nu existÄƒ testeri cu acces.</p>';
+    : '<p class="muted">Nu există testeri cu acces.</p>';
   return `<div class="test-guide-access"><button class="outline site-guide-frame test-access-toggle" type="button" data-test-access="${escapeHtml(testName)}" aria-expanded="false">Vezi cine are acces (${accessibleMembers.length})</button><div class="test-access-list" hidden>${members}</div></div>`;
 }
 function wireTestAccessEvents() {
@@ -1039,15 +1039,15 @@ function wireTestAccessEvents() {
 }
 function displayTestName(testName) {
   const title = String(testDefinitions[testName]?.title || '').trim();
-  return title || (testName === 'Test paraÈ™utiÈ™ti' ? 'Test Parasutism' : testName);
+  return title || (testName === 'Test parașutiști' ? 'Test Parasutism' : testName);
 }
 function renderTestersView() {
   const groups = DASHBOARD_GROUPS.map(group => ({ label: group.label, members: sortMembers(testers.filter(group.members)) })).filter(group => group.members.length);
   const orphan = sortMembers(testers.filter(member => !DASHBOARD_GROUPS.some(group => group.members(member))));
-  if (orphan.length) groups.push({ label: 'AlÈ›i membri', members: orphan });
-  const actions = hasLeadershipCallsign(currentUser) ? '<div class="welcome-actions"><button class="primary" id="view-add">ï¼‹ AdaugÄƒ tester</button><button class="primary" id="view-remove">ï¼ Scoatere Tester</button></div>' : '';
+  if (orphan.length) groups.push({ label: 'Alți membri', members: orphan });
+  const actions = hasLeadershipCallsign(currentUser) ? '<div class="welcome-actions"><button class="primary" id="view-add">＋ Adaugă tester</button><button class="primary" id="view-remove">－ Scoatere Tester</button></div>' : '';
   const sections = groups.map(group => `<section class="tester-group"><h3>${escapeHtml(group.label)}</h3>${testerTableHtml(group.members)}</section>`).join('');
-  return `<div class="panel view-panel"><div class="panel-head"><div><h2>Testerii departamentului</h2></div>${actions}</div>${sections || '<div class="empty-state">Nu existÄƒ testeri.</div>'}</div>`;
+  return `<div class="panel view-panel"><div class="panel-head"><div><h2>Testerii departamentului</h2></div>${actions}</div>${sections || '<div class="empty-state">Nu există testeri.</div>'}</div>`;
 }
 function memberFunctionBadges(member) {
   const assigned = new Set(Array.isArray(member.functionIds) ? member.functionIds : []);
@@ -1057,9 +1057,9 @@ function memberFunctionBadges(member) {
 }
 function memberCardHtml(member) {
   const editAction = hasLeadershipCallsign(currentUser) && member.discordId
-    ? `<button class="outline member-functions-edit" type="button" data-member-functions="${escapeHtml(member.discordId)}">ï¼‹ EditeazÄƒ</button>`
+    ? `<button class="outline member-functions-edit" type="button" data-member-functions="${escapeHtml(member.discordId)}">＋ Editează</button>`
     : '';
-  return `<article class="member-room-card"><div class="member-room-identity">${avatarFor(member)}<div class="member-room-name-line"><span class="member-room-callsign">${escapeHtml(normalizeCallsign(member.callsign) || 'â€”')}</span><strong>${escapeHtml(memberNameFor(member))}</strong></div></div><div class="member-room-functions"><div class="member-room-function-content"><div class="member-function-badges">${memberFunctionBadges(member)}</div>${editAction}</div></div></article>`;
+  return `<article class="member-room-card"><div class="member-room-identity">${avatarFor(member)}<div class="member-room-name-line"><span class="member-room-callsign">${escapeHtml(normalizeCallsign(member.callsign) || '—')}</span><strong>${escapeHtml(memberNameFor(member))}</strong></div></div><div class="member-room-functions"><div class="member-room-function-content"><div class="member-function-badges">${memberFunctionBadges(member)}</div>${editAction}</div></div></article>`;
 }
 const MEMBER_GRADE_ORDER = ['Director General', 'Director Adjunct', 'Medic Inspector', 'Medic Chirurg', 'Medic Primar', 'Medic Specialist', 'Medic Rezident', 'Medic Stagiar', 'Asistent Medical', 'Brancardier'];
 function memberGradeLabel(member) { return String(member?.rank || '').trim() || String(member?.gradeGroup || '').trim() || 'Grad neprecizat'; }
@@ -1088,16 +1088,16 @@ function renderMemberCards() {
   });
   list.innerHTML = sortedGroups.length
     ? sortedGroups.map(group => `<section class="member-grade-group"><header class="member-grade-heading"><span>${escapeHtml(group.label)}</span><span class="member-grade-count">${group.members.length}</span></header><div class="member-grade-list">${sortMembers(group.members).map(memberCardHtml).join('')}</div></section>`).join('')
-    : '<div class="empty-state">Nu existÄƒ membri care sÄƒ corespundÄƒ cÄƒutÄƒrii.</div>';
+    : '<div class="empty-state">Nu există membri care să corespundă căutării.</div>';
 }
 function renderMembersView() {
   const content = membersRoomError
-    ? `<div class="member-room-message" role="alert">${escapeHtml(membersRoomError)} <button class="outline" id="retry-members-room" type="button">ÃŽncearcÄƒ din nou</button></div>`
+    ? `<div class="member-room-message" role="alert">${escapeHtml(membersRoomError)} <button class="outline" id="retry-members-room" type="button">Încearcă din nou</button></div>`
     : !membersRoomLoaded
-      ? '<div class="member-room-message" role="status">Se Ã®ncarcÄƒ membrii departamentuluiâ€¦</div>'
-      : `<label class="member-room-search">CautÄƒ dupÄƒ nume sau callsign<input id="member-room-search" type="search" autocomplete="off" placeholder="Ex.: 105 sau Popescu"></label><div class="member-room-cards" id="member-room-cards"></div>`;
+      ? '<div class="member-room-message" role="status">Se încarcă membrii departamentului…</div>'
+      : `<label class="member-room-search">Caută după nume sau callsign<input id="member-room-search" type="search" autocomplete="off" placeholder="Ex.: 105 sau Popescu"></label><div class="member-room-cards" id="member-room-cards"></div>`;
   const memberCount = departmentMembers.filter(memberHasGrade).length;
-  return `<section class="panel view-panel member-room-panel"><div class="panel-head"><div><h2>Membrii departamentului</h2><p class="muted">Lista completÄƒ din camera Lista Departament</p></div><span class="member-room-count">${membersRoomLoaded ? memberCount : ''}</span></div>${content}</section>`;
+  return `<section class="panel view-panel member-room-panel"><div class="panel-head"><div><h2>Membrii departamentului</h2><p class="muted">Lista completă din camera Lista Departament</p></div><span class="member-room-count">${membersRoomLoaded ? memberCount : ''}</span></div>${content}</section>`;
 }
 async function loadMembersRoom({ force = false } = {}) {
   if (!currentUser?.discordId || (membersRoomLoaded && !force) || membersRoomRequest) return membersRoomRequest;
@@ -1113,10 +1113,10 @@ async function loadMembersRoom({ force = false } = {}) {
         parseApiResponse(directoryResponse),
         parseApiResponse(functionsResponse)
       ]);
-      if (!directoryResponse.ok) throw new Error(directoryPayload.error || 'Lista membrilor nu a putut fi Ã®ncÄƒrcatÄƒ.');
-      if (!functionsResponse.ok) throw new Error(functionsPayload.error || 'Datele membrilor nu au putut fi Ã®ncÄƒrcate.');
+      if (!directoryResponse.ok) throw new Error(directoryPayload.error || 'Lista membrilor nu a putut fi încărcată.');
+      if (!functionsResponse.ok) throw new Error(functionsPayload.error || 'Datele membrilor nu au putut fi încărcate.');
       if (!Array.isArray(directoryPayload.members) || !Array.isArray(functionsPayload.catalog) || !Array.isArray(functionsPayload.assignments)) {
-        throw new Error('RÄƒspuns invalid de la lista membrilor.');
+        throw new Error('Răspuns invalid de la lista membrilor.');
       }
       const assignmentsByDiscordId = new Map(functionsPayload.assignments.filter(item => item.discordId).map(item => [item.discordId, item]));
       const assignmentsByCallsign = new Map(functionsPayload.assignments.filter(item => item.callsign).map(item => [normalizeCallsign(item.callsign), item]));
@@ -1135,7 +1135,7 @@ async function loadMembersRoom({ force = false } = {}) {
       membersRoomError = '';
     } catch (error) {
       console.error('Members room load failed:', error);
-      membersRoomError = error.message || 'Lista membrilor nu a putut fi Ã®ncÄƒrcatÄƒ.';
+      membersRoomError = error.message || 'Lista membrilor nu a putut fi încărcată.';
     } finally {
       membersRoomRequest = null;
       if (window.history.state?.view === 'members') {
@@ -1164,9 +1164,9 @@ function openMemberFunctionsModal(member) {
   const status = document.querySelector('#member-functions-status');
   if (!modal || !member?.discordId) return;
   modal.dataset.targetDiscordId = member.discordId;
-  memberLabel.textContent = `${memberNameFor(member)} Â· ${normalizeCallsign(member.callsign)}`;
+  memberLabel.textContent = `${memberNameFor(member)} · ${normalizeCallsign(member.callsign)}`;
   options.innerHTML = memberFunctionCatalog.map((item, index) => `<label class="member-function-option"><input type="checkbox" value="${escapeHtml(item.id)}" ${(member.functionIds || []).includes(item.id) ? 'checked' : ''}><span class="member-function-badge" style="--member-function-hue:${(index * 37) % 360}" title="${escapeHtml(item.description)}">${escapeHtml(item.label)}</span><small>${escapeHtml(item.description)}</small></label>`).join('');
-  options.insertAdjacentHTML('beforeend', '<label class="member-function-option member-function-add"><span>AdaugÄƒ element</span><input id="member-function-new" type="text" maxlength="120" autocomplete="off" placeholder="Scrie un element nou pentru acest membru"></label>');
+  options.insertAdjacentHTML('beforeend', '<label class="member-function-option member-function-add"><span>Adaugă element</span><input id="member-function-new" type="text" maxlength="120" autocomplete="off" placeholder="Scrie un element nou pentru acest membru"></label>');
   status.textContent = '';
   saveButton.disabled = false;
   useDocsButton.hidden = !member.isFunctionOverride;
@@ -1180,7 +1180,7 @@ async function useDocsMemberFunctions() {
   const targetDiscordId = modal?.dataset.targetDiscordId || '';
   if (!targetDiscordId || !currentUser?.discordId || !hasLeadershipCallsign(currentUser)) return;
   button.disabled = true;
-  status.textContent = 'Se restaureazÄƒ funcÈ›iile din Docsâ€¦';
+  status.textContent = 'Se restaurează funcțiile din Docs…';
   try {
     const response = await fetch('/api/access/functions', {
       method: 'POST',
@@ -1188,8 +1188,8 @@ async function useDocsMemberFunctions() {
       body: JSON.stringify({ requesterId: currentUser.discordId, targetDiscordId, useDocs: true })
     });
     const payload = await parseApiResponse(response);
-    if (!response.ok) throw new Error(payload.error || 'FuncÈ›iile din Docs nu au putut fi restaurate.');
-    if (!payload.assignment || !Array.isArray(payload.assignment.functionIds)) throw new Error('RÄƒspuns invalid la restaurarea funcÈ›iilor.');
+    if (!response.ok) throw new Error(payload.error || 'Funcțiile din Docs nu au putut fi restaurate.');
+    if (!payload.assignment || !Array.isArray(payload.assignment.functionIds)) throw new Error('Răspuns invalid la restaurarea funcțiilor.');
     await loadMembersRoom({ force: true });
     if (membersRoomError) throw new Error(membersRoomError);
     await loadDirectory();
@@ -1197,7 +1197,7 @@ async function useDocsMemberFunctions() {
     modal.classList.remove('open');
   } catch (error) {
     console.error('Restoring Docs member functions failed:', error);
-    status.textContent = error.message || 'FuncÈ›iile din Docs nu au putut fi restaurate.';
+    status.textContent = error.message || 'Funcțiile din Docs nu au putut fi restaurate.';
     button.disabled = false;
   }
 }
@@ -1211,7 +1211,7 @@ async function saveMemberFunctions() {
   const newFunction = String(document.querySelector('#member-function-new')?.value || '').trim();
   if (newFunction && !functionIds.some(item => item.toLocaleLowerCase('ro') === newFunction.toLocaleLowerCase('ro'))) functionIds.push(newFunction);
   button.disabled = true;
-  status.textContent = 'Se salveazÄƒâ€¦';
+  status.textContent = 'Se salvează…';
   try {
     const response = await fetch('/api/access/functions', {
       method: 'POST',
@@ -1219,8 +1219,8 @@ async function saveMemberFunctions() {
       body: JSON.stringify({ requesterId: currentUser.discordId, targetDiscordId, functionIds })
     });
     const payload = await parseApiResponse(response);
-    if (!response.ok) throw new Error(payload.error || 'FuncÈ›iile nu au putut fi salvate.');
-    if (!payload.assignment || !Array.isArray(payload.assignment.functionIds) || !Array.isArray(payload.assignment.attendanceTypes)) throw new Error('RÄƒspuns invalid la salvarea funcÈ›iilor.');
+    if (!response.ok) throw new Error(payload.error || 'Funcțiile nu au putut fi salvate.');
+    if (!payload.assignment || !Array.isArray(payload.assignment.functionIds) || !Array.isArray(payload.assignment.attendanceTypes)) throw new Error('Răspuns invalid la salvarea funcțiilor.');
     await loadMembersRoom({ force: true });
     if (membersRoomError) throw new Error(membersRoomError);
     await loadDirectory();
@@ -1230,7 +1230,7 @@ async function saveMemberFunctions() {
     if (count) count.textContent = departmentMembers.filter(memberHasGrade).length;
   } catch (error) {
     console.error('Member functions save failed:', error);
-    status.textContent = error.message || 'FuncÈ›iile nu au putut fi salvate.';
+    status.textContent = error.message || 'Funcțiile nu au putut fi salvate.';
     button.disabled = false;
   }
 }
@@ -1239,9 +1239,9 @@ function renderTesterProfileView(member) {
   const name = memberNameFor(member);
   const testCountGrid = testerTestCountGridHtml(member);
   const removalControls = hasLeadershipCallsign(currentUser) && !hasLeadershipCallsign(member)
-    ? `<button class="profile-settings-button" id="profile-test-settings" type="button" aria-label="GestioneazÄƒ testele" title="GestioneazÄƒ testele" aria-expanded="false">âš™</button>`
+    ? `<button class="profile-settings-button" id="profile-test-settings" type="button" aria-label="Gestionează testele" title="Gestionează testele" aria-expanded="false">⚙</button>`
     : '';
-  return `<div class="tester-profile-view"><div class="panel-head"><div><p class="eyebrow">PROFIL TESTER</p><h2>${escapeHtml(name)}</h2></div><button class="outline" id="back-to-testers" type="button">â† ÃŽnapoi</button></div><div class="profile-layout"><section class="panel profile-card">${removalControls}<div class="profile-identity"><div>${avatarFor(member)}</div><div><h1>${escapeHtml(name)}</h1></div></div><dl class="profile-details"><div><dt>CALLSIGN</dt><dd>${escapeHtml(callsign || 'â€”')}</dd></div><div><dt>NUME</dt><dd>${escapeHtml(member.name || 'â€”')}</dd></div><div><dt>GRAD</dt><dd>${escapeHtml(member.rank || 'â€”')}</dd></div></dl></section><section class="panel profile-certifications"><div class="panel-head"><div><h2>FuncÈ›ii tester</h2><p class="muted">CertificÄƒrile È™i testele alocate contului tÄƒu</p></div></div><div class="tags profile-test-tags">${profileTestTagsHtml(member, Boolean(removalControls))}</div><p class="profile-test-removal-status muted" role="status" aria-live="polite"></p></section></div><section class="panel profile-test-history"><div class="panel-head"><div><h2>Statistica Teste</h2></div></div><div class="statistics-test-grid">${testCountGrid}</div></section>${renderAttendanceProfilePanel(member, { loaded: activityDataLoaded })}</div>`;
+  return `<div class="tester-profile-view"><div class="panel-head"><div><p class="eyebrow">PROFIL TESTER</p><h2>${escapeHtml(name)}</h2></div><button class="outline" id="back-to-testers" type="button">← Înapoi</button></div><div class="profile-layout"><section class="panel profile-card">${removalControls}<div class="profile-identity"><div>${avatarFor(member)}</div><div><h1>${escapeHtml(name)}</h1></div></div><dl class="profile-details"><div><dt>CALLSIGN</dt><dd>${escapeHtml(callsign || '—')}</dd></div><div><dt>NUME</dt><dd>${escapeHtml(member.name || '—')}</dd></div><div><dt>GRAD</dt><dd>${escapeHtml(member.rank || '—')}</dd></div></dl></section><section class="panel profile-certifications"><div class="panel-head"><div><h2>Funcții tester</h2><p class="muted">Certificările și testele alocate contului tău</p></div></div><div class="tags profile-test-tags">${profileTestTagsHtml(member, Boolean(removalControls))}</div><p class="profile-test-removal-status muted" role="status" aria-live="polite"></p></section></div><section class="panel profile-test-history"><div class="panel-head"><div><h2>Statistica Teste</h2></div></div><div class="statistics-test-grid">${testCountGrid}</div></section>${renderAttendanceProfilePanel(member, { loaded: activityDataLoaded })}</div>`;
 }
 function wireTesterProfilePage(member) {
   const previousView = window.history.state?.previousView || 'testers';
@@ -1308,7 +1308,7 @@ function wireProfileTestRemoval(member) {
       const test = button.dataset.removeProfileTest;
       const nextTests = (member.grantedTests || []).filter(item => test === 'Tester' ? !coreTests.includes(item) : item !== test);
       button.disabled = true;
-      removalStatus.textContent = 'Se salveazÄƒâ€¦';
+      removalStatus.textContent = 'Se salvează…';
       try {
         const saved = await saveRemoteGrant(normalizeCallsign(member.callsign), nextTests, false, member.discordId, true);
         const updatedMember = {
@@ -1335,10 +1335,10 @@ function wireProfileTestRemoval(member) {
   });
 }
 function renderSettingsView(title) {
-  return `<div class="panel view-panel"><h2>${title}</h2><p class="muted">GestioneazÄƒ preferinÈ›ele È™i sesiunea contului tÄƒu.</p><div class="settings-list"><p><b>Identitate:</b> ${currentUser?.name || 'â€”'}</p><p><b>Callsign:</b> ${normalizeCallsign(currentUser?.callsign || currentUser?.callSign)}</p><p><b>Nivel acces:</b> ${isLeadershipUser(currentUser) ? 'Conducere' : 'Tester'}</p>${isLeadershipUser(currentUser) ? `<hr><section class="test-editor"><h3>Configurare teste</h3><div class="test-editor-controls"><label>Test<select id="test-editor-select">${catalog.map(test => `<option value="${test}">${displayTestName(test)}</option>`).join('')}</select></label><label>Titlu afiÈ™at<input id="test-editor-title" type="text"></label><label>ConÈ›inut card<textarea id="test-editor-description" rows="3"></textarea></label><label>InstrucÈ›iuni<textarea id="test-editor-instructions" rows="3"></textarea></label><label>GreÈ™eli permise<input id="test-editor-max-wrong" type="number" min="0" step="1"></label></div><div class="test-editor-question-header"><h4>ÃŽntrebÄƒri È™i rÄƒspunsuri</h4><button class="outline" id="add-test-question" type="button">ï¼‹ AdaugÄƒ Ã®ntrebare</button></div><div id="test-editor-questions" class="test-editor-questions"></div><button class="primary" id="save-test-definition">SalveazÄƒ testul</button><span id="test-editor-status" class="muted" role="status"></span></section>` : ''}</div></div>`;
+  return `<div class="panel view-panel"><h2>${title}</h2><p class="muted">Gestionează preferințele și sesiunea contului tău.</p><div class="settings-list"><p><b>Identitate:</b> ${currentUser?.name || '—'}</p><p><b>Callsign:</b> ${normalizeCallsign(currentUser?.callsign || currentUser?.callSign)}</p><p><b>Nivel acces:</b> ${isLeadershipUser(currentUser) ? 'Conducere' : 'Tester'}</p>${isLeadershipUser(currentUser) ? `<hr><section class="test-editor"><h3>Configurare teste</h3><div class="test-editor-controls"><label>Test<select id="test-editor-select">${catalog.map(test => `<option value="${test}">${displayTestName(test)}</option>`).join('')}</select></label><label>Titlu afișat<input id="test-editor-title" type="text"></label><label>Conținut card<textarea id="test-editor-description" rows="3"></textarea></label><label>Instrucțiuni<textarea id="test-editor-instructions" rows="3"></textarea></label><label>Greșeli permise<input id="test-editor-max-wrong" type="number" min="0" step="1"></label></div><div class="test-editor-question-header"><h4>Întrebări și răspunsuri</h4><button class="outline" id="add-test-question" type="button">＋ Adaugă întrebare</button></div><div id="test-editor-questions" class="test-editor-questions"></div><button class="primary" id="save-test-definition">Salvează testul</button><span id="test-editor-status" class="muted" role="status"></span></section>` : ''}</div></div>`;
 }
 function renderBugFixView() {
-  return `<section class="panel view-panel bugfix-review"><div class="panel-head"><div><p class="eyebrow">PANOU ADMINISTRATIV</p><h2>BUG FIXER â€” erori rezolvate</h2><p class="muted">Commiturile cu <code>[resolved]</code> / <code>resolved</code> apar automat ca drafturi pentru confirmare (sau adaugÄƒ manual). Callsignurile 001, 002 È™i 004 pot aproba.</p></div><button class="outline" id="bugfix-sync-github" type="button">â†» SincronizeazÄƒ din GitHub</button></div><form id="bugfix-create-form" class="bugfix-create-form"><label>Titlu<input id="bugfix-create-title" type="text" maxlength="120" required placeholder="Ex.: Fix evidenÈ›Äƒ concedii"></label><label>Detalii<textarea id="bugfix-create-details" rows="3" maxlength="1000" placeholder="Ce s-a reparat È™i cum se verificÄƒ"></textarea></label><button class="primary" type="submit">ï¼‹ AdaugÄƒ draft rezolvat</button></form><div id="bugfix-drafts"><p class="muted">Se Ã®ncarcÄƒ previzualizÄƒrileâ€¦</p></div><span id="bugfix-status" class="muted" role="status"></span></section>`;
+  return `<section class="panel view-panel bugfix-review"><div class="panel-head"><div><p class="eyebrow">PANOU ADMINISTRATIV</p><h2>BUG FIXER — erori rezolvate</h2><p class="muted">Commiturile cu <code>[resolved]</code> / <code>resolved</code> apar automat ca drafturi pentru confirmare (sau adaugă manual). Callsignurile 001, 002 și 004 pot aproba.</p></div><button class="outline" id="bugfix-sync-github" type="button">↻ Sincronizează din GitHub</button></div><form id="bugfix-create-form" class="bugfix-create-form"><label>Titlu<input id="bugfix-create-title" type="text" maxlength="120" required placeholder="Ex.: Fix evidență concedii"></label><label>Detalii<textarea id="bugfix-create-details" rows="3" maxlength="1000" placeholder="Ce s-a reparat și cum se verifică"></textarea></label><button class="primary" type="submit">＋ Adaugă draft rezolvat</button></form><div id="bugfix-drafts"><p class="muted">Se încarcă previzualizările…</p></div><span id="bugfix-status" class="muted" role="status"></span></section>`;
 }
 function wireBugFixView() {
   const list = document.querySelector('#bugfix-drafts');
@@ -1351,23 +1351,23 @@ function wireBugFixView() {
     try {
       const response = await fetch(`/api/github/bugfix?requesterId=${encodeURIComponent(currentUser.discordId)}${sync ? '&sync=1' : ''}`);
       const payload = await parseApiResponse(response);
-      if (!response.ok) throw new Error(payload.error || 'PrevizualizÄƒrile BUG FIXER nu au putut fi Ã®ncÄƒrcate.');
+      if (!response.ok) throw new Error(payload.error || 'Previzualizările BUG FIXER nu au putut fi încărcate.');
       const drafts = Array.isArray(payload.drafts) ? payload.drafts : [];
       const canApprove = ['001', '002', '004'].includes(normalizeCallsign(currentUser.callsign).replace(/\D/g, '').padStart(3, '0'));
       if (status && payload.imported > 0) status.textContent = `${payload.imported} ${payload.imported === 1 ? 'commit rezolvat preluat' : 'commituri rezolvate preluate'} din GitHub.`;
       else if (status && payload.syncWarning) status.textContent = payload.syncWarning;
       list.innerHTML = drafts.length ? drafts.map(draft => {
         const meta = draft.sha && draft.sha !== 'manual'
-          ? `GitHub Â· ${escapeHtml(draft.author || 'Necunoscut')} Â· ${escapeHtml(draft.sha)}`
-          : `Manual Â· ${escapeHtml(draft.author || 'Necunoscut')}`;
+          ? `GitHub · ${escapeHtml(draft.author || 'Necunoscut')} · ${escapeHtml(draft.sha)}`
+          : `Manual · ${escapeHtml(draft.author || 'Necunoscut')}`;
         return `
         <article class="bugfix-draft" data-bugfix-draft="${escapeHtml(draft.id)}">
           <p class="muted">${meta}</p>
           <label>Titlu<input data-bugfix-title type="text" maxlength="120" value="${escapeHtml(draft.title || '')}"></label>
           <label>Detalii<textarea data-bugfix-details rows="3" maxlength="1000">${escapeHtml(draft.details || '')}</textarea></label>
-          <div class="bugfix-actions">${canApprove ? '<button class="primary" type="button" data-bugfix-approve>âœ… Trimite â€žRezolvatâ€</button><button class="outline" type="button" data-bugfix-reject>È˜terge draftul</button>' : '<p class="muted">Aprobarea este disponibilÄƒ doar callsignurile 001, 002 È™i 004.</p>'}</div>
+          <div class="bugfix-actions">${canApprove ? '<button class="primary" type="button" data-bugfix-approve>✅ Trimite „Rezolvat”</button><button class="outline" type="button" data-bugfix-reject>Șterge draftul</button>' : '<p class="muted">Aprobarea este disponibilă doar callsignurile 001, 002 și 004.</p>'}</div>
         </article>`;
-      }).join('') : '<p class="muted">Nu existÄƒ commituri rezolvate Ã®n aÈ™teptare.</p>';
+      }).join('') : '<p class="muted">Nu există commituri rezolvate în așteptare.</p>';
     } catch (error) {
       list.innerHTML = `<p class="error-text">${escapeHtml(error.message)}</p>`;
     } finally {
@@ -1375,14 +1375,14 @@ function wireBugFixView() {
     }
   };
   syncButton?.addEventListener('click', () => {
-    if (status) status.textContent = 'Se verificÄƒ commiturile de pe GitHubâ€¦';
+    if (status) status.textContent = 'Se verifică commiturile de pe GitHub…';
     loadDrafts({ sync: true });
   });
   form?.addEventListener('submit', async event => {
     event.preventDefault();
     const submitButton = form.querySelector('button[type="submit"]');
     submitButton.disabled = true;
-    if (status) status.textContent = 'Se adaugÄƒ draftul BUG FIXERâ€¦';
+    if (status) status.textContent = 'Se adaugă draftul BUG FIXER…';
     try {
       const response = await fetch('/api/github/bugfix', {
         method: 'POST',
@@ -1397,7 +1397,7 @@ function wireBugFixView() {
       const payload = await parseApiResponse(response);
       if (!response.ok) throw new Error(payload.error || 'Draftul BUG FIXER nu a putut fi creat.');
       form.reset();
-      if (status) status.textContent = 'Draftul BUG FIXER a fost adÄƒugat.';
+      if (status) status.textContent = 'Draftul BUG FIXER a fost adăugat.';
       await loadDrafts();
     } catch (error) {
       if (status) status.textContent = error.message || 'Draftul BUG FIXER nu a putut fi creat.';
@@ -1412,7 +1412,7 @@ function wireBugFixView() {
     if (!card) return;
     const action = button.hasAttribute('data-bugfix-approve') ? 'approve' : 'reject';
     button.disabled = true;
-    if (status) status.textContent = action === 'approve' ? 'Se trimite mesajul BUG FIXERâ€¦' : 'Se È™terge draftulâ€¦';
+    if (status) status.textContent = action === 'approve' ? 'Se trimite mesajul BUG FIXER…' : 'Se șterge draftul…';
     try {
       const response = await fetch('/api/github/bugfix', {
         method: 'POST',
@@ -1426,18 +1426,18 @@ function wireBugFixView() {
         })
       });
       const payload = await parseApiResponse(response);
-      if (!response.ok) throw new Error(payload.error || 'OperaÈ›iunea BUG FIXER a eÈ™uat.');
-      if (status) status.textContent = action === 'approve' ? 'Mesajul BUG FIXER a fost trimis.' : 'Draftul a fost È™ters.';
+      if (!response.ok) throw new Error(payload.error || 'Operațiunea BUG FIXER a eșuat.');
+      if (status) status.textContent = action === 'approve' ? 'Mesajul BUG FIXER a fost trimis.' : 'Draftul a fost șters.';
       await loadDrafts();
     } catch (error) {
-      if (status) status.textContent = error.message || 'OperaÈ›iunea BUG FIXER a eÈ™uat.';
+      if (status) status.textContent = error.message || 'Operațiunea BUG FIXER a eșuat.';
       button.disabled = false;
     }
   };
   loadDrafts();
 }
-const ATTENDANCE_DAYS = ['Luni', 'MarÈ›i', 'Miercuri', 'Joi', 'Vineri', 'SÃ¢mbÄƒtÄƒ', 'DuminicÄƒ'];
-const ATTENDANCE_DAY_SHORT = ['LUN', 'MAR', 'MIE', 'JOI', 'VIN', 'SÃ‚M', 'DUM'];
+const ATTENDANCE_DAYS = ['Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă', 'Duminică'];
+const ATTENDANCE_DAY_SHORT = ['LUN', 'MAR', 'MIE', 'JOI', 'VIN', 'SÂM', 'DUM'];
 let attendanceTimer = null;
 let attendanceEntriesByDiscordId = {};
 let attendanceDepartmentMembers = [];
@@ -1580,14 +1580,14 @@ function attendanceClosedWeeks(dateKey, entries) {
 }
 function attendanceWeekLabel(start, end) {
   const format = value => new Date(`${value}T12:00:00Z`).toLocaleDateString('ro-RO', { timeZone: 'Europe/Bucharest', day: '2-digit', month: '2-digit', year: 'numeric' });
-  return `${format(start)} â€“ ${format(end)}`;
+  return `${format(start)} – ${format(end)}`;
 }
 function attendanceChartScale(week, targetMinutes = 120) {
   const target = Number.isFinite(Number(targetMinutes)) && Number(targetMinutes) > 0 ? Number(targetMinutes) : 120;
   const maximum = Math.max(...week.minutes, 0);
   return maximum <= target ? target : Math.max(target, Math.ceil(maximum / 60) * 60);
 }
-function attendanceChartHtml(week, title = 'Pontaj sÄƒptÄƒmÃ¢nal', targetMinutes = 120) {
+function attendanceChartHtml(week, title = 'Pontaj săptămânal', targetMinutes = 120) {
   const width = 920;
   const left = 36;
   const right = 18;
@@ -1607,7 +1607,7 @@ function attendanceChartHtml(week, title = 'Pontaj sÄƒptÄƒmÃ¢nal', targetM
   const markers = points.map((point, index) => `<circle class="attendance-chart-point${point.minutes > 0 ? ' has-minutes' : week.counts[index] ? ' has-entry' : ''}" cx="${point.x}" cy="${point.y}" r="4"><title>${ATTENDANCE_DAY_SHORT[index]}: ${attendanceFormatMinutes(point.minutes)}</title></circle>`).join('');
   const days = week.minutes.map((minutes, index) => {
     const hasEntry = week.counts[index] > 0;
-    const value = minutes > 0 ? `${minutes}m` : hasEntry ? '0m' : 'â€“';
+    const value = minutes > 0 ? `${minutes}m` : hasEntry ? '0m' : '–';
     const state = minutes > 0 ? 'has-minutes' : hasEntry ? 'has-entry' : 'empty';
     return `<div class="attendance-chart-day ${state}"><strong>${ATTENDANCE_DAY_SHORT[index]}</strong><span>${value}</span></div>`;
   }).join('');
@@ -1619,7 +1619,7 @@ function activityWeeksFor(member) {
 function renderAttendanceProfilePanel(member, { loaded = false } = {}) {
   if (!member?.discordId || (!canViewAttendanceRooms(currentUser) && member.discordId !== currentUser?.discordId)) return '';
   if (isLeadershipAttendanceExempt(member)) {
-    return `<section class="panel attendance-profile-panel"><div class="panel-head"><div><p class="eyebrow">EVIDENÈšA ACTIVITÄ‚ÈšII</p><h2>FÄƒrÄƒ pontaj</h2><p class="muted">${escapeHtml(normalizeCallsign(member.callsign))} Â· ${escapeHtml(member.rank || 'Conducere')}</p></div></div><p class="attendance-profile-status muted">Acest membru al conducerii nu este inclus Ã®n evidenÈ›a de pontaj È™i nu are minim de minute.</p></section>`;
+    return `<section class="panel attendance-profile-panel"><div class="panel-head"><div><p class="eyebrow">EVIDENȚA ACTIVITĂȚII</p><h2>Fără pontaj</h2><p class="muted">${escapeHtml(normalizeCallsign(member.callsign))} · ${escapeHtml(member.rank || 'Conducere')}</p></div></div><p class="attendance-profile-status muted">Acest membru al conducerii nu este inclus în evidența de pontaj și nu are minim de minute.</p></section>`;
   }
   const weeks = activityWeeksFor(member);
   const memberLoaded = Object.hasOwn(activityWeeksByDiscordId, member.discordId) || Array.isArray(member.attendanceWeeks);
@@ -1628,23 +1628,23 @@ function renderAttendanceProfilePanel(member, { loaded = false } = {}) {
   const recentEntries = [...attendanceEntriesFor(member)].sort((first, second) => Number(second.start) - Number(first.start)).slice(0, 30);
   const recentRows = recentEntries.map(entry => {
     const date = new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(Number(entry.start)));
-    const duration = entry.canceled ? 'Anulat' : entry.end ? attendanceFormatMinutes(attendanceMinutes(entry)) : 'ÃŽn desfÄƒÈ™urare';
-    const clockOut = entry.canceled ? 'Anulat' : entry.end ? attendanceTime(entry.end) : 'ÃŽn desfÄƒÈ™urare';
-    return `<tr><td>${date}</td><td>${attendanceTypeLabel(attendanceTypeForEntry(entry))}</td><td>${attendanceTime(entry.start)}</td><td>${clockOut}${entry.autoClosed ? ' Â· ÃŽnchis automat' : ''}</td><td>${duration}</td></tr>`;
+    const duration = entry.canceled ? 'Anulat' : entry.end ? attendanceFormatMinutes(attendanceMinutes(entry)) : 'În desfășurare';
+    const clockOut = entry.canceled ? 'Anulat' : entry.end ? attendanceTime(entry.end) : 'În desfășurare';
+    return `<tr><td>${date}</td><td>${attendanceTypeLabel(attendanceTypeForEntry(entry))}</td><td>${attendanceTime(entry.start)}</td><td>${clockOut}${entry.autoClosed ? ' · Închis automat' : ''}</td><td>${duration}</td></tr>`;
   }).join('');
   const weekCards = weeks.map(week => `<article class="attendance-week-card"><strong>${escapeHtml(week.label)}</strong><span>${escapeHtml(week.value)}</span></article>`).join('');
   const stateMessage = activityLoadError
-    ? `Pontajele nu au putut fi Ã®ncÄƒrcate: ${activityLoadError}`
+    ? `Pontajele nu au putut fi încărcate: ${activityLoadError}`
     : !loaded || !memberLoaded
-        ? 'Se Ã®ncarcÄƒ pontajele...'
-        : weeks.length ? '' : 'Nu au fost gÄƒsite pontaje sÄƒptÄƒmÃ¢nale Ã®n documentul departamentului.';
+        ? 'Se încarcă pontajele...'
+        : weeks.length ? '' : 'Nu au fost găsite pontaje săptămânale în documentul departamentului.';
   const syncMessage = attendanceSyncError && member.discordId === currentUser?.discordId
     ? `<p class="attendance-profile-status attendance-profile-error" role="status" aria-live="polite">${escapeHtml(attendanceSyncError)}</p>`
     : '';
   const recentState = !loaded
-    ? 'Se Ã®ncarcÄƒ ultimele pontaje...'
-    : recentRows ? '' : 'Nu existÄƒ pontaje Ã®nregistrate.';
-  return `<section class="panel attendance-profile-panel"><div class="panel-head"><div><p class="eyebrow">EVIDENÈšA ACTIVITÄ‚ÈšII</p><h2>Pontaje sÄƒptÄƒmÃ¢nale</h2><p class="muted">${attendanceWeekLabel(attendanceWeek.start, attendanceAddDays(attendanceWeek.start, 6))}</p></div><div class="attendance-profile-total"><span>Total sÄƒptÄƒmÃ¢na curentÄƒ</span><strong>${attendanceWeek.total}m</strong></div></div>${syncMessage}${attendanceChartHtml(attendanceWeek, 'Pontaj sÄƒptÄƒmÃ¢nal', member.attendanceMinimumMinutes)}<div class="attendance-sheet-summary"><h3>Valori din documentul departamentului</h3>${stateMessage ? `<p class="attendance-profile-status muted" role="status" aria-live="polite">${escapeHtml(stateMessage)}</p>` : ''}<div class="attendance-week-grid">${weekCards}</div></div><div class="attendance-history attendance-profile-recent"><div class="panel-head"><div><p class="eyebrow">ULTIMELE 30 DE PONTAJE</p><h3>EvidenÈ›a ultimelor pontaje fÄƒcute</h3></div></div><div class="attendance-recent-table-wrap"><table class="attendance-recent-table"><thead><tr><th>DATA</th><th>TIP</th><th>CLOCK-IN</th><th>CLOCK-OUT</th><th>DURATÄ‚</th></tr></thead><tbody>${recentRows || `<tr><td colspan="5" class="attendance-recent-empty">${escapeHtml(recentState)}</td></tr>`}</tbody></table></div></div></section>`;
+    ? 'Se încarcă ultimele pontaje...'
+    : recentRows ? '' : 'Nu există pontaje înregistrate.';
+  return `<section class="panel attendance-profile-panel"><div class="panel-head"><div><p class="eyebrow">EVIDENȚA ACTIVITĂȚII</p><h2>Pontaje săptămânale</h2><p class="muted">${attendanceWeekLabel(attendanceWeek.start, attendanceAddDays(attendanceWeek.start, 6))}</p></div><div class="attendance-profile-total"><span>Total săptămâna curentă</span><strong>${attendanceWeek.total}m</strong></div></div>${syncMessage}${attendanceChartHtml(attendanceWeek, 'Pontaj săptămânal', member.attendanceMinimumMinutes)}<div class="attendance-sheet-summary"><h3>Valori din documentul departamentului</h3>${stateMessage ? `<p class="attendance-profile-status muted" role="status" aria-live="polite">${escapeHtml(stateMessage)}</p>` : ''}<div class="attendance-week-grid">${weekCards}</div></div><div class="attendance-history attendance-profile-recent"><div class="panel-head"><div><p class="eyebrow">ULTIMELE 30 DE PONTAJE</p><h3>Evidența ultimelor pontaje făcute</h3></div></div><div class="attendance-recent-table-wrap"><table class="attendance-recent-table"><thead><tr><th>DATA</th><th>TIP</th><th>CLOCK-IN</th><th>CLOCK-OUT</th><th>DURATĂ</th></tr></thead><tbody>${recentRows || `<tr><td colspan="5" class="attendance-recent-empty">${escapeHtml(recentState)}</td></tr>`}</tbody></table></div></div></section>`;
 }
 function attendanceTimerCard(type, label, entries, controlsDisabled, startAllowed) {
   const matchingEntries = entries.filter(entry => attendanceTypeForEntry(entry) === type);
@@ -1654,12 +1654,12 @@ function attendanceTimerCard(type, label, entries, controlsDisabled, startAllowe
   const startText = type === 'regular' ? 'Start pontaj' : `Start pontaj ${type.toUpperCase()}`;
   const stopText = type === 'regular' ? 'Stop pontaj' : `Stop pontaj ${type.toUpperCase()}`;
   const statusText = open
-    ? `Pontaj activ de ${attendanceFormatMinutes(attendanceMinutes(open))}, Ã®nceput la ${attendanceTime(open.start)}.`
+    ? `Pontaj activ de ${attendanceFormatMinutes(attendanceMinutes(open))}, început la ${attendanceTime(open.start)}.`
     : 'Niciun pontaj activ.';
-  return `<article class="attendance-timer-card attendance-timer-${type}"><div class="attendance-card-heading"><p class="eyebrow">${label}</p><span class="attendance-live-badge${open ? ' is-active' : ''}">${open ? 'â— PONTAT' : 'âŠ– NEPONTAT'}</span></div><div class="attendance-model">Clock-IN: <b>${latest ? attendanceTime(latest.start) : 'xx:xx'}</b> / Clock-OUT: <b>${latest?.end ? attendanceTime(latest.end) : ''}</b></div><div class="attendance-actions"><button class="primary" data-attendance-action="start" data-attendance-type="${type}" type="button" ${anyOpen || controlsDisabled || !startAllowed ? 'disabled' : ''}>${startText}</button><button class="outline attendance-stop" data-attendance-action="stop" data-attendance-type="${type}" type="button" ${!open || controlsDisabled ? 'disabled' : ''}>${stopText}</button>${open ? `<button class="outline attendance-cancel-own" data-attendance-action="cancel" data-attendance-type="${type}" type="button" ${controlsDisabled ? 'disabled' : ''}>AnuleazÄƒ pontaj</button>` : ''}</div><p class="attendance-status muted" role="status" aria-live="polite">${escapeHtml(statusText)}</p></article>`;
+  return `<article class="attendance-timer-card attendance-timer-${type}"><div class="attendance-card-heading"><p class="eyebrow">${label}</p><span class="attendance-live-badge${open ? ' is-active' : ''}">${open ? '● PONTAT' : '⊖ NEPONTAT'}</span></div><div class="attendance-model">Clock-IN: <b>${latest ? attendanceTime(latest.start) : 'xx:xx'}</b> / Clock-OUT: <b>${latest?.end ? attendanceTime(latest.end) : ''}</b></div><div class="attendance-actions"><button class="primary" data-attendance-action="start" data-attendance-type="${type}" type="button" ${anyOpen || controlsDisabled || !startAllowed ? 'disabled' : ''}>${startText}</button><button class="outline attendance-stop" data-attendance-action="stop" data-attendance-type="${type}" type="button" ${!open || controlsDisabled ? 'disabled' : ''}>${stopText}</button>${open ? `<button class="outline attendance-cancel-own" data-attendance-action="cancel" data-attendance-type="${type}" type="button" ${controlsDisabled ? 'disabled' : ''}>Anulează pontaj</button>` : ''}</div><p class="attendance-status muted" role="status" aria-live="polite">${escapeHtml(statusText)}</p></article>`;
 }
 function renderAttendanceView() {
-  if (!currentUser?.discordId) return '<section class="panel view-panel"><p class="empty-state">AutentificÄƒ-te pentru a vedea pontajul.</p></section>';
+  if (!currentUser?.discordId) return '<section class="panel view-panel"><p class="empty-state">Autentifică-te pentru a vedea pontajul.</p></section>';
   const now = Date.now();
   const today = attendanceDateKey(now);
   const entries = attendanceEntries();
@@ -1671,18 +1671,18 @@ function renderAttendanceView() {
   const recentEntries = [...displayEntries].sort((first, second) => Number(second.start) - Number(first.start)).slice(0, 30);
   const recentRows = recentEntries.map(entry => {
     const date = new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(Number(entry.start)));
-    const duration = entry.canceled ? 'Anulat' : entry.end ? attendanceFormatMinutes(attendanceMinutes(entry)) : 'ÃŽn desfÄƒÈ™urare';
-    const clockOut = entry.canceled ? 'Anulat' : entry.end ? attendanceTime(entry.end) : 'ÃŽn desfÄƒÈ™urare';
-    return `<tr><td>${date}</td><td>${attendanceTypeLabel(attendanceTypeForEntry(entry))}</td><td>${attendanceTime(entry.start)}</td><td>${clockOut}${entry.autoClosed ? ' Â· ÃŽnchis automat' : ''}</td><td>${duration}</td></tr>`;
+    const duration = entry.canceled ? 'Anulat' : entry.end ? attendanceFormatMinutes(attendanceMinutes(entry)) : 'În desfășurare';
+    const clockOut = entry.canceled ? 'Anulat' : entry.end ? attendanceTime(entry.end) : 'În desfășurare';
+    return `<tr><td>${date}</td><td>${attendanceTypeLabel(attendanceTypeForEntry(entry))}</td><td>${attendanceTime(entry.start)}</td><td>${clockOut}${entry.autoClosed ? ' · Închis automat' : ''}</td><td>${duration}</td></tr>`;
   }).join('');
   const startAllowed = attendanceStartAllowed(now);
   const excludedAttendanceCallsign = Number(callsignNumber(currentUser?.callsign || currentUser?.callSign)) >= 1
     && Number(callsignNumber(currentUser?.callsign || currentUser?.callSign)) <= 4;
   const statusText = attendanceLoadPending
-    ? 'Se sincronizeazÄƒ pontajele...'
+    ? 'Se sincronizează pontajele...'
     : excludedAttendanceCallsign
       ? 'Callsignurile 001-004 nu au pontaj.'
-    : attendanceSyncError || (open ? `Pontaj ${attendanceTypeLabel(attendanceTypeForEntry(open))} activ de ${attendanceFormatMinutes(attendanceMinutes(open))}, Ã®nceput la ${attendanceTime(open.start)}.` : startAllowed ? 'Niciun pontaj activ.' : 'Pontajul nu mai poate fi deschis dupÄƒ ora 23:35.');
+    : attendanceSyncError || (open ? `Pontaj ${attendanceTypeLabel(attendanceTypeForEntry(open))} activ de ${attendanceFormatMinutes(attendanceMinutes(open))}, început la ${attendanceTime(open.start)}.` : startAllowed ? 'Niciun pontaj activ.' : 'Pontajul nu mai poate fi deschis după ora 23:35.');
   const controlsDisabled = excludedAttendanceCallsign || attendanceLoadPending || !attendanceRecordsLoaded || attendanceActionPending || Boolean(attendanceSyncError);
   const permissionsMessage = attendancePermissionsError
     ? `<p class="attendance-permissions-warning muted" role="status">${escapeHtml(attendancePermissionsError)}</p>`
@@ -1693,7 +1693,7 @@ function renderAttendanceView() {
   ].join('');
   const attendanceMember = directoryMembers.find(member => member.discordId === currentUser.discordId) || currentUser;
   const attendanceTarget = attendanceMember?.attendanceMinimumMinutes;
-  return `<section class="panel attendance-panel"><div class="panel-head"><div><p class="eyebrow">EVIDENÈšA PONTAJULUI</p><h2>Pontaj</h2><p class="muted">Alege pontajul potrivit funcÈ›iei tale. Un singur pontaj poate fi activ la un moment dat.</p></div></div><div class="attendance-top-grid"><div class="attendance-clock-box">${permissionsMessage}<div class="attendance-timers-grid">${timerCards}</div><p class="attendance-status muted" id="attendance-status" role="status" aria-live="polite">${escapeHtml(statusText)}</p></div><div class="attendance-week-box"><div class="panel-head"><div><p class="eyebrow">SÄ‚PTÄ‚MÃ‚NA CURENTÄ‚</p><h3>${attendanceWeekLabel(week.start, attendanceAddDays(week.start, 6))}</h3></div><div class="attendance-average"><span>Total sÄƒptÄƒmÃ¢na</span><strong>${week.total}m</strong></div></div>${attendanceChartHtml(week, 'Pontaje pe zile pentru sÄƒptÄƒmÃ¢na curentÄƒ', attendanceTarget)}<div class="attendance-history"><div class="panel-head"><div><p class="eyebrow">SÄ‚PTÄ‚MÃ‚NILE ANTERIOARE</p></div></div>${history}</div></div></div><div class="attendance-history attendance-recent"><div class="panel-head"><div><p class="eyebrow">ULTIMELE 30 DE PONTAJE</p><h3>EvidenÈ›a ultimelor pontaje fÄƒcute</h3></div></div><div class="attendance-recent-table-wrap"><table class="attendance-recent-table"><thead><tr><th>DATA</th><th>TIP</th><th>CLOCK-IN</th><th>CLOCK-OUT</th><th>DURATÄ‚</th></tr></thead><tbody>${recentRows || `<tr><td colspan="5" class="attendance-recent-empty">${attendanceSyncError ? escapeHtml(attendanceSyncError) : 'Nu existÄƒ pontaje Ã®nregistrate.'}</td></tr>`}</tbody></table></div></div></section>`;
+  return `<section class="panel attendance-panel"><div class="panel-head"><div><p class="eyebrow">EVIDENȚA PONTAJULUI</p><h2>Pontaj</h2><p class="muted">Alege pontajul potrivit funcției tale. Un singur pontaj poate fi activ la un moment dat.</p></div></div><div class="attendance-top-grid"><div class="attendance-clock-box">${permissionsMessage}<div class="attendance-timers-grid">${timerCards}</div><p class="attendance-status muted" id="attendance-status" role="status" aria-live="polite">${escapeHtml(statusText)}</p></div><div class="attendance-week-box"><div class="panel-head"><div><p class="eyebrow">SĂPTĂMÂNA CURENTĂ</p><h3>${attendanceWeekLabel(week.start, attendanceAddDays(week.start, 6))}</h3></div><div class="attendance-average"><span>Total săptămâna</span><strong>${week.total}m</strong></div></div>${attendanceChartHtml(week, 'Pontaje pe zile pentru săptămâna curentă', attendanceTarget)}<div class="attendance-history"><div class="panel-head"><div><p class="eyebrow">SĂPTĂMÂNILE ANTERIOARE</p></div></div>${history}</div></div></div><div class="attendance-history attendance-recent"><div class="panel-head"><div><p class="eyebrow">ULTIMELE 30 DE PONTAJE</p><h3>Evidența ultimelor pontaje făcute</h3></div></div><div class="attendance-recent-table-wrap"><table class="attendance-recent-table"><thead><tr><th>DATA</th><th>TIP</th><th>CLOCK-IN</th><th>CLOCK-OUT</th><th>DURATĂ</th></tr></thead><tbody>${recentRows || `<tr><td colspan="5" class="attendance-recent-empty">${attendanceSyncError ? escapeHtml(attendanceSyncError) : 'Nu există pontaje înregistrate.'}</td></tr>`}</tbody></table></div></div></section>`;
 }
 function attendanceDateEntries(entries, dateKey) {
   const startOfDay = bucharestDayStart(dateKey);
@@ -1724,7 +1724,7 @@ function attendanceEntryMinutesForDate(entry, dateKey, now = Date.now()) {
   return end > start ? roundAttendanceMinutes((end - start) / 60000) : 0;
 }
 function renderActiveAttendanceView() {
-  if (!canViewAttendanceRooms(currentUser)) return '<section class="panel view-panel"><p class="empty-state">Camera este disponibilÄƒ membrilor cu callsign 001â€“650.</p></section>';
+  if (!canViewAttendanceRooms(currentUser)) return '<section class="panel view-panel"><p class="empty-state">Camera este disponibilă membrilor cu callsign 001–650.</p></section>';
   const canReview = canReviewAttendance(currentUser);
   const now = Date.now();
   const dates = attendanceWeekDates(activeAttendanceDate);
@@ -1746,7 +1746,7 @@ function renderActiveAttendanceView() {
   ).sort((first, second) => Number(first.entry.start) - Number(second.entry.start));
   const openEntries = attendanceEntries.filter(({ entry }) => entry.end == null);
   const closedEntries = attendanceEntries.filter(({ entry }) => entry.end != null);
-  const emptyMessage = attendanceLoadPending ? 'Se Ã®ncarcÄƒ pontajele...' : attendanceSyncError ? escapeHtml(attendanceSyncError) : 'Nu existÄƒ pontaje Ã®n ziua selectatÄƒ.';
+  const emptyMessage = attendanceLoadPending ? 'Se încarcă pontajele...' : attendanceSyncError ? escapeHtml(attendanceSyncError) : 'Nu există pontaje în ziua selectată.';
   const disabled = !attendanceRecordsLoaded || attendanceLoadPending || activeAttendanceBusy || Boolean(attendanceSyncError);
   const cooldownRemaining = Math.max(0, Math.ceil((attendanceDocsCooldownUntil - Date.now()) / 1000));
   const dateLabel = `${ATTENDANCE_DAYS[selectedIndex]} ${new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(`${activeAttendanceDate}T12:00:00Z`))}`;
@@ -1757,17 +1757,17 @@ function renderActiveAttendanceView() {
   const renderAttendanceRows = entries => entries.map(({ member, entry }) => {
     const validated = entry.validated === true && !entry.canceled;
     const status = entry.canceled ? 'Anulat' : validated ? 'Validat' : 'Nevalidat';
-    const clockOut = entry.canceled ? 'Anulat' : entry.end == null ? 'ÃŽn desfÄƒÈ™urare' : attendanceTime(entry.end);
+    const clockOut = entry.canceled ? 'Anulat' : entry.end == null ? 'În desfășurare' : attendanceTime(entry.end);
     const duration = entry.canceled ? '0 min' : attendanceFormatMinutes(attendanceEntryMinutesForDate(entry, activeAttendanceDate, now));
     const attributes = `data-attendance-member="${escapeHtml(member.discordId)}" data-attendance-start="${Number(entry.start)}" ${activeAttendanceBusy || attendanceLoadPending ? 'disabled' : ''}`;
     const reviewControls = canReview
-      ? `<td class="active-attendance-review-cell"><div class="active-attendance-review"><label class="active-attendance-check active-attendance-validate"><input type="checkbox" data-attendance-review="validated" ${attributes} ${validated ? 'checked' : ''}><span>Validat</span></label><label class="active-attendance-check active-attendance-cancel"><input type="checkbox" data-attendance-review="canceled" ${attributes} ${entry.canceled ? 'checked' : ''}><span>Anulat</span></label></div></td><td class="active-attendance-edit-cell"><button type="button" class="outline active-attendance-edit" data-attendance-edit data-attendance-member="${escapeHtml(member.discordId)}" data-attendance-start="${Number(entry.start)}" ${activeAttendanceBusy || attendanceLoadPending ? 'disabled' : ''}>âœï¸ EditeazÄƒ</button></td>`
+      ? `<td class="active-attendance-review-cell"><div class="active-attendance-review"><label class="active-attendance-check active-attendance-validate"><input type="checkbox" data-attendance-review="validated" ${attributes} ${validated ? 'checked' : ''}><span>Validat</span></label><label class="active-attendance-check active-attendance-cancel"><input type="checkbox" data-attendance-review="canceled" ${attributes} ${entry.canceled ? 'checked' : ''}><span>Anulat</span></label></div></td><td class="active-attendance-edit-cell"><button type="button" class="outline active-attendance-edit" data-attendance-edit data-attendance-member="${escapeHtml(member.discordId)}" data-attendance-start="${Number(entry.start)}" ${activeAttendanceBusy || attendanceLoadPending ? 'disabled' : ''}>✏️ Editează</button></td>`
       : '';
-    return `<tr class="${entry.canceled ? 'is-canceled' : ''}"><td>${escapeHtml(normalizeCallsign(member.callsign))}</td><td>${escapeHtml(member.name || 'â€”')}</td><td>${attendanceTypeLabel(attendanceTypeForEntry(entry))}</td><td>${attendanceTime(entry.start)}</td><td>${clockOut}${entry.autoClosed ? ' Â· ÃŽnchis automat' : ''}</td><td>${duration}</td><td><span class="active-attendance-state${entry.canceled ? ' is-canceled' : validated ? ' is-validated' : ''}">${status}</span></td>${reviewControls}</tr>`;
+    return `<tr class="${entry.canceled ? 'is-canceled' : ''}"><td>${escapeHtml(normalizeCallsign(member.callsign))}</td><td>${escapeHtml(member.name || '—')}</td><td>${attendanceTypeLabel(attendanceTypeForEntry(entry))}</td><td>${attendanceTime(entry.start)}</td><td>${clockOut}${entry.autoClosed ? ' · Închis automat' : ''}</td><td>${duration}</td><td><span class="active-attendance-state${entry.canceled ? ' is-canceled' : validated ? ' is-validated' : ''}">${status}</span></td>${reviewControls}</tr>`;
   }).join('');
-  const attendanceGroup = (title, entries) => `<section class="active-attendance-group"><h3>${title}</h3><div class="attendance-recent-table-wrap"><table class="attendance-recent-table active-attendance-table"><thead><tr><th>CALLSIGN</th><th>NUME</th><th>TIP</th><th>CLOCK-IN</th><th>CLOCK-OUT</th><th>DURATÄ‚</th><th>STARE</th>${actionHeaders}</tr></thead><tbody>${renderAttendanceRows(entries) || `<tr><td colspan="${canReview ? 9 : 7}" class="attendance-recent-empty">${attendanceLoadPending || attendanceSyncError ? emptyMessage : 'Nu existÄƒ pontaje aici.'}</td></tr>`}</tbody></table></div></section>`;
-  const syncButton = canReview ? `<button class="primary" id="attendance-docs-sync" type="button" ${disabled || !sheetSyncAllowed || cooldownRemaining ? 'disabled' : ''}>${cooldownRemaining ? `SincronizeazÄƒ documentul (${cooldownRemaining}s)` : 'SincronizeazÄƒ documentul'}</button>` : '';
-  return `<section class="panel active-attendance-panel"><div class="panel-head"><div><p class="eyebrow">PONTAJE PE ZILE</p><h2>Pontaje</h2><p class="muted">Fiecare pontaj deschis Ã®n ziua selectatÄƒ este afiÈ™at separat, inclusiv sesiunile Ã®nchise È™i anulate.</p></div>${syncButton}</div><div class="active-attendance-week-nav"><button type="button" class="outline" data-attendance-week="-1" ${activeAttendanceBusy || attendanceLoadPending ? 'disabled' : ''}>â† SÄƒptÄƒmÃ¢na anterioarÄƒ</button><strong>${weekLabel}</strong><button type="button" class="outline" data-attendance-week="1" ${!canGoForward || activeAttendanceBusy || attendanceLoadPending ? 'disabled' : ''}>SÄƒptÄƒmÃ¢na urmÄƒtoare â†’</button></div><div class="active-attendance-days" role="group" aria-label="SelecteazÄƒ ziua sÄƒptÄƒmÃ¢nii">${dayTabs}</div><div class="active-attendance-day-summary"><strong>${escapeHtml(dateLabel)}</strong><span>Total neanulat: ${dayTotal} min</span></div><p class="active-attendance-message muted" id="active-attendance-message" role="status" aria-live="polite">${escapeHtml(activeAttendanceMessage || (attendanceLoadPending ? 'Se sincronizeazÄƒ pontajele...' : !sheetSyncAllowed ? 'Pontajele istorice pot fi consultate; sincronizarea documentului este disponibilÄƒ pentru sÄƒptÄƒmÃ¢na curentÄƒ È™i, lunea, pentru duminica precedentÄƒ.' : ''))}</p>${attendanceGroup('PONTAJE DESCHISE', openEntries)}${attendanceGroup('PONTAJE ÃŽNCHISE', closedEntries)}</section>`;
+  const attendanceGroup = (title, entries) => `<section class="active-attendance-group"><h3>${title}</h3><div class="attendance-recent-table-wrap"><table class="attendance-recent-table active-attendance-table"><thead><tr><th>CALLSIGN</th><th>NUME</th><th>TIP</th><th>CLOCK-IN</th><th>CLOCK-OUT</th><th>DURATĂ</th><th>STARE</th>${actionHeaders}</tr></thead><tbody>${renderAttendanceRows(entries) || `<tr><td colspan="${canReview ? 9 : 7}" class="attendance-recent-empty">${attendanceLoadPending || attendanceSyncError ? emptyMessage : 'Nu există pontaje aici.'}</td></tr>`}</tbody></table></div></section>`;
+  const syncButton = canReview ? `<button class="primary" id="attendance-docs-sync" type="button" ${disabled || !sheetSyncAllowed || cooldownRemaining ? 'disabled' : ''}>${cooldownRemaining ? `Sincronizează documentul (${cooldownRemaining}s)` : 'Sincronizează documentul'}</button>` : '';
+  return `<section class="panel active-attendance-panel"><div class="panel-head"><div><p class="eyebrow">PONTAJE PE ZILE</p><h2>Pontaje</h2><p class="muted">Fiecare pontaj deschis în ziua selectată este afișat separat, inclusiv sesiunile închise și anulate.</p></div>${syncButton}</div><div class="active-attendance-week-nav"><button type="button" class="outline" data-attendance-week="-1" ${activeAttendanceBusy || attendanceLoadPending ? 'disabled' : ''}>← Săptămâna anterioară</button><strong>${weekLabel}</strong><button type="button" class="outline" data-attendance-week="1" ${!canGoForward || activeAttendanceBusy || attendanceLoadPending ? 'disabled' : ''}>Săptămâna următoare →</button></div><div class="active-attendance-days" role="group" aria-label="Selectează ziua săptămânii">${dayTabs}</div><div class="active-attendance-day-summary"><strong>${escapeHtml(dateLabel)}</strong><span>Total neanulat: ${dayTotal} min</span></div><p class="active-attendance-message muted" id="active-attendance-message" role="status" aria-live="polite">${escapeHtml(activeAttendanceMessage || (attendanceLoadPending ? 'Se sincronizează pontajele...' : !sheetSyncAllowed ? 'Pontajele istorice pot fi consultate; sincronizarea documentului este disponibilă pentru săptămâna curentă și, lunea, pentru duminica precedentă.' : ''))}</p>${attendanceGroup('PONTAJE DESCHISE', openEntries)}${attendanceGroup('PONTAJE ÎNCHISE', closedEntries)}</section>`;
 }
 function refreshActiveAttendanceView() {
   if (window.history.state?.view !== 'active-attendance') return;
@@ -1780,7 +1780,7 @@ function openAttendanceCancellationDialog({ description, requireReason }) {
     const dialog = document.createElement('dialog');
     dialog.id = 'attendance-cancel-dialog';
     dialog.className = 'attendance-edit-dialog attendance-cancel-dialog';
-    dialog.innerHTML = `<form class="attendance-edit-form" novalidate><p class="eyebrow">ANULARE PONTAJ</p><h3>Confirmi anularea?</h3><p class="attendance-cancel-description">${escapeHtml(description)}</p>${requireReason ? '<label for="attendance-cancel-reason">Motivul anulÄƒrii (obligatoriu)<textarea id="attendance-cancel-reason" minlength="3" maxlength="500" rows="3" placeholder="Scrie motivul anulÄƒrii"></textarea></label>' : ''}<p class="attendance-edit-error" role="alert"></p><div class="attendance-edit-actions"><button type="button" class="outline" data-cancel-dialog-close>RenunÈ›Äƒ</button><button type="submit" class="danger-button">AnuleazÄƒ pontajul</button></div></form>`;
+    dialog.innerHTML = `<form class="attendance-edit-form" novalidate><p class="eyebrow">ANULARE PONTAJ</p><h3>Confirmi anularea?</h3><p class="attendance-cancel-description">${escapeHtml(description)}</p>${requireReason ? '<label for="attendance-cancel-reason">Motivul anulării (obligatoriu)<textarea id="attendance-cancel-reason" minlength="3" maxlength="500" rows="3" placeholder="Scrie motivul anulării"></textarea></label>' : ''}<p class="attendance-edit-error" role="alert"></p><div class="attendance-edit-actions"><button type="button" class="outline" data-cancel-dialog-close>Renunță</button><button type="submit" class="danger-button">Anulează pontajul</button></div></form>`;
     document.body.append(dialog);
     const form = dialog.querySelector('form');
     const reasonInput = dialog.querySelector('#attendance-cancel-reason');
@@ -1805,7 +1805,7 @@ function openAttendanceCancellationDialog({ description, requireReason }) {
       event.preventDefault();
       const reason = reasonInput?.value.trim() || '';
       if (requireReason && (reason.length < 3 || reason.length > 500)) {
-        errorBox.textContent = 'Motivul anulÄƒrii trebuie sÄƒ aibÄƒ Ã®ntre 3 È™i 500 de caractere.';
+        errorBox.textContent = 'Motivul anulării trebuie să aibă între 3 și 500 de caractere.';
         reasonInput.focus();
         return;
       }
@@ -1835,7 +1835,7 @@ function wireActiveAttendanceEvents() {
     const target = event.currentTarget;
     const status = target.checked ? target.dataset.attendanceReview : 'unreviewed';
     const reason = status === 'canceled'
-      ? await openAttendanceCancellationDialog({ description: 'Scrie motivul anulÄƒrii. Acesta va fi salvat Ã®n evidenÈ›a pontajului.', requireReason: true })
+      ? await openAttendanceCancellationDialog({ description: 'Scrie motivul anulării. Acesta va fi salvat în evidența pontajului.', requireReason: true })
       : '';
     if (status === 'canceled' && reason == null) {
       refreshActiveAttendanceView();
@@ -1858,7 +1858,7 @@ function wireActiveAttendanceEvents() {
   }, 5000);
 }
 async function submitAttendanceDocs(action, details = {}) {
-  if (!canReviewAttendance(currentUser) || !currentUser?.discordId) throw new Error('Doar conducerea sau funcÈ›ia H.R. poate gestiona pontajele.');
+  if (!canReviewAttendance(currentUser) || !currentUser?.discordId) throw new Error('Doar conducerea sau funcția H.R. poate gestiona pontajele.');
   const response = await fetch('/api/access/attendance', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -1866,7 +1866,7 @@ async function submitAttendanceDocs(action, details = {}) {
   });
   const payload = await parseApiResponse(response);
   if (!response.ok) {
-    const error = new Error(payload.error || 'Pontajele nu au putut fi sincronizate Ã®n document.');
+    const error = new Error(payload.error || 'Pontajele nu au putut fi sincronizate în document.');
     error.cooldownSeconds = payload.cooldownSeconds;
     throw error;
   }
@@ -1876,7 +1876,7 @@ async function updateAttendanceReview(targetDiscordId, entryStart, status, reaso
   if (activeAttendanceBusy) return;
   const dateKey = activeAttendanceDate;
   activeAttendanceBusy = true;
-  activeAttendanceMessage = 'Se actualizeazÄƒ pontajul...';
+  activeAttendanceMessage = 'Se actualizează pontajul...';
   refreshActiveAttendanceView();
   try {
     const payload = await submitAttendanceDocs('review-entry', { targetDiscordId, entryStart, status, dateKey, ...(status === 'canceled' ? { reason } : {}) });
@@ -1910,7 +1910,7 @@ function openAttendanceEditDialog(targetDiscordId, entryStart) {
   const dialog = document.createElement('dialog');
   dialog.id = 'attendance-edit-dialog';
   dialog.className = 'attendance-edit-dialog';
-  dialog.innerHTML = `<form method="dialog" class="attendance-edit-form"><p class="eyebrow">EDITARE PONTAJ</p><h3>${escapeHtml(member.name || 'â€”')} Â· ${escapeHtml(normalizeCallsign(member.callsign))}</h3><label>Clock-IN (24h)<input type="text" name="clockIn" inputmode="text" pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]" title="FoloseÈ™te formatul de 24 de ore HH:MM (ex. 14:30)" placeholder="HH:MM" maxlength="5" required value="${attendanceInputTime(entry.start)}"></label><label>Clock-OUT (24h)<input type="text" name="clockOut" inputmode="text" pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]" title="FoloseÈ™te formatul de 24 de ore HH:MM (ex. 14:30)" placeholder="HH:MM" maxlength="5" ${entry.end == null ? '' : 'required'} value="${entry.end == null ? '' : attendanceInputTime(entry.end)}"></label><label>Motiv (obligatoriu)<textarea name="reason" required minlength="3" maxlength="500" rows="3" placeholder="Scrie motivul editÄƒrii"></textarea></label><p class="attendance-edit-error" role="alert"></p><div class="attendance-edit-actions"><button type="button" class="outline" data-edit-cancel>RenunÈ›Äƒ</button><button type="submit" class="primary">SalveazÄƒ</button></div></form>`;
+  dialog.innerHTML = `<form method="dialog" class="attendance-edit-form"><p class="eyebrow">EDITARE PONTAJ</p><h3>${escapeHtml(member.name || '—')} · ${escapeHtml(normalizeCallsign(member.callsign))}</h3><label>Clock-IN (24h)<input type="text" name="clockIn" inputmode="text" pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]" title="Folosește formatul de 24 de ore HH:MM (ex. 14:30)" placeholder="HH:MM" maxlength="5" required value="${attendanceInputTime(entry.start)}"></label><label>Clock-OUT (24h)<input type="text" name="clockOut" inputmode="text" pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]" title="Folosește formatul de 24 de ore HH:MM (ex. 14:30)" placeholder="HH:MM" maxlength="5" ${entry.end == null ? '' : 'required'} value="${entry.end == null ? '' : attendanceInputTime(entry.end)}"></label><label>Motiv (obligatoriu)<textarea name="reason" required minlength="3" maxlength="500" rows="3" placeholder="Scrie motivul editării"></textarea></label><p class="attendance-edit-error" role="alert"></p><div class="attendance-edit-actions"><button type="button" class="outline" data-edit-cancel>Renunță</button><button type="submit" class="primary">Salvează</button></div></form>`;
   document.body.append(dialog);
   const form = dialog.querySelector('form');
   dialog.querySelector('[data-edit-cancel]').addEventListener('click', () => dialog.close());
@@ -1920,7 +1920,7 @@ function openAttendanceEditDialog(targetDiscordId, entryStart) {
     const data = new FormData(form);
     const reason = String(data.get('reason') || '').trim();
     const errorBox = form.querySelector('.attendance-edit-error');
-    if (reason.length < 3) { errorBox.textContent = 'Motivul editÄƒrii este obligatoriu.'; return; }
+    if (reason.length < 3) { errorBox.textContent = 'Motivul editării este obligatoriu.'; return; }
     form.querySelector('[type="submit"]').disabled = true;
     try {
       const payload = await submitAttendanceDocs('edit-entry', { targetDiscordId, entryStart, clockIn: String(data.get('clockIn') || ''), clockOut: String(data.get('clockOut') || ''), reason });
@@ -1944,7 +1944,7 @@ function openAttendanceSyncConfirmDialog(dateKey) {
     const backdrop = document.createElement('div');
     backdrop.id = 'attendance-sync-modal';
     backdrop.className = 'modal-backdrop open';
-    backdrop.innerHTML = `<div class="modal attendance-sync-modal" role="dialog" aria-modal="true" aria-labelledby="attendance-sync-title"><button class="close" type="button" aria-label="ÃŽnchide" data-sync-cancel>Ã—</button><p class="eyebrow">SINCRONIZARE DOCUMENT</p><h2 id="attendance-sync-title">Confirmi sincronizarea?</h2><p class="muted attendance-sync-subtitle">Pontajele din aceastÄƒ zi vor fi scrise Ã®n fila <strong>EVIDENTA ACTIVITATE</strong> din Google Sheets.</p><div class="attendance-sync-date-pill"><span>Zi selectatÄƒ</span><strong>${escapeHtml(dayName ? `${dayName}, ${formattedDate}` : formattedDate)}</strong></div><ul class="attendance-sync-rules"><li>Membrii fÄƒrÄƒ pontaj Ã®n ziua selectatÄƒ vor primi <strong>0</strong>.</li><li>Valorile existente de tip <strong>60+</strong> vor deveni <strong>60+0</strong> (sau cu minutele aferente).</li></ul><div class="attendance-sync-actions"><button type="button" class="outline" data-sync-cancel>RenunÈ›Äƒ</button><button type="button" class="primary" data-sync-confirm>SincronizeazÄƒ documentul</button></div></div>`;
+    backdrop.innerHTML = `<div class="modal attendance-sync-modal" role="dialog" aria-modal="true" aria-labelledby="attendance-sync-title"><button class="close" type="button" aria-label="Închide" data-sync-cancel>×</button><p class="eyebrow">SINCRONIZARE DOCUMENT</p><h2 id="attendance-sync-title">Confirmi sincronizarea?</h2><p class="muted attendance-sync-subtitle">Pontajele din această zi vor fi scrise în fila <strong>EVIDENTA ACTIVITATE</strong> din Google Sheets.</p><div class="attendance-sync-date-pill"><span>Zi selectată</span><strong>${escapeHtml(dayName ? `${dayName}, ${formattedDate}` : formattedDate)}</strong></div><ul class="attendance-sync-rules"><li>Membrii fără pontaj în ziua selectată vor primi <strong>0</strong>.</li><li>Valorile existente de tip <strong>60+</strong> vor deveni <strong>60+0</strong> (sau cu minutele aferente).</li></ul><div class="attendance-sync-actions"><button type="button" class="outline" data-sync-cancel>Renunță</button><button type="button" class="primary" data-sync-confirm>Sincronizează documentul</button></div></div>`;
     document.body.append(backdrop);
     let settled = false;
     const onKeyDown = event => {
@@ -1973,16 +1973,16 @@ async function syncSelectedAttendanceDay() {
   if (!confirmed) return;
   const dateKey = activeAttendanceDate;
   activeAttendanceBusy = true;
-  activeAttendanceMessage = 'Se adaugÄƒ pontajele Ã®n document...';
+  activeAttendanceMessage = 'Se adaugă pontajele în document...';
   refreshActiveAttendanceView();
   try {
     const payload = await submitAttendanceDocs('sync-docs-all', { dateKey });
     startAttendanceDocsCooldown(payload.cooldownSeconds || 60);
-    activeAttendanceMessage = `Pontaje sincronizate Ã®n document pentru ${ATTENDANCE_DAYS[attendanceDayIndex(dateKey)]}: ${payload.updated}.${payload.warning ? ` ${payload.warning}` : ''}`;
+    activeAttendanceMessage = `Pontaje sincronizate în document pentru ${ATTENDANCE_DAYS[attendanceDayIndex(dateKey)]}: ${payload.updated}.${payload.warning ? ` ${payload.warning}` : ''}`;
   } catch (error) {
     console.error('Department attendance document sync failed:', error);
     if (Number(error.cooldownSeconds) > 0) startAttendanceDocsCooldown(error.cooldownSeconds);
-    activeAttendanceMessage = error.message || 'Pontajele nu au putut fi sincronizate Ã®n document.';
+    activeAttendanceMessage = error.message || 'Pontajele nu au putut fi sincronizate în document.';
   } finally {
     activeAttendanceBusy = false;
     refreshActiveAttendanceView();
@@ -1993,12 +1993,12 @@ function wireAttendanceEvents() {
   const refresh = () => {
     const status = document.querySelector('#attendance-status');
     const open = attendanceEntries().find(entry => !entry.end);
-    if (status && open) status.textContent = `Pontaj activ de ${attendanceFormatMinutes(attendanceMinutes(open))}, Ã®nceput la ${attendanceTime(open.start)}.`;
+    if (status && open) status.textContent = `Pontaj activ de ${attendanceFormatMinutes(attendanceMinutes(open))}, început la ${attendanceTime(open.start)}.`;
   };
   const submitAction = async (action, button) => {
     if (attendanceActionPending || !attendanceRecordsLoaded || attendanceLoadPending || attendanceSyncError || button.disabled) return;
     const cancellationReason = action === 'cancel'
-      ? await openAttendanceCancellationDialog({ description: 'Scrie motivul anulÄƒrii. Acesta va fi trimis Ã®n mesajul Discord.', requireReason: true })
+      ? await openAttendanceCancellationDialog({ description: 'Scrie motivul anulării. Acesta va fi trimis în mesajul Discord.', requireReason: true })
       : '';
     if (action === 'cancel' && cancellationReason == null) return;
     attendanceActionPending = true;
@@ -2012,7 +2012,7 @@ function wireAttendanceEvents() {
     const actionButtons = [...document.querySelectorAll('[data-attendance-action]')];
     actionButtons.forEach(actionButton => { actionButton.disabled = true; });
     const status = document.querySelector('#attendance-status');
-    if (status && action !== 'start') status.textContent = action === 'cancel' ? 'Se anuleazÄƒ pontajul...' : 'Se sincronizeazÄƒ pontajul...';
+    if (status && action !== 'start') status.textContent = action === 'cancel' ? 'Se anulează pontajul...' : 'Se sincronizează pontajul...';
     if (action === 'start') refreshAttendanceView();
     const saved = action === 'cancel'
       ? await syncAttendanceRemote('cancel', currentUser.discordId, button.dataset.attendanceType || 'regular', cancellationReason)
@@ -2034,7 +2034,7 @@ function wireAttendanceEvents() {
   document.querySelectorAll('[data-attendance-action]').forEach(button => button.addEventListener('click', event => submitAction(event.currentTarget.dataset.attendanceAction, event.currentTarget)));
   document.querySelectorAll('[data-cancel-attendance]').forEach(button => button.addEventListener('click', async event => {
     const targetDiscordId = event.currentTarget.dataset.cancelAttendance;
-    const reason = await openAttendanceCancellationDialog({ description: 'Motivul anulÄƒrii va fi salvat Ã®n evidenÈ›a pontajului.', requireReason: true });
+    const reason = await openAttendanceCancellationDialog({ description: 'Motivul anulării va fi salvat în evidența pontajului.', requireReason: true });
     if (reason == null) return;
     event.currentTarget.disabled = true;
     const saved = await syncAttendanceRemote('cancel', targetDiscordId, 'regular', reason);
@@ -2072,7 +2072,7 @@ async function syncAttendanceRemote(action, targetDiscordId = '', attendanceType
     const payload = await parseApiResponse(response);
     if (!response.ok) throw new Error(payload.error || 'Pontajul nu a putut fi sincronizat.');
     if (action !== 'cancel') {
-      if (!Array.isArray(payload.entries)) throw new Error('RÄƒspunsul de sincronizare a pontajului este invalid.');
+      if (!Array.isArray(payload.entries)) throw new Error('Răspunsul de sincronizare a pontajului este invalid.');
       saveAttendanceEntries(payload.entries);
     }
     attendanceRecordsLoaded = true;
@@ -2092,17 +2092,17 @@ async function loadAttendancePermissions() {
     const requesterId = encodeURIComponent(currentUser.discordId);
     const response = await fetch(`/api/access/functions?requesterId=${requesterId}`);
     const payload = await parseApiResponse(response);
-    if (!response.ok) throw new Error(payload.error || 'FuncÈ›iile membrului nu au putut fi verificate.');
-    if (!Array.isArray(payload.assignments)) throw new Error('RÄƒspuns invalid la verificarea funcÈ›iilor membrului.');
+    if (!response.ok) throw new Error(payload.error || 'Funcțiile membrului nu au putut fi verificate.');
+    if (!Array.isArray(payload.assignments)) throw new Error('Răspuns invalid la verificarea funcțiilor membrului.');
     const assignment = payload.assignments.find(item => item.discordId === currentUser.discordId);
-    if (!Array.isArray(assignment?.attendanceTypes)) throw new Error('FuncÈ›iile pentru pontaj nu au fost gÄƒsite Ã®n coloana K.');
+    if (!Array.isArray(assignment?.attendanceTypes)) throw new Error('Funcțiile pentru pontaj nu au fost găsite în coloana K.');
     attendanceAllowedTypes = assignment.attendanceTypes;
   } catch (error) {
     console.error('Attendance function permissions could not be loaded:', error);
     const fallbackFunctions = String(currentUser?.functions || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const fallbackHasHr = fallbackFunctions.split('|').some(value => ['HR', 'HRAV', 'HRHRAV', 'MANAGERHR', 'RESPONSABILHR'].includes(value.replace(/[^A-Z0-9]/g, '')));
     attendanceAllowedTypes = fallbackHasHr ? ['regular', 'hr'] : ['regular'];
-    attendancePermissionsError = fallbackHasHr ? '' : (error.message || 'FuncÈ›iile membrului nu au putut fi verificate.');
+    attendancePermissionsError = fallbackHasHr ? '' : (error.message || 'Funcțiile membrului nu au putut fi verificate.');
   }
   if (window.history.state?.view === 'attendance') refreshAttendanceView();
 }
@@ -2117,21 +2117,21 @@ async function loadAttendanceRecords(allMembers = false, { render = true, view, 
     const dateQuery = attendanceView === 'active' ? `&date=${encodeURIComponent(dateKey || attendanceDateKey(Date.now()))}` : '';
     const response = await fetch(`/api/access/attendance?requesterId=${requester}&view=${attendanceView}${dateQuery}`);
     const payload = await parseApiResponse(response);
-    if (!response.ok) throw new Error(payload.error || 'Pontajele nu au putut fi Ã®ncÄƒrcate.');
+    if (!response.ok) throw new Error(payload.error || 'Pontajele nu au putut fi încărcate.');
     if (payload.configured === false) throw new Error('Pontajele online nu sunt configurate.');
     if (allMembers) {
-      if (!payload.entries || typeof payload.entries !== 'object' || Array.isArray(payload.entries)) throw new Error('RÄƒspunsul cu pontajele departamentului este invalid.');
+      if (!payload.entries || typeof payload.entries !== 'object' || Array.isArray(payload.entries)) throw new Error('Răspunsul cu pontajele departamentului este invalid.');
       attendanceEntriesByDiscordId = Object.fromEntries(Object.entries(payload.entries).map(([id, entries]) => [id, Array.isArray(entries) ? entries : []]));
       attendanceDepartmentMembers = Array.isArray(payload.members) ? payload.members : [];
       if (attendanceView === 'active') attendanceReviewStates = payload.reviewStates && typeof payload.reviewStates === 'object' && !Array.isArray(payload.reviewStates) ? payload.reviewStates : {};
       saveAttendanceEntries(attendanceEntriesByDiscordId[currentUser.discordId] || []);
     } else {
-      if (!Array.isArray(payload.entries)) throw new Error('RÄƒspunsul cu pontajul personal este invalid.');
+      if (!Array.isArray(payload.entries)) throw new Error('Răspunsul cu pontajul personal este invalid.');
       saveAttendanceEntries(payload.entries);
     }
   } catch (error) {
     console.error('Attendance records load failed:', error);
-    attendanceSyncError = error.message || 'Pontajele nu au putut fi Ã®ncÄƒrcate.';
+    attendanceSyncError = error.message || 'Pontajele nu au putut fi încărcate.';
   } finally {
     attendanceLoadPending = false;
     attendanceRecordsLoaded = true;
@@ -2153,13 +2153,13 @@ async function loadActivityEntries() {
   try {
     const response = await fetch(`/api/access/directory?requesterId=${requester}&view=activity`);
     const payload = await parseApiResponse(response);
-    if (!response.ok) throw new Error(payload.error || 'Pontajele din document nu au putut fi Ã®ncÄƒrcate.');
-    if (!Array.isArray(payload.members)) throw new Error('RÄƒspunsul documentului departamentului este invalid.');
+    if (!response.ok) throw new Error(payload.error || 'Pontajele din document nu au putut fi încărcate.');
+    if (!Array.isArray(payload.members)) throw new Error('Răspunsul documentului departamentului este invalid.');
     directoryMembers = payload.members;
     activityWeeksByDiscordId = Object.fromEntries(payload.members.map(member => [member.discordId, member.attendanceWeeks || []]));
   } catch (error) {
     console.error('Activity records load failed:', error);
-    activityLoadError = error.message || 'Pontajele nu au putut fi Ã®ncÄƒrcate.';
+    activityLoadError = error.message || 'Pontajele nu au putut fi încărcate.';
     if (status) status.textContent = `Pontajele nu au putut fi sincronizate: ${error.message}`;
   }
   activityDataLoaded = true;
@@ -2194,14 +2194,14 @@ async function loadOwnActivityEntries() {
   try {
     const response = await fetch(`/api/access/directory?requesterId=${encodeURIComponent(currentUser.discordId)}&view=attendance`);
     const payload = await parseApiResponse(response);
-    if (!response.ok) throw new Error(payload.error || 'Pontajele din document nu au putut fi Ã®ncÄƒrcate.');
+    if (!response.ok) throw new Error(payload.error || 'Pontajele din document nu au putut fi încărcate.');
     const member = Array.isArray(payload.members) ? payload.members.find(item => item.discordId === currentUser.discordId) : null;
-    if (!member) throw new Error('RÃ¢ndul tÄƒu nu a fost gÄƒsit Ã®n documentul departamentului.');
+    if (!member) throw new Error('Rândul tău nu a fost găsit în documentul departamentului.');
     activityWeeksByDiscordId[currentUser.discordId] = member.attendanceWeeks || [];
     currentUser.attendanceMinimumMinutes = member.attendanceMinimumMinutes;
   } catch (error) {
     console.error('Own attendance load failed:', error);
-    activityLoadError = error.message || 'Pontajele nu au putut fi Ã®ncÄƒrcate.';
+    activityLoadError = error.message || 'Pontajele nu au putut fi încărcate.';
   }
   activityDataLoaded = true;
   await loadAttendanceRecords(false, { render: false });
@@ -2224,7 +2224,7 @@ function activityDayCells(member, today, target) {
     const raw = docDays.length === 7 ? String(docDays[index]?.value ?? '').trim() : '';
     const leaveCode = docDays.length === 7 ? attendanceLeaveCode(raw) : '';
     if (leadershipExempt) {
-      return `<td class="activity-day-value ${leaveCode ? 'is-leave' : ''}${index === todayIndex ? ' is-today' : ''}"><strong>${leaveCode || 'â€”'}</strong></td>`;
+      return `<td class="activity-day-value ${leaveCode ? 'is-leave' : ''}${index === todayIndex ? ' is-today' : ''}"><strong>${leaveCode || '—'}</strong></td>`;
     }
     const isLeave = Boolean(leaveCode);
     const parsed = parseFloat(raw.replace(',', '.'));
@@ -2253,7 +2253,7 @@ function activityWeekMetrics(value, dailyMinimum) {
   return { leaveDays, average, percentage: average / dailyMinimum * 100 };
 }
 function activityWeekCell(value, dailyMinimum) {
-  const raw = String(value || 'â€”').trim() || 'â€”';
+  const raw = String(value || '—').trim() || '—';
   const metrics = activityWeekMetrics(raw, dailyMinimum);
   const standaloneLeave = attendanceLeaveCode(raw);
   if (metrics.leaveDays === 7) return `<td class="activity-history-value is-leave"><strong>${standaloneLeave}</strong></td>`;
@@ -2268,11 +2268,11 @@ function activityWeekCell(value, dailyMinimum) {
   const displayedValue = valueParts
     ? `${escapeHtml(valueParts[1])}${Number(valueParts[2] || 0) ? `<span class="activity-week-leave">+${escapeHtml(valueParts[2])} ${attendanceLeaveCode(valueParts[3])}</span>` : ''}`
     : escapeHtml(raw);
-  const average = metrics.average == null ? '' : `<small class="activity-week-average">Medie ${Math.round(metrics.average)} min Â· ${Math.round(metrics.percentage)}%</small>`;
+  const average = metrics.average == null ? '' : `<small class="activity-week-average">Medie ${Math.round(metrics.average)} min · ${Math.round(metrics.percentage)}%</small>`;
   return `<td class="activity-history-value ${state}"${metrics.percentage == null ? '' : ` title="Media: ${Math.round(metrics.average)} min din ${dailyMinimum} min pe ${7 - metrics.leaveDays} zile lucrate"`}><strong>${displayedValue}</strong>${average}</td>`;
 }
 function renderActivityView() {
-  if (!canViewAttendanceRooms(currentUser)) return '<section class="panel view-panel"><p class="empty-state">Camera este disponibilÄƒ membrilor cu callsign 001â€“650.</p></section>';
+  if (!canViewAttendanceRooms(currentUser)) return '<section class="panel view-panel"><p class="empty-state">Camera este disponibilă membrilor cu callsign 001–650.</p></section>';
   const members = sortMembers(directoryMembers.filter(member => String(member?.name || '').trim() && callsignNumber(member.callsign) >= 1 && callsignNumber(member.callsign) <= 650));
   const weeks = members.find(member => member.attendanceWeeks?.length)?.attendanceWeeks || [];
   const today = attendanceDateKey(Date.now());
@@ -2285,12 +2285,12 @@ function renderActivityView() {
   const headers = activityShowWeeks ? weeks.map(week => {
     const match = String(week.label || '').match(/CW\s*(\d+)(?:\s*\(([^)]+)\))?/i);
     return `<th class="activity-week-header">${match
-      ? `<span>SÄƒpt. ${escapeHtml(match[1])}</span>${match[2] ? `<small>${escapeHtml(match[2])}</small>` : ''}`
-      : `<span>${escapeHtml(String(week.label || '').replace(/^TOTAL\s*\/\s*ZI\s*/i, 'SÄƒptÄƒmÃ¢nal '))}</span>`}</th>`;
+      ? `<span>Săpt. ${escapeHtml(match[1])}</span>${match[2] ? `<small>${escapeHtml(match[2])}</small>` : ''}`
+      : `<span>${escapeHtml(String(week.label || '').replace(/^TOTAL\s*\/\s*ZI\s*/i, 'Săptămânal '))}</span>`}</th>`;
   }).join('') : '';
   const rankGroups = new Map();
   members.forEach(member => {
-    const rank = String(member.rank || '').trim() || 'FÄƒrÄƒ grad';
+    const rank = String(member.rank || '').trim() || 'Fără grad';
     const key = rank.toLowerCase();
     if (!rankGroups.has(key)) rankGroups.set(key, { rank, members: [] });
     rankGroups.get(key).members.push(member);
@@ -2305,10 +2305,10 @@ function renderActivityView() {
     const target = Number(member.attendanceMinimumMinutes) || 0;
     const exemptFromAttendance = isLeadershipAttendanceExempt(member);
     const search = normalizeCallsign(member.callsign) + ' ' + member.name + ' ' + (member.rank || '');
-    return `<tr data-activity-search="${escapeHtml(search.toLowerCase())}"><td class="activity-member"><button class="activity-member-link" type="button" data-activity-member="${escapeHtml(normalizeCallsign(member.callsign))}" aria-label="Vezi pontajele pentru ${escapeHtml(member.name)}">${avatarFor(member)}<span><small><b class="activity-callsign">${escapeHtml(normalizeCallsign(member.callsign))}</b></small><strong>${escapeHtml(member.name)}</strong></span></button></td><td class="activity-minimum">${target ? `${target} min` : 'â€”'}</td>${activityDayCells(member, today, target)}${visibleWeeks.map((week, index) => exemptFromAttendance ? '<td class="activity-history-value"><strong>â€”</strong></td>' : activityWeekCell(values[index]?.value || 'â€”', target)).join('')}</tr>`;
+    return `<tr data-activity-search="${escapeHtml(search.toLowerCase())}"><td class="activity-member"><button class="activity-member-link" type="button" data-activity-member="${escapeHtml(normalizeCallsign(member.callsign))}" aria-label="Vezi pontajele pentru ${escapeHtml(member.name)}">${avatarFor(member)}<span><small><b class="activity-callsign">${escapeHtml(normalizeCallsign(member.callsign))}</b></small><strong>${escapeHtml(member.name)}</strong></span></button></td><td class="activity-minimum">${target ? `${target} min` : '—'}</td>${activityDayCells(member, today, target)}${visibleWeeks.map((week, index) => exemptFromAttendance ? '<td class="activity-history-value"><strong>—</strong></td>' : activityWeekCell(values[index]?.value || '—', target)).join('')}</tr>`;
   }).join('')).join('');
-  const statusText = activityLoadError ? `Nu s-au putut Ã®ncÄƒrca datele: ${activityLoadError}` : attendanceSyncError ? `Pontajele live nu s-au putut actualiza: ${attendanceSyncError}` : members.length ? `${members.length} membri afiÈ™aÈ›i (001â€“650).` : 'Lista departamentului se Ã®ncarcÄƒ...';
-  return `<section class="panel activity-panel"><div class="panel-head activity-head"><div><p class="eyebrow">LISTA DEPARTAMENT</p><h2>EvidenÈ›Äƒ activitate</h2><p class="muted">Minutele pe zile È™i totalurile sÄƒptÄƒmÃ¢nale sunt preluate din documentul departamentului.</p></div><div class="activity-tools"><button class="outline site-guide-frame activity-weeks-toggle" id="activity-weeks-toggle" type="button" aria-pressed="${activityShowWeeks}">${activityShowWeeks ? 'Ascunde totalurile sÄƒptÄƒmÃ¢nale' : 'AratÄƒ totalurile sÄƒptÄƒmÃ¢nale'}</button><input class="activity-search" id="activity-search" type="search" placeholder="CautÄƒ dupÄƒ nume, callsign sau grad" value="${escapeHtml(activitySearch)}" aria-label="CautÄƒ membru"></div></div><p class="activity-status muted" id="activity-status" role="status" aria-live="polite">${escapeHtml(statusText)}</p><div class="activity-table-wrap"><table class="activity-table">${tableColumns}<thead><tr><th>MEMBRU</th><th>MINIM</th>${dayHeaders}${headers}</tr></thead><tbody>${rows || `<tr><td colspan="${weeks.length + 9}">Nu existÄƒ membri disponibili.</td></tr>`}</tbody></table></div></section>`;
+  const statusText = activityLoadError ? `Nu s-au putut încărca datele: ${activityLoadError}` : attendanceSyncError ? `Pontajele live nu s-au putut actualiza: ${attendanceSyncError}` : members.length ? `${members.length} membri afișați (001–650).` : 'Lista departamentului se încarcă...';
+  return `<section class="panel activity-panel"><div class="panel-head activity-head"><div><p class="eyebrow">LISTA DEPARTAMENT</p><h2>Evidență activitate</h2><p class="muted">Minutele pe zile și totalurile săptămânale sunt preluate din documentul departamentului.</p></div><div class="activity-tools"><button class="outline site-guide-frame activity-weeks-toggle" id="activity-weeks-toggle" type="button" aria-pressed="${activityShowWeeks}">${activityShowWeeks ? 'Ascunde totalurile săptămânale' : 'Arată totalurile săptămânale'}</button><input class="activity-search" id="activity-search" type="search" placeholder="Caută după nume, callsign sau grad" value="${escapeHtml(activitySearch)}" aria-label="Caută membru"></div></div><p class="activity-status muted" id="activity-status" role="status" aria-live="polite">${escapeHtml(statusText)}</p><div class="activity-table-wrap"><table class="activity-table">${tableColumns}<thead><tr><th>MEMBRU</th><th>MINIM</th>${dayHeaders}${headers}</tr></thead><tbody>${rows || `<tr><td colspan="${weeks.length + 9}">Nu există membri disponibili.</td></tr>`}</tbody></table></div></section>`;
 }
 function applyActivitySearch() {
   const query = activitySearch.trim().toLowerCase();
@@ -2347,7 +2347,7 @@ document.addEventListener('input', event => {
   activitySearch = event.target.value;
   applyActivitySearch();
 });function renderActivityMemberView(member) {
-  return `<section class="panel activity-member-panel"><div class="panel-head"><div><p class="eyebrow">PONTAJE MEMBRU</p><h2>${escapeHtml(member.name || 'Membru')}</h2><p class="muted">${escapeHtml(normalizeCallsign(member.callsign))} Â· ${escapeHtml(member.rank || 'â€”')}</p></div><button class="outline" type="button" data-back-to-activity>â† ÃŽnapoi la evidenÈ›Äƒ</button></div>${renderAttendanceProfilePanel(member, { loaded: activityDataLoaded })}</section>`;
+  return `<section class="panel activity-member-panel"><div class="panel-head"><div><p class="eyebrow">PONTAJE MEMBRU</p><h2>${escapeHtml(member.name || 'Membru')}</h2><p class="muted">${escapeHtml(normalizeCallsign(member.callsign))} · ${escapeHtml(member.rank || '—')}</p></div><button class="outline" type="button" data-back-to-activity>← Înapoi la evidență</button></div>${renderAttendanceProfilePanel(member, { loaded: activityDataLoaded })}</section>`;
 }
 function openActivityMember(member, { push = true, previousView: requestedPreviousView } = {}) {
   if (!canViewAttendanceRooms(currentUser)) return;
@@ -2371,10 +2371,10 @@ function openActivityMember(member, { push = true, previousView: requestedPrevio
   loadActivityEntries();
 }
 function testQuestionEditorHtml(question, index) {
-  return `<fieldset class="test-editor-question"><legend>ÃŽntrebarea ${index + 1}</legend><label>ÃŽntrebare<textarea data-question-text rows="2">${escapeHtml(question?.text || '')}</textarea></label><label>RÄƒspuns<textarea data-question-answer rows="2">${escapeHtml(question?.answer || '')}</textarea></label><button type="button" class="outline danger-button" data-remove-question="${index}">È˜terge Ã®ntrebarea</button></fieldset>`;
+  return `<fieldset class="test-editor-question"><legend>Întrebarea ${index + 1}</legend><label>Întrebare<textarea data-question-text rows="2">${escapeHtml(question?.text || '')}</textarea></label><label>Răspuns<textarea data-question-answer rows="2">${escapeHtml(question?.answer || '')}</textarea></label><button type="button" class="outline danger-button" data-remove-question="${index}">Șterge întrebarea</button></fieldset>`;
 }
 function renderTestQuestionEditor(container, questions) {
-  container.innerHTML = questions.map(testQuestionEditorHtml).join('') || '<p class="muted">Nu existÄƒ Ã®ntrebÄƒri. AdaugÄƒ una pentru a Ã®ncepe.</p>';
+  container.innerHTML = questions.map(testQuestionEditorHtml).join('') || '<p class="muted">Nu există întrebări. Adaugă una pentru a începe.</p>';
 }
 function wireTestersEvents() {
   const add = document.querySelector('#view-add'); if (add) add.onclick = () => openAddModal();
@@ -2397,7 +2397,7 @@ function wireSettingsEvents() {
   const loadDefinition = definition => {
     const value = definition || testDefinitions[editor.value] || {};
     currentDefinition = value;
-    editorTitle.value = value.title || (editor.value === 'Test paraÈ™utiÈ™ti' ? 'Test Parasutism' : editor.value);
+    editorTitle.value = value.title || (editor.value === 'Test parașutiști' ? 'Test Parasutism' : editor.value);
     editorDescription.value = value.description || '';
     editorInstructions.value = value.instructions || '';
     editorMaxWrong.value = Number.isFinite(Number(value.maxWrong)) ? value.maxWrong : '';
@@ -2427,49 +2427,49 @@ function wireSettingsEvents() {
       };
       if (editorMaxWrong.value.trim() === '') delete value.maxWrong;
       else value.maxWrong = Number(editorMaxWrong.value);
-      if (!Number.isFinite(value.maxWrong) && value.maxWrong !== undefined) throw new Error('NumÄƒr maxim de greÈ™eli invalid');
+      if (!Number.isFinite(value.maxWrong) && value.maxWrong !== undefined) throw new Error('Număr maxim de greșeli invalid');
       testDefinitions[editor.value] = value;
       currentDefinition = value;
-      editorStatus.textContent = 'Se salveazÄƒ globalâ€¦';
+      editorStatus.textContent = 'Se salvează global…';
       try {
         await persistTestDefinitions();
         saveTestDefinitions();
-        editorStatus.textContent = 'Test salvat global (vizibil pentru toÈ›i).';
+        editorStatus.textContent = 'Test salvat global (vizibil pentru toți).';
       } catch (serverError) {
         saveTestDefinitions();
         editorStatus.textContent = `Salvat doar local: ${serverError.message}`;
       }
       renderRows();
-    } catch (error) { editorStatus.textContent = error.message || 'DefiniÈ›ie JSON invalidÄƒ.'; }
+    } catch (error) { editorStatus.textContent = error.message || 'Definiție JSON invalidă.'; }
   };
 }
 
 
 const ADVENT_MEDICAL_ITEMS = [
-  ['Stetoscop', 'ðŸ©º'],
-  ['Tensiometru', 'ðŸ©¸'],
-  ['Termometru', 'ðŸŒ¡ï¸'],
-  ['Oximetru', 'ðŸ’“'],
-  ['TrusÄƒ medicalÄƒ', 'ðŸ§°'],
-  ['SticluÈ›Äƒ de perfuzie', 'ðŸ’§'],
-  ['SeringÄƒ', 'ðŸ’‰'],
-  ['TavÄƒ chirurgicalÄƒ', 'ðŸ§ª'],
-  ['MascÄƒ de oxigen', 'ðŸ˜·'],
-  ['SuturÄƒ', 'ðŸª¡'],
-  ['VatÄƒ medicalÄƒ', 'â˜ï¸'],
-  ['Bandaj elastic', 'ðŸ©¹'],
-  ['PlacÄƒ defibrilator', 'âš¡'],
-  ['Ambulance kit', 'ðŸš‘'],
-  ['LuminÄƒ de examinare', 'ðŸ”¦'],
-  ['Cutie cu medicamente', 'ðŸ’Š'],
-  ['LÄƒmpi chirurgicale', 'ðŸ”†'],
-  ['Stativ perfuzie', 'ðŸ§·'],
-  ['VaselinÄƒ medicalÄƒ', 'ðŸ§´'],
-  ['FoarfecÄƒ medicalÄƒ', 'âœ‚ï¸'],
-  ['LupÄƒ medicalÄƒ', 'ðŸ”¬'],
-  ['Scaun cu role', 'â™¿'],
-  ['MascÄƒ de reanimare', 'ðŸ«'],
-  ['Cadou medical', 'ðŸŽ']
+  ['Stetoscop', '🩺'],
+  ['Tensiometru', '🩸'],
+  ['Termometru', '🌡️'],
+  ['Oximetru', '💓'],
+  ['Trusă medicală', '🧰'],
+  ['Sticluță de perfuzie', '💧'],
+  ['Seringă', '💉'],
+  ['Tavă chirurgicală', '🧪'],
+  ['Mască de oxigen', '😷'],
+  ['Sutură', '🪡'],
+  ['Vată medicală', '☁️'],
+  ['Bandaj elastic', '🩹'],
+  ['Placă defibrilator', '⚡'],
+  ['Ambulance kit', '🚑'],
+  ['Lumină de examinare', '🔦'],
+  ['Cutie cu medicamente', '💊'],
+  ['Lămpi chirurgicale', '🔆'],
+  ['Stativ perfuzie', '🧷'],
+  ['Vaselină medicală', '🧴'],
+  ['Foarfecă medicală', '✂️'],
+  ['Lupă medicală', '🔬'],
+  ['Scaun cu role', '♿'],
+  ['Mască de reanimare', '🫁'],
+  ['Cadou medical', '🎁']
 ];
 let adventCalendarData = null;
 let adventCalendarLoading = false;
@@ -2486,15 +2486,15 @@ function adventCountdownForDay(year, day) {
   if (nowTime < openTime) {
     const remaining = openTime - nowTime;
     const label = '21:01';
-    return `Ziua ${day}.12 Â· deschidere ${label} Â· ${adventDurationText(remaining)}`;
+    return `Ziua ${day}.12 · deschidere ${label} · ${adventDurationText(remaining)}`;
   }
   if (nowTime < closeTime) {
-    return `Ziua ${day}.12 Â· rÄƒmÃ¢ne ${adventDurationText(closeTime - nowTime)} Â· Ã®nchidere 20:59`;
+    return `Ziua ${day}.12 · rămâne ${adventDurationText(closeTime - nowTime)} · închidere 20:59`;
   }
   if (nowTime < drawTime) {
-    return `Ziua ${day}.12 Â· extragere Ã®n ${adventDurationText(drawTime - nowTime)}`;
+    return `Ziua ${day}.12 · extragere în ${adventDurationText(drawTime - nowTime)}`;
   }
-  return `Ziua ${day}.12 Â· Ã®nscrieri Ã®nchise Â· extragere 21:00`;
+  return `Ziua ${day}.12 · înscrieri închise · extragere 21:00`;
 }
 
 function adventDurationText(milliseconds) {
@@ -2523,44 +2523,44 @@ function renderAdventCalendarView() {
     const registrationOpen = Date.now() >= openAt && Date.now() < closeAt;
     const canRegister = registrationOpen && !registered && !winner;
     const meta = winner
-      ? `<div class="advent-calendar-winner">ðŸ† ${escapeHtml(winner.callsign)} Â· ${escapeHtml(winner.name)}</div>`
-      : `<div class="advent-calendar-participants">${participantCount} Ã®nscris${participantCount === 1 ? '' : 'i'}</div>`;
+      ? `<div class="advent-calendar-winner">🏆 ${escapeHtml(winner.callsign)} · ${escapeHtml(winner.name)}</div>`
+      : `<div class="advent-calendar-participants">${participantCount} înscris${participantCount === 1 ? '' : 'i'}</div>`;
     const timing = winner
-      ? '<div class="advent-calendar-timing">Extragere 21:00 Â· finalizatÄƒ</div>'
+      ? '<div class="advent-calendar-timing">Extragere 21:00 · finalizată</div>'
       : `<div class="advent-calendar-timing">${escapeHtml(adventCountdownForDay(calendarYear, day))}</div>`;
     return `<article class="advent-calendar-card">
       <div class="advent-calendar-day" aria-label="Ziua ${day}">${day}</div>
       <div class="advent-calendar-object" role="img" aria-label="${escapeHtml(name)}"><span aria-hidden="true">${icon}</span></div>
       ${meta}
       ${timing}
-      <button type="button" class="advent-calendar-register" data-advent-day="${day}" ${canRegister ? '' : 'disabled'}>${registered ? 'ÃŽnscris' : winner ? 'ÃŽnchis' : 'ÃŽnscriere'}</button>
+      <button type="button" class="advent-calendar-register" data-advent-day="${day}" ${canRegister ? '' : 'disabled'}>${registered ? 'Înscris' : winner ? 'Închis' : 'Înscriere'}</button>
     </article>`;
   }).join('');
   const testPanel = isLeadershipUser(currentUser) ? `
     <section class="advent-test-panel">
       <h3>Test mesaj extragere</h3>
-      <p class="muted">Trimite mesajul test Ã®n chatul spitalului È™i va menÈ›iona rolul È™i membrul selectat.</p>
+      <p class="muted">Trimite mesajul test în chatul spitalului și va menționa rolul și membrul selectat.</p>
       <div class="advent-test-controls">
         <label>Ziua
           <select id="advent-test-day">${ADVENT_MEDICAL_ITEMS.map((_, index) => `<option value="${index + 1}">Ziua ${index + 1}</option>`).join('')}</select>
         </label>
         <label>Premiu fictiv (doar pentru test)
-          <input id="advent-test-prize" type="text" maxlength="120" value="Premiu fictiv de test ðŸŽ" autocomplete="off">
+          <input id="advent-test-prize" type="text" maxlength="120" value="Premiu fictiv de test 🎁" autocomplete="off">
         </label>
-        <label>Callsign cÃ¢È™tigÄƒtor
+        <label>Callsign câștigător
           <input id="advent-test-callsign" type="text" inputmode="numeric" placeholder="M-001" autocomplete="off">
         </label>
         <label>Nume membru
-          <input id="advent-test-name" type="text" readonly placeholder="Se completeazÄƒ dupÄƒ callsign">
+          <input id="advent-test-name" type="text" readonly placeholder="Se completează după callsign">
         </label>
-        <button class="outline" id="advent-test-preview" type="button">Trimite mesaj test Ã®n chat</button>
+        <button class="outline" id="advent-test-preview" type="button">Trimite mesaj test în chat</button>
       </div>
       <p id="advent-test-status" class="muted" role="status" aria-live="polite"></p>
       <pre id="advent-test-message" class="advent-test-message" hidden></pre>
     </section>` : '';
   return `<section class="panel advent-calendar-panel">
     <div class="panel-head advent-calendar-head">
-      <div><p class="eyebrow">CALENDAR DE CRÄ‚CIUN</p><h2>Advent Calendar</h2><p class="muted">1-24 decembrie Â· Ã®nscriere Ã®n ziua premiului Â· extragere egalÄƒ la 21:00.</p></div>
+      <div><p class="eyebrow">CALENDAR DE CRĂCIUN</p><h2>Advent Calendar</h2><p class="muted">1-24 decembrie · înscriere în ziua premiului · extragere egală la 21:00.</p></div>
       <span class="advent-calendar-status" id="advent-calendar-status" role="status" aria-live="polite"></span>
     </div>
     <div class="advent-calendar-grid">${cards}</div>
@@ -2592,7 +2592,7 @@ function wireAdventPreviewEvents() {
     if (!callsign) { status.textContent = ''; return null; }
     const testPrize = prizeInput.value.trim();
     if (!testPrize) { status.textContent = 'Introdu premiul fictiv pentru test.'; return null; }
-    status.textContent = 'Se cautÄƒ membrul...';
+    status.textContent = 'Se caută membrul...';
     try {
       const response = await fetch('/api/access/advent-calendar', {
         method: 'POST',
@@ -2601,12 +2601,12 @@ function wireAdventPreviewEvents() {
         body: JSON.stringify({ requesterId: currentUser.discordId, action: 'preview-winner', callsign, day: Number(document.querySelector('#advent-test-day').value), testPrize })
       });
       const payload = await parseApiResponse(response);
-      if (!response.ok) throw new Error(payload.error || 'Membrul nu a putut fi gÄƒsit.');
+      if (!response.ok) throw new Error(payload.error || 'Membrul nu a putut fi găsit.');
       nameInput.value = payload.winner.name;
-      status.textContent = `Membru gÄƒsit: ${payload.winner.callsign} Â· ${payload.winner.name}`;
+      status.textContent = `Membru găsit: ${payload.winner.callsign} · ${payload.winner.name}`;
       return payload;
     } catch (error) {
-      status.textContent = error.message || 'Membrul nu a putut fi gÄƒsit.';
+      status.textContent = error.message || 'Membrul nu a putut fi găsit.';
       return null;
     }
   };
@@ -2618,7 +2618,7 @@ function wireAdventPreviewEvents() {
     clearTimeout(lookupTimer);
     const payload = await lookupMember();
     if (!payload) return;
-    if (!window.confirm(`TrimiÈ›i mesajul test pentru ${payload.winner.callsign} Â· ${payload.winner.name}, cu premiul â€ž${payload.prize}â€, Ã®n chatul spitalului? Va fi menÈ›ionat rolul Advent È™i membrul.`)) return;
+    if (!window.confirm(`Trimiți mesajul test pentru ${payload.winner.callsign} · ${payload.winner.name}, cu premiul „${payload.prize}”, în chatul spitalului? Va fi menționat rolul Advent și membrul.`)) return;
     button.disabled = true;
     const originalText = button.textContent;
     button.textContent = 'Se trimite testul...';
@@ -2639,9 +2639,9 @@ function wireAdventPreviewEvents() {
       if (!response.ok) throw new Error(result.error || 'Mesajul test nu a putut fi trimis.');
       preview.textContent = result.preview;
       preview.hidden = false;
-      status.textContent = 'Mesajul test a fost trimis Ã®n chatul spitalului.';
+      status.textContent = 'Mesajul test a fost trimis în chatul spitalului.';
     } catch (error) {
-      status.textContent = error.message || 'Previzualizarea nu a putut fi generatÄƒ.';
+      status.textContent = error.message || 'Previzualizarea nu a putut fi generată.';
     } finally {
       button.disabled = false;
       button.textContent = originalText;
@@ -2675,7 +2675,7 @@ async function loadAdventCalendar() {
   try {
     const response = await fetch(`/api/access/advent-calendar?requesterId=${encodeURIComponent(currentUser.discordId)}`, { credentials: 'same-origin' });
     const payload = await parseApiResponse(response);
-    if (!response.ok) throw new Error(payload.error || 'Advent Calendar nu a putut fi Ã®ncÄƒrcat.');
+    if (!response.ok) throw new Error(payload.error || 'Advent Calendar nu a putut fi încărcat.');
     adventCalendarData = payload;
   } catch (error) {
     if (!adventCalendarData) adventCalendarData = { days: [] };
@@ -2692,7 +2692,7 @@ async function loadAdventCalendar() {
 
 async function registerForAdventDay(day, status) {
   if (!currentUser?.discordId) return;
-  if (status) status.textContent = 'Se Ã®nregistreazÄƒ Ã®nscrierea...';
+  if (status) status.textContent = 'Se înregistrează înscrierea...';
   try {
     const response = await fetch('/api/access/advent-calendar', {
       method: 'POST',
@@ -2701,11 +2701,11 @@ async function registerForAdventDay(day, status) {
       body: JSON.stringify({ requesterId: currentUser.discordId, day })
     });
     const payload = await parseApiResponse(response);
-    if (!response.ok) throw new Error(payload.error || 'ÃŽnscrierea nu a putut fi efectuatÄƒ.');
+    if (!response.ok) throw new Error(payload.error || 'Înscrierea nu a putut fi efectuată.');
     await loadAdventCalendar();
-    if (status) status.textContent = `Te-ai Ã®nscris la premiul din ziua ${day}.`;
+    if (status) status.textContent = `Te-ai înscris la premiul din ziua ${day}.`;
   } catch (error) {
-    if (status) status.textContent = error.message || 'ÃŽnscrierea nu a putut fi efectuatÄƒ.';
+    if (status) status.textContent = error.message || 'Înscrierea nu a putut fi efectuată.';
   }
 }
 
@@ -2740,7 +2740,7 @@ const BONUS_CATEGORIES = [
   { label: 'PILOT', tests: ['Test PILOT'] },
   { label: 'MOTO', tests: ['Test MOTO'] },
   { label: 'ADMITERE', tests: ['Test admitere', 'Test transfer'] },
-  { label: 'ADEVERINÈšE', tests: ['AdeverinÈ›Äƒ medicalÄƒ'] },
+  { label: 'ADEVERINȚE', tests: ['Adeverință medicală'] },
   { label: 'ALS', tests: ['Test ALS'] },
   { label: 'S.M.U.L.S.', tests: ['Test SMULS'] }
 ];
@@ -2781,7 +2781,7 @@ function updateBonusSelection() {
   }
   if (copySelected) {
     copySelected.disabled = selected.length === 0;
-    copySelected.textContent = `CopiazÄƒ selectaÈ›i (${selected.length})`;
+    copySelected.textContent = `Copiază selectați (${selected.length})`;
   }
 }
   function departmentCalendarDate(date) {
@@ -2805,13 +2805,13 @@ function activeBonusPeriodIndex(now = new Date()) {
   }
   function bonusPeriodLabel(period) {
     const format = value => new Date(`${value}T12:00:00Z`).toLocaleDateString('ro-RO', { timeZone: 'Europe/Bucharest', day: '2-digit', month: '2-digit' });
-    return `${format(period.from)}â€“${format(period.to)}`;
+    return `${format(period.from)}–${format(period.to)}`;
   }
   function renderBonusesView() {
     if (selectedBonusPeriodIndex === null) selectedBonusPeriodIndex = activeBonusPeriodIndex();
     const period = bonusPeriodFor(selectedBonusPeriodIndex);
     const activePeriod = bonusPeriodFor(activeBonusPeriodIndex());
-    return `<section class="panel bonus-panel"><div class="panel-head"><div><p class="eyebrow">ACTIVITATE TESTERI</p><h2>Bonusuri</h2></div></div><p class="bonus-active-period"><strong>Perioada activÄƒ:</strong> ${bonusPeriodLabel(activePeriod)}</p><div class="bonus-period-controls"><button class="outline" type="button" data-bonus-shift="-1" aria-label="Perioada anterioarÄƒ">â†</button><strong>Perioada afiÈ™atÄƒ: ${bonusPeriodLabel(period)}</strong><button class="outline" type="button" data-bonus-shift="1" aria-label="Perioada urmÄƒtoare" ${selectedBonusPeriodIndex >= activePeriod.index ? 'disabled' : ''}>â†’</button></div><p class="bonus-period-status muted" id="bonus-period-status" role="status" aria-live="polite">Se Ã®ncarcÄƒ testele...</p><div class="bonus-copy-controls"><label><input id="bonus-select-all" type="checkbox" aria-label="SelecteazÄƒ toÈ›i testerii cu teste"> SelecteazÄƒ toÈ›i</label><button class="primary" id="bonus-copy-selected" type="button" disabled>CopiazÄƒ selectaÈ›i (0)</button><span class="muted">BifeazÄƒ testerii pentru a copia bonusurile Ã®n ordine numericÄƒ.</span></div><div class="bonus-copy-groups" id="bonus-copy-groups" aria-label="Copiere pe blocuri consecutive"></div><div class="bonus-table-wrap"><table class="bonus-table"><thead><tr><th></th><th>CALLSIGN</th><th>MEDIC</th>${BONUS_CATEGORIES.map(category => `<th>${category.label}</th>`).join('')}<th></th></tr></thead><tbody id="bonus-rows"><tr><td colspan="10">Se Ã®ncarcÄƒ...</td></tr></tbody></table></div><img class="test-corner-logo bonus-corner-logo" src="/assets/bonusuri.png" alt="Sigla Bonusuri" aria-hidden="true"></section>`;
+    return `<section class="panel bonus-panel"><div class="panel-head"><div><p class="eyebrow">ACTIVITATE TESTERI</p><h2>Bonusuri</h2></div></div><p class="bonus-active-period"><strong>Perioada activă:</strong> ${bonusPeriodLabel(activePeriod)}</p><div class="bonus-period-controls"><button class="outline" type="button" data-bonus-shift="-1" aria-label="Perioada anterioară">←</button><strong>Perioada afișată: ${bonusPeriodLabel(period)}</strong><button class="outline" type="button" data-bonus-shift="1" aria-label="Perioada următoare" ${selectedBonusPeriodIndex >= activePeriod.index ? 'disabled' : ''}>→</button></div><p class="bonus-period-status muted" id="bonus-period-status" role="status" aria-live="polite">Se încarcă testele...</p><div class="bonus-copy-controls"><label><input id="bonus-select-all" type="checkbox" aria-label="Selectează toți testerii cu teste"> Selectează toți</label><button class="primary" id="bonus-copy-selected" type="button" disabled>Copiază selectați (0)</button><span class="muted">Bifează testerii pentru a copia bonusurile în ordine numerică.</span></div><div class="bonus-copy-groups" id="bonus-copy-groups" aria-label="Copiere pe blocuri consecutive"></div><div class="bonus-table-wrap"><table class="bonus-table"><thead><tr><th></th><th>CALLSIGN</th><th>MEDIC</th>${BONUS_CATEGORIES.map(category => `<th>${category.label}</th>`).join('')}<th></th></tr></thead><tbody id="bonus-rows"><tr><td colspan="10">Se încarcă...</td></tr></tbody></table></div><img class="test-corner-logo bonus-corner-logo" src="/assets/bonusuri.png" alt="Sigla Bonusuri" aria-hidden="true"></section>`;
   }
   async function loadBonusEntries(period) {
     const status = document.querySelector('#bonus-period-status');
@@ -2820,14 +2820,14 @@ function activeBonusPeriodIndex(now = new Date()) {
       const query = new URLSearchParams({ requesterId: currentUser.discordId, view: 'bonuses', from: period.from, to: period.to });
       const response = await fetch(`/api/access/test-results?${query}`);
       const payload = await parseApiResponse(response);
-      if (!response.ok) throw new Error(payload.error || 'Bonusurile nu au putut fi Ã®ncÄƒrcate.');
+      if (!response.ok) throw new Error(payload.error || 'Bonusurile nu au putut fi încărcate.');
       const rowsByCallsign = new Map();
       for (const entry of payload.entries || []) {
         const callsign = bonusTesterCallsign(entry.callsign);
         const category = BONUS_TEST_CATEGORY.get(entry.testName);
         if (!callsign || category === undefined) continue;
         const key = callsign;
-        const row = rowsByCallsign.get(key) || { callsign: key, name: entry.testerName || 'â€”', counts: Array(BONUS_CATEGORIES.length).fill(0) };
+        const row = rowsByCallsign.get(key) || { callsign: key, name: entry.testerName || '—', counts: Array(BONUS_CATEGORIES.length).fill(0) };
         row.counts[category] += 1;
         rowsByCallsign.set(key, row);
       }
@@ -2836,12 +2836,12 @@ function activeBonusPeriodIndex(now = new Date()) {
       const groupByCallsign = new Map(groups.flatMap((group, index) => group.map(row => [row.callsign, index])));
       const groupControls = document.querySelector('#bonus-copy-groups');
       if (groupControls) groupControls.innerHTML = groups.length > 1
-        ? groups.map((group, index) => `<button class="outline bonus-group-copy" type="button" data-bonus-group-copy="${index}">CopiazÄƒ ${escapeHtml(group[0].callsign)}â€“${escapeHtml(group[group.length - 1].callsign)} (${group.length})</button>`).join('')
+        ? groups.map((group, index) => `<button class="outline bonus-group-copy" type="button" data-bonus-group-copy="${index}">Copiază ${escapeHtml(group[0].callsign)}–${escapeHtml(group[group.length - 1].callsign)} (${group.length})</button>`).join('')
         : '';
       if (body) body.innerHTML = rows.length
-        ? rows.map(row => `<tr data-bonus-row data-bonus-group="${groupByCallsign.get(row.callsign)}"><td><input type="checkbox" data-bonus-select aria-label="SelecteazÄƒ ${escapeHtml(row.callsign)}"></td><td>${escapeHtml(row.callsign)}</td><td>${escapeHtml(row.name)}</td>${row.counts.map(count => `<td data-bonus-count>${count}</td>`).join('')}<td><button class="outline bonus-row-copy" type="button" data-bonus-copy title="CopiazÄƒ doar valorile pentru rÃ¢ndul ${escapeHtml(row.callsign)}">CopiazÄƒ</button></td></tr>`).join('')
-        : '<tr><td colspan="10">Nu sunt teste Ã®n aceastÄƒ perioadÄƒ.</td></tr>';
-      if (status) status.textContent = `${rows.length} persoane cu teste Ã®n perioada ${bonusPeriodLabel(period)}.`;
+        ? rows.map(row => `<tr data-bonus-row data-bonus-group="${groupByCallsign.get(row.callsign)}"><td><input type="checkbox" data-bonus-select aria-label="Selectează ${escapeHtml(row.callsign)}"></td><td>${escapeHtml(row.callsign)}</td><td>${escapeHtml(row.name)}</td>${row.counts.map(count => `<td data-bonus-count>${count}</td>`).join('')}<td><button class="outline bonus-row-copy" type="button" data-bonus-copy title="Copiază doar valorile pentru rândul ${escapeHtml(row.callsign)}">Copiază</button></td></tr>`).join('')
+        : '<tr><td colspan="10">Nu sunt teste în această perioadă.</td></tr>';
+      if (status) status.textContent = `${rows.length} persoane cu teste în perioada ${bonusPeriodLabel(period)}.`;
       updateBonusSelection();
     } catch (error) {
       if (status) status.textContent = error.message;
@@ -2871,9 +2871,9 @@ function activeBonusPeriodIndex(now = new Date()) {
       const status = document.querySelector('#bonus-period-status');
       try {
         await copyBonusText(values);
-        status.textContent = `Bonusurile pentru ${selected.length} testeri au fost copiate Ã®n ordine numericÄƒ.`;
+        status.textContent = `Bonusurile pentru ${selected.length} testeri au fost copiate în ordine numerică.`;
       } catch (error) {
-        status.textContent = `Copierea a eÈ™uat: ${error.message || 'clipboard indisponibil'}.`;
+        status.textContent = `Copierea a eșuat: ${error.message || 'clipboard indisponibil'}.`;
       }
     });
     document.querySelector('#bonus-copy-groups')?.addEventListener('click', async event => {
@@ -2886,9 +2886,9 @@ function activeBonusPeriodIndex(now = new Date()) {
       const status = document.querySelector('#bonus-period-status');
       try {
         await copyBonusText(values);
-        status.textContent = `Bonusurile pentru ${groupRows.length} testeri (${button.textContent.replace(/^CopiazÄƒ\s*/, '')}) au fost copiate.`;
+        status.textContent = `Bonusurile pentru ${groupRows.length} testeri (${button.textContent.replace(/^Copiază\s*/, '')}) au fost copiate.`;
       } catch (error) {
-        status.textContent = `Copierea a eÈ™uat: ${error.message || 'clipboard indisponibil'}.`;
+        status.textContent = `Copierea a eșuat: ${error.message || 'clipboard indisponibil'}.`;
       }
     });
     document.querySelector('#bonus-rows')?.addEventListener('click', async event => {
@@ -2900,16 +2900,16 @@ function activeBonusPeriodIndex(now = new Date()) {
         await copyBonusText(values);
         status.textContent = `Valorile pentru ${button.closest('tr').cells[1].textContent} au fost copiate.`;
       } catch (error) {
-        status.textContent = `Copierea a eÈ™uat: ${error.message || 'clipboard indisponibil'}.`;
+        status.textContent = `Copierea a eșuat: ${error.message || 'clipboard indisponibil'}.`;
       }
     });
   }
 function renderCooldownPaymentsView() {
   const draft = readStored(cooldownDraftStorageKey(currentUser), {}) || {};
   const testOptions = Object.entries(COOLDOWN_PAYMENT_LABELS)
-    .map(([value, label]) => `<option value="${value}" ${draft.test === value ? 'selected' : ''}>${label} â€” ${new Intl.NumberFormat('ro-RO').format(COOLDOWN_PAYMENT_RATES[value])}$/zi</option>`)
+    .map(([value, label]) => `<option value="${value}" ${draft.test === value ? 'selected' : ''}>${label} — ${new Intl.NumberFormat('ro-RO').format(COOLDOWN_PAYMENT_RATES[value])}$/zi</option>`)
     .join('');
-  return `<section class="panel cooldown-payment-panel"><div class="panel-head cooldown-payment-heading"><div class="cooldown-payment-heading-icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M17 8h17a3 3 0 0 1 3 3v23a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3Z"/><path d="M14 14H11a3 3 0 0 0-3 3v22a3 3 0 0 0 3 3h17a3 3 0 0 0 3-3v-2M20 16h11M20 22h14M20 28h10"/><path class="cooldown-payment-pulse" d="M5 28h7l3-6 5 12 4-8h5"/></svg></div><div><p class="eyebrow">MODEL DE COPIAT</p><h2>Cooldown-uri</h2><p class="muted">CompleteazÄƒ callsign-ul persoanei care plÄƒteÈ™te. Datele se preiau din director, iar testerul aplicÄƒ manual cooldown-ul.</p></div></div><div class="cooldown-payment-grid"><label><span class="cooldown-field-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l4 4v11H5zM12 2.5v4h4M8 10h5M8 13h5"/></svg>Callsign plÄƒtitor</span><span class="cooldown-callsign-input"><span aria-hidden="true">M-</span><input id="cooldown-payer-callsign" type="text" value="" placeholder="507" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="NumÄƒrul callsign-ului plÄƒtitor, prefixul M este adÄƒugat automat"></span></label><label><span class="cooldown-field-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 2.5h4l.6 2.1 1.8 1 2-.7 2 3.5-1.5 1.6v2l1.5 1.6-2 3.5-2-.7-1.8 1-.6 2.1H8l-.6-2.1-1.8-1-2 .7-2-3.5L3 12v-2L1.6 8.4l2-3.5 2 .7 1.8-1z"/><circle cx="10" cy="11" r="2.5"/></svg>Calificare</span><select id="cooldown-payment-test"><option value="">Alege testul</option>${testOptions}</select></label><label><span class="cooldown-field-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2 5 18M15 2l-2 16M2 7h16M1 13h16"/></svg>NumÄƒr zile</span><input id="cooldown-payment-days" type="number" min="1" max="5" step="1" inputmode="numeric" value="${escapeHtml(draft.days || '')}" placeholder="3"></label></div><p class="cooldown-payer-status muted" id="cooldown-payer-status" role="status" aria-live="polite">Introdu numÄƒrul callsign-ului. Prefixul M- este adÄƒugat automat.</p><dl class="cooldown-payer-details" id="cooldown-payer-details" hidden><div><dt>NUME</dt><dd id="cooldown-payer-name">â€”</dd></div><div><dt>GRAD</dt><dd id="cooldown-payer-rank">â€”</dd></div><div><dt>DISCORD ID</dt><dd id="cooldown-payer-discord">â€”</dd></div><div><dt>PREÈš / ZI</dt><dd id="cooldown-payment-rate">â€”</dd></div><div><dt>TOTAL</dt><dd id="cooldown-payment-total">â€”</dd></div></dl><label class="cooldown-payment-model-label"><span class="cooldown-field-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.5h9l3 3v12H4zM13 2.5v3h3M7 9h6M7 12h6M7 15h4"/></svg>Model pentru Discord</span><textarea id="cooldown-payment-model" rows="6" readonly placeholder="Modelul complet va apÄƒrea aici dupÄƒ ce alegi callsign-ul, testul È™i numÄƒrul de zile."></textarea></label><div class="cooldown-payment-actions"><button class="primary" id="cooldown-payment-copy" type="button" disabled><span aria-hidden="true">â–£</span>CopiazÄƒ modelul</button><button class="outline site-guide-frame cooldown-reset-button" id="cooldown-payment-reset" type="button"><span aria-hidden="true">â†»</span>ReseteazÄƒ formularul</button><span class="muted" id="cooldown-payment-copy-status" role="status" aria-live="polite"></span></div><p class="cooldown-payment-note"><span aria-hidden="true">â“˜</span>Acest formular doar calculeazÄƒ È™i genereazÄƒ textul. Nu modificÄƒ evidenÈ›a cooldownurilor È™i nu trimite mesaje.</p></section>`;
+  return `<section class="panel cooldown-payment-panel"><div class="panel-head cooldown-payment-heading"><div class="cooldown-payment-heading-icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M17 8h17a3 3 0 0 1 3 3v23a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3Z"/><path d="M14 14H11a3 3 0 0 0-3 3v22a3 3 0 0 0 3 3h17a3 3 0 0 0 3-3v-2M20 16h11M20 22h14M20 28h10"/><path class="cooldown-payment-pulse" d="M5 28h7l3-6 5 12 4-8h5"/></svg></div><div><p class="eyebrow">MODEL DE COPIAT</p><h2>Cooldown-uri</h2><p class="muted">Completează callsign-ul persoanei care plătește. Datele se preiau din director, iar testerul aplică manual cooldown-ul.</p></div></div><div class="cooldown-payment-grid"><label><span class="cooldown-field-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l4 4v11H5zM12 2.5v4h4M8 10h5M8 13h5"/></svg>Callsign plătitor</span><span class="cooldown-callsign-input"><span aria-hidden="true">M-</span><input id="cooldown-payer-callsign" type="text" value="" placeholder="507" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Numărul callsign-ului plătitor, prefixul M este adăugat automat"></span></label><label><span class="cooldown-field-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 2.5h4l.6 2.1 1.8 1 2-.7 2 3.5-1.5 1.6v2l1.5 1.6-2 3.5-2-.7-1.8 1-.6 2.1H8l-.6-2.1-1.8-1-2 .7-2-3.5L3 12v-2L1.6 8.4l2-3.5 2 .7 1.8-1z"/><circle cx="10" cy="11" r="2.5"/></svg>Calificare</span><select id="cooldown-payment-test"><option value="">Alege testul</option>${testOptions}</select></label><label><span class="cooldown-field-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2 5 18M15 2l-2 16M2 7h16M1 13h16"/></svg>Număr zile</span><input id="cooldown-payment-days" type="number" min="1" max="5" step="1" inputmode="numeric" value="${escapeHtml(draft.days || '')}" placeholder="3"></label></div><p class="cooldown-payer-status muted" id="cooldown-payer-status" role="status" aria-live="polite">Introdu numărul callsign-ului. Prefixul M- este adăugat automat.</p><dl class="cooldown-payer-details" id="cooldown-payer-details" hidden><div><dt>NUME</dt><dd id="cooldown-payer-name">—</dd></div><div><dt>GRAD</dt><dd id="cooldown-payer-rank">—</dd></div><div><dt>DISCORD ID</dt><dd id="cooldown-payer-discord">—</dd></div><div><dt>PREȚ / ZI</dt><dd id="cooldown-payment-rate">—</dd></div><div><dt>TOTAL</dt><dd id="cooldown-payment-total">—</dd></div></dl><label class="cooldown-payment-model-label"><span class="cooldown-field-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.5h9l3 3v12H4zM13 2.5v3h3M7 9h6M7 12h6M7 15h4"/></svg>Model pentru Discord</span><textarea id="cooldown-payment-model" rows="6" readonly placeholder="Modelul complet va apărea aici după ce alegi callsign-ul, testul și numărul de zile."></textarea></label><div class="cooldown-payment-actions"><button class="primary" id="cooldown-payment-copy" type="button" disabled><span aria-hidden="true">▣</span>Copiază modelul</button><button class="outline site-guide-frame cooldown-reset-button" id="cooldown-payment-reset" type="button"><span aria-hidden="true">↻</span>Resetează formularul</button><span class="muted" id="cooldown-payment-copy-status" role="status" aria-live="polite"></span></div><p class="cooldown-payment-note"><span aria-hidden="true">ⓘ</span>Acest formular doar calculează și generează textul. Nu modifică evidența cooldownurilor și nu trimite mesaje.</p></section>`;
 }
 
 function wireCooldownPaymentsEvents() {
@@ -2937,18 +2937,18 @@ function wireCooldownPaymentsEvents() {
     const amount = cooldownPaymentAmount(test, days);
     const details = document.querySelector('#cooldown-payer-details');
     const selectedPayer = indexedPayer || payer;
-    document.querySelector('#cooldown-payer-name').textContent = selectedPayer?.name || 'â€”';
-    document.querySelector('#cooldown-payer-rank').textContent = selectedPayer?.rank || 'â€”';
-    document.querySelector('#cooldown-payer-discord').textContent = selectedPayer?.discordId || 'â€”';
-    document.querySelector('#cooldown-payment-rate').textContent = rate ? `${new Intl.NumberFormat('ro-RO').format(rate)}$/zi` : 'â€”';
-    document.querySelector('#cooldown-payment-total').textContent = amount ? `${new Intl.NumberFormat('ro-RO').format(amount)}$` : 'â€”';
+    document.querySelector('#cooldown-payer-name').textContent = selectedPayer?.name || '—';
+    document.querySelector('#cooldown-payer-rank').textContent = selectedPayer?.rank || '—';
+    document.querySelector('#cooldown-payer-discord').textContent = selectedPayer?.discordId || '—';
+    document.querySelector('#cooldown-payment-rate').textContent = rate ? `${new Intl.NumberFormat('ro-RO').format(rate)}$/zi` : '—';
+    document.querySelector('#cooldown-payment-total').textContent = amount ? `${new Intl.NumberFormat('ro-RO').format(amount)}$` : '—';
 
-    if (!enteredCallsign) payerStatus.textContent = 'Introdu numÄƒrul callsign-ului. Prefixul M- este adÄƒugat automat.';
-    else if (!indexedPayer && !payer && !cooldownPayersLoaded) payerStatus.textContent = 'Se cautÄƒ membrul Ã®n directorâ€¦';
-    else if (!indexedPayer && !payer) payerStatus.textContent = 'Nu am gÄƒsit Ã®n director un membru cu acest callsign È™i Discord ID valid.';
-    else payerStatus.textContent = 'Membru gÄƒsit. VerificÄƒ datele completate automat.';
+    if (!enteredCallsign) payerStatus.textContent = 'Introdu numărul callsign-ului. Prefixul M- este adăugat automat.';
+    else if (!indexedPayer && !payer && !cooldownPayersLoaded) payerStatus.textContent = 'Se caută membrul în director…';
+    else if (!indexedPayer && !payer) payerStatus.textContent = 'Nu am găsit în director un membru cu acest callsign și Discord ID valid.';
+    else payerStatus.textContent = 'Membru găsit. Verifică datele completate automat.';
     if (test && Number(days) > maxDays) {
-      payerStatus.textContent = `Pentru ${COOLDOWN_PAYMENT_LABELS[test]} se pot plÄƒti maximum ${maxDays} zile.`;
+      payerStatus.textContent = `Pentru ${COOLDOWN_PAYMENT_LABELS[test]} se pot plăti maximum ${maxDays} zile.`;
     }
     details.hidden = !selectedPayer;
 
@@ -2974,7 +2974,7 @@ function wireCooldownPaymentsEvents() {
     if (!model.value) return;
     try {
       await navigator.clipboard.writeText(model.value);
-      copyStatus.textContent = 'Modelul a fost copiat. ÃŽl poÈ›i lipi manual Ã®n canalul Discord.';
+      copyStatus.textContent = 'Modelul a fost copiat. Îl poți lipi manual în canalul Discord.';
     } catch (error) {
       let copied = false;
       let fallback;
@@ -2993,11 +2993,11 @@ function wireCooldownPaymentsEvents() {
         fallback?.remove();
       }
       if (!copied) {
-        copyStatus.textContent = 'Copierea automatÄƒ nu a reuÈ™it. SelecteazÄƒ È™i copiazÄƒ modelul manual.';
+        copyStatus.textContent = 'Copierea automată nu a reușit. Selectează și copiază modelul manual.';
         console.error('Cooldown model clipboard copy failed:', error);
         return;
       }
-      copyStatus.textContent = 'Modelul a fost copiat. ÃŽl poÈ›i lipi manual Ã®n canalul Discord.';
+      copyStatus.textContent = 'Modelul a fost copiat. Îl poți lipi manual în canalul Discord.';
     }
   });
 }
@@ -3021,8 +3021,8 @@ function openTest(testName, { push = true, previousView: requestedPreviousView }
   document.body.classList.toggle('transfer-background-mode', testName === 'Test transfer');
   document.body.classList.toggle('moto-background-mode', testName === 'Test MOTO');
   document.body.classList.toggle('pilot-background-mode', testName === 'Test PILOT');
-  document.body.classList.toggle('adeverinta-background-mode', testName === 'AdeverinÈ›Äƒ medicalÄƒ');
-  document.body.classList.toggle('parasutism-background-mode', testName === 'Test paraÈ™utiÈ™ti');
+  document.body.classList.toggle('adeverinta-background-mode', testName === 'Adeverință medicală');
+  document.body.classList.toggle('parasutism-background-mode', testName === 'Test parașutiști');
   const definition = testDefinitions[testName] || { description: 'Test disponibil.', questions: [] };
   const questions = Array.isArray(definition.questions) ? definition.questions : [];
   const currentView = window.history.state?.view;
@@ -3057,40 +3057,40 @@ function openTest(testName, { push = true, previousView: requestedPreviousView }
   if (isSameTestRoute && !push) window.scrollTo({ top: savedScrollPosition, left: 0, behavior: 'instant' });
 }
 function admissionChecklistHtml() {
-  return `<section class="admission-checklist site-guide-frame" aria-labelledby="admission-checklist-title"><h3 id="admission-checklist-title">VerificÄƒri Ã®nainte de proba teoreticÄƒ</h3>${admissionRequirements.map((requirement, index) => `<label class="admission-check-row"><span>${escapeHtml(requirement)}</span><span class="admission-check-control"><input type="checkbox" data-admission-check="${index}" aria-label="${escapeHtml(requirement)}"><span class="admission-check-error" aria-hidden="true">!</span></span></label>`).join('')}</section>`;
+  return `<section class="admission-checklist site-guide-frame" aria-labelledby="admission-checklist-title"><h3 id="admission-checklist-title">Verificări înainte de proba teoretică</h3>${admissionRequirements.map((requirement, index) => `<label class="admission-check-row"><span>${escapeHtml(requirement)}</span><span class="admission-check-control"><input type="checkbox" data-admission-check="${index}" aria-label="${escapeHtml(requirement)}"><span class="admission-check-error" aria-hidden="true">!</span></span></label>`).join('')}</section>`;
 }
 function admissionChecksComplete(checks) { return checks.length === admissionRequirements.length && checks.every(Boolean); }
 function motoChecklistHtml() {
-  return `<section class="admission-checklist moto-checklist site-guide-frame" aria-labelledby="moto-checklist-title"><h3 id="moto-checklist-title">VerificÄƒri Ã®nainte de test</h3>${motoRequirements.map((requirement, index) => `<label class="admission-check-row"><span>${escapeHtml(requirement)}</span><span class="admission-check-control"><input type="checkbox" data-moto-check="${index}" aria-label="${escapeHtml(requirement)}"><span class="admission-check-error" aria-hidden="true">!</span></span></label>`).join('')}</section>`;
+  return `<section class="admission-checklist moto-checklist site-guide-frame" aria-labelledby="moto-checklist-title"><h3 id="moto-checklist-title">Verificări înainte de test</h3>${motoRequirements.map((requirement, index) => `<label class="admission-check-row"><span>${escapeHtml(requirement)}</span><span class="admission-check-control"><input type="checkbox" data-moto-check="${index}" aria-label="${escapeHtml(requirement)}"><span class="admission-check-error" aria-hidden="true">!</span></span></label>`).join('')}</section>`;
 }
 function pilotLicenseChecklistHtml() {
-  return '<section class="admission-checklist pilot-license-checklist site-guide-frame" aria-labelledby="pilot-license-title"><h3 id="pilot-license-title">Criterii pentru proba teoreticÄƒ</h3><label class="admission-check-row"><span>LicenÈ›Äƒ Pilot</span><span class="admission-check-control"><input type="checkbox" data-pilot-license-check aria-label="LicenÈ›Äƒ Pilot"><span class="admission-check-error" aria-hidden="true">!</span></span></label></section>';
+  return '<section class="admission-checklist pilot-license-checklist site-guide-frame" aria-labelledby="pilot-license-title"><h3 id="pilot-license-title">Criterii pentru proba teoretică</h3><label class="admission-check-row"><span>Licență Pilot</span><span class="admission-check-control"><input type="checkbox" data-pilot-license-check aria-label="Licență Pilot"><span class="admission-check-error" aria-hidden="true">!</span></span></label></section>';
 }
 function motoCandidateBriefingHtml(briefing = {}) {
   const points = (briefing.points || []).map(point => `<li>${escapeHtml(point)}</li>`).join('');
-  return `<section class="moto-candidate-briefing"><h3>Candidatului i se vor aduce la cunoÈ™tinÈ›Äƒ urmÄƒtoarele:</h3><ul>${points}</ul><h4>AtenÈ›ie</h4><p>${escapeHtml(briefing.warning || '')}</p><p>${escapeHtml(briefing.route || '')}</p></section>`;
+  return `<section class="moto-candidate-briefing"><h3>Candidatului i se vor aduce la cunoștință următoarele:</h3><ul>${points}</ul><h4>Atenție</h4><p>${escapeHtml(briefing.warning || '')}</p><p>${escapeHtml(briefing.route || '')}</p></section>`;
 }
 function parachutismChecklistHtml(criteria = []) {
-  return `<section class="admission-checklist parachutism-checklist site-guide-frame" aria-labelledby="parachutism-checklist-title"><h3 id="parachutism-checklist-title">Criterii pentru proba teoreticÄƒ</h3>${criteria.map((criterion, index) => `<label class="admission-check-row"><span>${escapeHtml(criterion)}</span><span class="admission-check-control"><input type="checkbox" data-parachutism-check="${index}" aria-label="${escapeHtml(criterion)}"><span class="admission-check-error" aria-hidden="true">!</span></span></label>`).join('')}</section>`;
+  return `<section class="admission-checklist parachutism-checklist site-guide-frame" aria-labelledby="parachutism-checklist-title"><h3 id="parachutism-checklist-title">Criterii pentru proba teoretică</h3>${criteria.map((criterion, index) => `<label class="admission-check-row"><span>${escapeHtml(criterion)}</span><span class="admission-check-control"><input type="checkbox" data-parachutism-check="${index}" aria-label="${escapeHtml(criterion)}"><span class="admission-check-error" aria-hidden="true">!</span></span></label>`).join('')}</section>`;
 }
 function parachutismInformationHtml(definition = {}) {
   const candidatePoints = (definition.candidateInformation || []).map(point => `<li>${escapeHtml(point)}</li>`).join('');
   const testerPoints = (definition.testerInformation || []).map(point => `<li>${escapeHtml(point)}</li>`).join('');
-  return `<div class="parachutism-information-grid"><section class="parachutism-information-card"><h3>Candidatului i se va aduce la cunoÈ™tinÈ›Äƒ:</h3><ul>${candidatePoints}</ul></section><section class="parachutism-information-card"><h3>InformaÈ›ii pentru tester:</h3><ul>${testerPoints}</ul></section></div>`;
+  return `<div class="parachutism-information-grid"><section class="parachutism-information-card"><h3>Candidatului i se va aduce la cunoștință:</h3><ul>${candidatePoints}</ul></section><section class="parachutism-information-card"><h3>Informații pentru tester:</h3><ul>${testerPoints}</ul></section></div>`;
 }
 function motoChecksComplete(checks) { return checks.length === motoRequirements.length && checks.every(Boolean); }
 function smulsChecklistHtml() {
-  const requirements = ['Verificare test teoretic', 'LicenÈ›Äƒ NavalÄƒ', 'Permis Categoria B', 'MaÈ™ina Stalker full tunatÄƒ'];
-  return `<section class="admission-checklist smuls-checklist site-guide-frame" aria-labelledby="smuls-checklist-title"><h3 id="smuls-checklist-title">VerificÄƒri Ã®nainte de test</h3>${requirements.map((requirement, index) => `<label class="admission-check-row"><span>${escapeHtml(requirement)}</span><span class="admission-check-control"><input type="checkbox" data-smuls-check="${index}" aria-label="${escapeHtml(requirement)}"><span class="admission-check-error" aria-hidden="true">!</span></span></label>`).join('')}</section>`;
+  const requirements = ['Verificare test teoretic', 'Licență Navală', 'Permis Categoria B', 'Mașina Stalker full tunată'];
+  return `<section class="admission-checklist smuls-checklist site-guide-frame" aria-labelledby="smuls-checklist-title"><h3 id="smuls-checklist-title">Verificări înainte de test</h3>${requirements.map((requirement, index) => `<label class="admission-check-row"><span>${escapeHtml(requirement)}</span><span class="admission-check-control"><input type="checkbox" data-smuls-check="${index}" aria-label="${escapeHtml(requirement)}"><span class="admission-check-error" aria-hidden="true">!</span></span></label>`).join('')}</section>`;
 }
 function smulsChecksComplete(checks) { return checks.length === 4 && checks.every(Boolean); }
 function alsChecklistHtml() {
-  return `<section class="admission-checklist als-checklist site-guide-frame" aria-labelledby="als-checklist-title"><h3 id="als-checklist-title">VerificÄƒri Ã®nainte de test</h3>${alsRequirements.map((requirement, index) => `<label class="admission-check-row"><span>${escapeHtml(requirement)}</span><span class="admission-check-control"><input type="checkbox" data-als-check="${index}" aria-label="${escapeHtml(requirement)}"><span class="admission-check-error" aria-hidden="true">!</span></span></label>`).join('')}</section>`;
+  return `<section class="admission-checklist als-checklist site-guide-frame" aria-labelledby="als-checklist-title"><h3 id="als-checklist-title">Verificări înainte de test</h3>${alsRequirements.map((requirement, index) => `<label class="admission-check-row"><span>${escapeHtml(requirement)}</span><span class="admission-check-control"><input type="checkbox" data-als-check="${index}" aria-label="${escapeHtml(requirement)}"><span class="admission-check-error" aria-hidden="true">!</span></span></label>`).join('')}</section>`;
 }
 function alsChecksComplete(checks) { return checks.length === alsRequirements.length && checks.every(Boolean); }
 function alsCaseListHtml(cases) {
   const caseDetails = (cases || []).map((item, index) => `<details class="als-case"${index === 0 ? ' open' : ''}><summary>${escapeHtml(item.title || `Cazul ${index + 1}`)}</summary><div class="als-case-content"><p>${escapeHtml(item.description || '')}</p><p class="als-case-count">${Number(item.minimumMe) || 0} /me-uri</p><h4>/me-uri orientative</h4><ol>${(item.steps || []).map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol></div></details>`).join('');
-  return `<section class="als-case-stage"><h3>PROBA ALS: Folosirea tÄƒrgii + cazurile de urgenÈ›Äƒ</h3><p class="als-stretcher-note">DupÄƒ ce ajungeÈ›i la destinaÈ›ie, Ã®l puneÈ›i sÄƒ foloseascÄƒ targa complet (sÄƒ deschidÄƒ uÈ™ile din spate, sÄƒ scoatÄƒ targa, sÄƒ blocheze rotile, sÄƒ punÄƒ targa Ã®n ambulanÈ›Äƒ). NeÈ™tiind sÄƒ foloseascÄƒ targa se va considera greÈ™ealÄƒ.</p><h3>PROBA ALS: Cazuri de intervenÈ›ie</h3><div class="als-case-list">${caseDetails}</div><div class="evaluation-stage-actions"><button type="button" class="primary evaluation-verdict evaluation-verdict-admitted" data-als-result="Admis">Admis ALS</button><button type="button" class="primary evaluation-verdict evaluation-verdict-rejected" data-als-result="Respins">Respins ALS</button></div></section>`;
+  return `<section class="als-case-stage"><h3>PROBA ALS: Folosirea tărgii + cazurile de urgență</h3><p class="als-stretcher-note">După ce ajungeți la destinație, îl puneți să folosească targa complet (să deschidă ușile din spate, să scoată targa, să blocheze rotile, să pună targa în ambulanță). Neștiind să folosească targa se va considera greșeală.</p><h3>PROBA ALS: Cazuri de intervenție</h3><div class="als-case-list">${caseDetails}</div><div class="evaluation-stage-actions"><button type="button" class="primary evaluation-verdict evaluation-verdict-admitted" data-als-result="Admis">Admis ALS</button><button type="button" class="primary evaluation-verdict evaluation-verdict-rejected" data-als-result="Respins">Respins ALS</button></div></section>`;
 }
 function smulsCaseListHtml(cases, images = []) {
   const caseDetails = (cases || []).map(item => `<details class="smuls-case"><summary>${escapeHtml(item.title)}</summary><div class="smuls-case-content"><ol>${(item.steps || []).map(step => `<li>${escapeHtml(step)}</li>`).join('')}</ol></div></details>`).join('');
@@ -3118,20 +3118,20 @@ function startVerdictButtonCooldown(button, canAdmit, schedule = globalThis.setT
 }
 function maxWrongForTest(testName, maxWrong) { return testName === 'Test admitere' ? 3 : testName === 'Test PILOT' ? 1 : Number(maxWrong ?? Infinity); }
 function questionItemHtml(question, index, allowWrong = true) {
-  const answerText = question.answer || 'VerificÄƒ ghidul.';
-  const wrongCheck = allowWrong ? `<label class="answer-check"><input type="checkbox" data-wrong="${index}"> RÄƒspuns greÈ™it</label>` : '';
-  const answer = `<details class="correct-answer"><summary class="correct-answer-toggle"><span>Vezi rÄƒspunsul</span></summary><div class="correct-answer-body"><span>${answerText}</span>${wrongCheck}</div></details>`;
+  const answerText = question.answer || 'Verifică ghidul.';
+  const wrongCheck = allowWrong ? `<label class="answer-check"><input type="checkbox" data-wrong="${index}"> Răspuns greșit</label>` : '';
+  const answer = `<details class="correct-answer"><summary class="correct-answer-toggle"><span>Vezi răspunsul</span></summary><div class="correct-answer-body"><span>${answerText}</span>${wrongCheck}</div></details>`;
   return `<fieldset><p class="question-prompt">${index + 1}. ${question.text}</p>${answer}</fieldset>`;
 }
 function evaluationStageHtml(stage, verdictLabels) {
   const paragraphs = (stage.paragraphs || []).map(text => `<p>${escapeHtml(text)}</p>`).join('');
-  const conditions = stage.conditions?.length ? `<h4>CondiÈ›ii</h4><ul>${stage.conditions.map(condition => `<li>${escapeHtml(condition)}</li>`).join('')}</ul>` : '';
+  const conditions = stage.conditions?.length ? `<h4>Condiții</h4><ul>${stage.conditions.map(condition => `<li>${escapeHtml(condition)}</li>`).join('')}</ul>` : '';
   const buttons = verdictLabels.map(label => `<button type="button" class="primary evaluation-verdict evaluation-verdict-${label.result === 'Admis' ? 'admitted' : 'rejected'}" data-evaluation-result="${label.result}">${escapeHtml(label.text)}</button>`).join('');
   const imageCount = Number(stage.imageSlots) || 0;
-  const imageSlots = imageCount > 0 ? `<aside class="evaluation-stage-images" aria-label="Imagini de referinÈ›Äƒ" style="--image-slot-count:${imageCount}">${Array.from({ length: imageCount }, (_, index) => {
+  const imageSlots = imageCount > 0 ? `<aside class="evaluation-stage-images" aria-label="Imagini de referință" style="--image-slot-count:${imageCount}">${Array.from({ length: imageCount }, (_, index) => {
     const image = stage.images?.[index];
     const content = image?.url ? `<img src="${escapeHtml(image.url)}" alt="">` : `<span>Imagine ${index + 1}</span>`;
-    return `<div class="evaluation-stage-image-slot" role="img" aria-label="${escapeHtml(image?.label || `Imagine de referinÈ›Äƒ ${index + 1}`)}">${content}</div>`;
+    return `<div class="evaluation-stage-image-slot" role="img" aria-label="${escapeHtml(image?.label || `Imagine de referință ${index + 1}`)}">${content}</div>`;
   }).join('')}</aside>` : '';
   return `<section class="evaluation-stage-card${imageSlots ? ' has-image-slots' : ''}"><div class="evaluation-stage-copy"><h3>${escapeHtml(stage.title)}</h3>${paragraphs}${conditions}<div class="evaluation-stage-actions">${buttons}</div></div>${imageSlots}</section>`;
 }
@@ -3140,8 +3140,8 @@ function parseIdentityCardText(text) {
   const lines = rawText.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   const fieldMarker = /\b(?:Nume|Nom|Last|name|Prenume|Prenom|Pren\w*|First|CNP|SERIE?|ID|Nationality|Sex|Birth)\b/i;
   const cleanNameValue = value => {
-    const words = (String(value || '').match(/[\p{L}][\p{L}'â€™\-]*/gu) || []).filter(word => !fieldMarker.test(word));
-    const cleanedWords = words.filter(word => !/^(?:sec|rc|in|f[aÄƒ]r[aÄƒ]|anna)$/i.test(word));
+    const words = (String(value || '').match(/[\p{L}][\p{L}'’\-]*/gu) || []).filter(word => !fieldMarker.test(word));
+    const cleanedWords = words.filter(word => !/^(?:sec|rc|in|f[aă]r[aă]|anna)$/i.test(word));
     const meaningfulWords = cleanedWords.filter(word => word.length > 2);
     if (meaningfulWords.length) return meaningfulWords.join(' ');
     return cleanedWords.length === 1 ? cleanedWords[0] : '';
@@ -3149,7 +3149,7 @@ function parseIdentityCardText(text) {
   const isNameValue = value => {
     if (/(?:Pren\w{3,}|Fir[1lI3]t)/i.test(String(value || ''))) return false;
     const candidate = cleanNameValue(value);
-    return Boolean(candidate && !fieldMarker.test(candidate) && /^[\p{L}][\p{L}'â€™ -]{0,79}$/u.test(candidate) && candidate.split(/\s+/).length <= 5);
+    return Boolean(candidate && !fieldMarker.test(candidate) && /^[\p{L}][\p{L}'’ -]{0,79}$/u.test(candidate) && candidate.split(/\s+/).length <= 5);
   };
   const labelPrefix = '^\\s*(?:[iIl|]*\\s*)?';
   // Romanian ID cards print "Nume/Nom/Last name"; the Los Santos style card
@@ -3233,7 +3233,7 @@ function candidateImageFieldHtml(id, label) {
   const isBulletinPhoto = id === 'candidate-document' || id === 'certificate-document';
   const hasArtwork = isBulletinPhoto || ['candidate-medical-sheet', 'candidate-drug-test', 'certificate-medical-sheet'].includes(id);
   const artwork = hasArtwork ? bulletinGifArtworkHtml(id) : '';
-  return `<section class="candidate-photo-field" data-photo-field="${id}" data-photo-state="empty"><div class="image-paste-target${hasArtwork ? ' photo-artwork-target' : ''}" data-paste-for="${id}" tabindex="0" aria-label="${label}: selecteazÄƒ sau lipeÈ™te o fotografie">${artwork}<span class="candidate-photo-spinner" aria-hidden="true"></span></div><div class="candidate-document-upload"><span class="candidate-upload-title">${label}</span><button type="button" class="candidate-file-select" data-photo-select="${id}" aria-label="SelecteazÄƒ ${escapeHtml(label)}">Choose File</button><span class="candidate-file-name" id="${id}-file-name">No file chosen</span><input class="candidate-photo-file-input" id="${id}" type="file" accept="image/*" aria-hidden="true" tabindex="-1"></div><div class="candidate-photo-progress" role="status" aria-live="polite"><span id="${id}-status">AÈ™teaptÄƒ fotografia</span></div></section>`;
+  return `<section class="candidate-photo-field" data-photo-field="${id}" data-photo-state="empty"><div class="image-paste-target${hasArtwork ? ' photo-artwork-target' : ''}" data-paste-for="${id}" tabindex="0" aria-label="${label}: selectează sau lipește o fotografie">${artwork}<span class="candidate-photo-spinner" aria-hidden="true"></span></div><div class="candidate-document-upload"><span class="candidate-upload-title">${label}</span><button type="button" class="candidate-file-select" data-photo-select="${id}" aria-label="Selectează ${escapeHtml(label)}">Choose File</button><span class="candidate-file-name" id="${id}-file-name">No file chosen</span><input class="candidate-photo-file-input" id="${id}" type="file" accept="image/*" aria-hidden="true" tabindex="-1"></div><div class="candidate-photo-progress" role="status" aria-live="polite"><span id="${id}-status">Așteaptă fotografia</span></div></section>`;
 }
 function setCandidatePhotoStatus(id, state, message) {
   const input = document.querySelector(`#${id}`);
@@ -3264,19 +3264,19 @@ function admissionCandidateDetailsHtml(isTransferTest = false) {
     ? '<option value="Admitere">Admitere</option>'
     : '<option value="Admitere">Admitere</option><option value="Reintegrare">Reintegrare</option>';
   const admissionTypeChoices = isTransferTest
-    ? '<button class="admission-type-option is-selected" type="button" data-admission-type-choice="Admitere" aria-pressed="true"><span aria-hidden="true">âœš</span>Admitere</button>'
-    : '<button class="admission-type-option is-selected" type="button" data-admission-type-choice="Admitere" aria-pressed="true"><span aria-hidden="true">âœš</span>Admitere</button><button class="admission-type-option" type="button" data-admission-type-choice="Reintegrare" aria-pressed="false"><span aria-hidden="true">â†»</span>Reintegrare</button>';
-  return `<section class="admission-candidate-details site-guide-frame" aria-labelledby="admission-candidate-title"><h3 id="admission-candidate-title">Date candidat</h3><div class="admission-candidate-grid"><label class="admission-type-field">Tip admitere<select id="admission-type" hidden>${admissionTypeOptions}</select><span class="admission-type-picker${isTransferTest ? ' is-single' : ''}" role="group" aria-label="Alege tipul admiterii">${admissionTypeChoices}</span></label><label>Nume<input id="candidate-last-name" type="text" autocomplete="family-name"></label><label>Prenume<input id="candidate-first-name" type="text" autocomplete="given-name"></label><label>CNP<input id="candidate-cnp" type="text" inputmode="numeric" maxlength="24" autocomplete="off"></label><label>ID candidat<input id="candidate-id" type="text" autocomplete="off"></label><label class="admission-callsign-field">Callsign atribuit<span class="cooldown-callsign-input"><span aria-hidden="true">M-</span><input id="candidate-callsign" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="NumÄƒrul callsign-ului candidatului; prefixul M este adÄƒugat automat"></span></label></div><div class="candidate-photo-grid">${photoField('candidate-document', 'Fotografie buletin')}${photoField('candidate-medical-sheet', 'Fotografie fiÈ™Äƒ medicalÄƒ')}${photoField('candidate-drug-test', 'Fotografie drug-test')}</div></section>`;
+    ? '<button class="admission-type-option is-selected" type="button" data-admission-type-choice="Admitere" aria-pressed="true"><span aria-hidden="true">✚</span>Admitere</button>'
+    : '<button class="admission-type-option is-selected" type="button" data-admission-type-choice="Admitere" aria-pressed="true"><span aria-hidden="true">✚</span>Admitere</button><button class="admission-type-option" type="button" data-admission-type-choice="Reintegrare" aria-pressed="false"><span aria-hidden="true">↻</span>Reintegrare</button>';
+  return `<section class="admission-candidate-details site-guide-frame" aria-labelledby="admission-candidate-title"><h3 id="admission-candidate-title">Date candidat</h3><div class="admission-candidate-grid"><label class="admission-type-field">Tip admitere<select id="admission-type" hidden>${admissionTypeOptions}</select><span class="admission-type-picker${isTransferTest ? ' is-single' : ''}" role="group" aria-label="Alege tipul admiterii">${admissionTypeChoices}</span></label><label>Nume<input id="candidate-last-name" type="text" autocomplete="family-name"></label><label>Prenume<input id="candidate-first-name" type="text" autocomplete="given-name"></label><label>CNP<input id="candidate-cnp" type="text" inputmode="numeric" maxlength="24" autocomplete="off"></label><label>ID candidat<input id="candidate-id" type="text" autocomplete="off"></label><label class="admission-callsign-field">Callsign atribuit<span class="cooldown-callsign-input"><span aria-hidden="true">M-</span><input id="candidate-callsign" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Numărul callsign-ului candidatului; prefixul M este adăugat automat"></span></label></div><div class="candidate-photo-grid">${photoField('candidate-document', 'Fotografie buletin')}${photoField('candidate-medical-sheet', 'Fotografie fișă medicală')}${photoField('candidate-drug-test', 'Fotografie drug-test')}</div></section>`;
 }
 function admissionConsentHtml() {
-  return '<section class="admission-consent site-guide-frame" aria-label="DeclaraÈ›ie de acord"><p>SunteÈ›i de acord sÄƒ respectaÈ›i toate reglementÄƒrile È™i procedurile stabilite de cÄƒtre Departamentul Medical Los Santos È™i sÄƒ vÄƒ asumaÈ›i Ã®n totalitate responsabilitatea pentru eventualele repercusiuni care pot decurge din nerespectarea acestora?</p></section>';
+  return '<section class="admission-consent site-guide-frame" aria-label="Declarație de acord"><p>Sunteți de acord să respectați toate reglementările și procedurile stabilite de către Departamentul Medical Los Santos și să vă asumați în totalitate responsabilitatea pentru eventualele repercusiuni care pot decurge din nerespectarea acestora?</p></section>';
 }
 function medicalCertificateDetailsHtml() {
-  return `<section class="admission-candidate-details site-guide-frame" aria-labelledby="medical-certificate-title"><h3 id="medical-certificate-title">Date adeverinÈ›Äƒ</h3><div class="admission-candidate-grid"><label>Nume<input id="certificate-last-name" type="text" autocomplete="family-name"></label><label>Prenume<input id="certificate-first-name" type="text" autocomplete="given-name"></label><label>CNP<input id="certificate-cnp" type="text" inputmode="numeric" maxlength="24" autocomplete="off"></label><label>ID (CNP)<input id="certificate-id" type="text" inputmode="numeric" autocomplete="off"></label><label>NumÄƒr de telefon<input id="certificate-phone" type="tel" autocomplete="tel"></label><label>Ore cont<input id="certificate-hours-account" type="number" min="0" step="0.01"></label><label>Ore character<input id="certificate-hours-character" type="number" min="0" step="0.01"></label><label class="admission-type-field">Rezultat<select id="certificate-medical-status" hidden><option value="Admis">Admis</option><option value="Respins">Respins</option></select><span class="admission-type-picker" role="group" aria-label="Alege rezultatul"><button class="admission-type-option certificate-result-option is-selected" type="button" data-certificate-result-choice="Admis" aria-pressed="true">Admis</button><button class="admission-type-option certificate-result-option" type="button" data-certificate-result-choice="Respins" aria-pressed="false">Respins</button></span></label></div><div class="candidate-photo-grid certificate-photo-grid">${candidateImageFieldHtml('certificate-document', 'Fotografie buletin')}${candidateImageFieldHtml('certificate-medical-sheet', 'Fotografie fiÈ™Äƒ medicalÄƒ')}</div></section>`;
+  return `<section class="admission-candidate-details site-guide-frame" aria-labelledby="medical-certificate-title"><h3 id="medical-certificate-title">Date adeverință</h3><div class="admission-candidate-grid"><label>Nume<input id="certificate-last-name" type="text" autocomplete="family-name"></label><label>Prenume<input id="certificate-first-name" type="text" autocomplete="given-name"></label><label>CNP<input id="certificate-cnp" type="text" inputmode="numeric" maxlength="24" autocomplete="off"></label><label>ID (CNP)<input id="certificate-id" type="text" inputmode="numeric" autocomplete="off"></label><label>Număr de telefon<input id="certificate-phone" type="tel" autocomplete="tel"></label><label>Ore cont<input id="certificate-hours-account" type="number" min="0" step="0.01"></label><label>Ore character<input id="certificate-hours-character" type="number" min="0" step="0.01"></label><label class="admission-type-field">Rezultat<select id="certificate-medical-status" hidden><option value="Admis">Admis</option><option value="Respins">Respins</option></select><span class="admission-type-picker" role="group" aria-label="Alege rezultatul"><button class="admission-type-option certificate-result-option is-selected" type="button" data-certificate-result-choice="Admis" aria-pressed="true">Admis</button><button class="admission-type-option certificate-result-option" type="button" data-certificate-result-choice="Respins" aria-pressed="false">Respins</button></span></label></div><div class="candidate-photo-grid certificate-photo-grid">${candidateImageFieldHtml('certificate-document', 'Fotografie buletin')}${candidateImageFieldHtml('certificate-medical-sheet', 'Fotografie fișă medicală')}</div></section>`;
 }
 function admissionCandidateSummary(result) {
-  const value = selector => document.querySelector(selector)?.value?.trim() || 'â€”';
-  const candidateName = ['#candidate-last-name', '#candidate-first-name'].map(value).filter(name => name !== 'â€”').join(' ') || 'â€”';
+  const value = selector => document.querySelector(selector)?.value?.trim() || '—';
+  const candidateName = ['#candidate-last-name', '#candidate-first-name'].map(value).filter(name => name !== '—').join(' ') || '—';
   const summary = [`Nume candidat: ${candidateName}`, `CNP: ${value('#candidate-cnp')}`, `ID: ${value('#candidate-id')}`];
   if (result === 'Admis') summary.push(`Callsign atribuit: ${value('#candidate-callsign')}`);
   summary.push(`Rezultat: ${result}`);
@@ -3299,7 +3299,7 @@ async function readIdentityCardWithVision(file) {
   }
   const payload = await response.json().catch(() => null);
   const text = String(payload?.text || '');
-  if (!text.trim()) throw new Error('OCR nu a gÄƒsit text pe imagine.');
+  if (!text.trim()) throw new Error('OCR nu a găsit text pe imagine.');
   return text;
 }
 let identityOcrLibraryPromise;
@@ -3308,8 +3308,8 @@ async function loadIdentityOcr() {
   if (!identityOcrLibraryPromise) identityOcrLibraryPromise = new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js';
-    script.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('Biblioteca OCR nu este disponibilÄƒ.'));
-    script.onerror = () => reject(new Error('Biblioteca OCR nu a putut fi Ã®ncÄƒrcatÄƒ.'));
+    script.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('Biblioteca OCR nu este disponibilă.'));
+    script.onerror = () => reject(new Error('Biblioteca OCR nu a putut fi încărcată.'));
     document.head.append(script);
   });
   return identityOcrLibraryPromise;
@@ -3334,17 +3334,17 @@ function identityCardCrop(image) {
 function plausibleIdentityDetails(details) {
   // Determine if a field value is implausible for a Romanian name.
   // Criteria:
-  //   â€¢ Contains at most two words (first and last name).
-  //   â€¢ Each word is at least three characters long.
-  //   â€¢ Begins with an uppercase letter and may include letters, hyphens or apostrophes.
-  //   â€¢ No digits or other symbols are allowed.
-  //   â€¢ Reject if more than two words are present (e.g., "Ana Maria Popescu").
+  //   • Contains at most two words (first and last name).
+  //   • Each word is at least three characters long.
+  //   • Begins with an uppercase letter and may include letters, hyphens or apostrophes.
+  //   • No digits or other symbols are allowed.
+  //   • Reject if more than two words are present (e.g., "Ana Maria Popescu").
   const implausible = value => {
     const text_ = String(value || '').trim();
     if (!text_) return true;
     const words = text_.split(/\s+/).filter(Boolean);
     // Allow hyphenated names as a single word (e.g., "Ana-Maria").
-    const wordPattern = /^[\p{Lu}][\p{L}'â€™-]*$/u;
+    const wordPattern = /^[\p{Lu}][\p{L}'’-]*$/u;
     // Reject if any word is too short, contains disallowed characters, or more than two words total.
     if (words.length === 0 || words.length > 2) return true;
     return words.some(word => word.length < 3 || !wordPattern.test(word));
@@ -3467,22 +3467,22 @@ async function encodeIdentityPhoto(file, maxBytes = 600 * 1024) {
       return await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error('Fotografia nu a putut fi pregÄƒtitÄƒ pentru trimitere.'));
+        reader.onerror = () => reject(new Error('Fotografia nu a putut fi pregătită pentru trimitere.'));
         reader.readAsDataURL(blob);
       });
     }
   }
-  throw new Error('Fotografia este prea mare pentru trimitere. ÃŽncarcÄƒ o imagine mai micÄƒ.');
+  throw new Error('Fotografia este prea mare pentru trimitere. Încarcă o imagine mai mică.');
 }
 function buildTestMarkup(testName, definition, questions) {
   const isAdmissionTest = testName === 'Test admitere';
   const isTransferTest = testName === 'Test transfer';
   const isAlsTest = testName === 'Test ALS';
   const isMotoTest = testName === 'Test MOTO';
-  const isParachutismTest = testName === 'Test paraÈ™utiÈ™ti';
+  const isParachutismTest = testName === 'Test parașutiști';
   const isSmulsTest = testName === 'Test SMULS';
   const isPilotTest = testName === 'Test PILOT';
-  const isMedicalCertificate = testName === 'AdeverinÈ›Äƒ medicalÄƒ';
+  const isMedicalCertificate = testName === 'Adeverință medicală';
   const isApplicationTest = isAdmissionTest || testName === 'Test transfer';
   const isStagedTest = ['Test PILOT', 'Test MOTO', 'Test SMULS', 'Test ALS'].includes(testName);
   const maxWrong = maxWrongForTest(testName, definition.maxWrong);
@@ -3495,7 +3495,7 @@ function buildTestMarkup(testName, definition, questions) {
   const motoChecks = isMotoTest ? motoChecklistHtml() : '';
   const parachutismChecks = isParachutismTest ? parachutismChecklistHtml(definition.eligibilityCriteria) : '';
   const parachutismInformation = isParachutismTest ? parachutismInformationHtml(definition) : '';
-  const admissionPromotionText = 'Candidatul poate greÈ™i de maximum 3 ori; la a 4-a greÈ™ealÄƒ este respins. Promovare: minimum 17/20.';
+  const admissionPromotionText = 'Candidatul poate greși de maximum 3 ori; la a 4-a greșeală este respins. Promovare: minimum 17/20.';
   const admissionPromotionNote = isAdmissionTest ? `<p class="admission-promotion-note">${admissionPromotionText}</p>` : '';
   const rawDescription = isAdmissionTest
     ? String(definition.description || '').replace(admissionPromotionText, '').trim()
@@ -3506,12 +3506,12 @@ function buildTestMarkup(testName, definition, questions) {
   const parachutismPracticalOptions = (definition.practical || []).map((item, index) => `<option value="${index}">${item.name}</option>`).join('');
   const practical = isParachutismTest ? '' : parachutismPracticalOptions;
   const parachutismPracticalStage = isParachutismTest && parachutismPracticalOptions
-    ? `<section class="parachutism-practical-stage" id="parachutism-practical-stage" hidden><h3>Probe practice de paraÈ™utism</h3><div id="practical-steps" class="parachutism-case-list"></div><div class="evaluation-stage-actions"><button type="button" class="primary evaluation-verdict evaluation-verdict-admitted" data-parachutism-final-result="Admis">Admis Test Parasutism</button><button type="button" class="primary evaluation-verdict evaluation-verdict-rejected" data-parachutism-final-result="Respins">Respins Test Parasutism</button></div></section>`
+    ? `<section class="parachutism-practical-stage" id="parachutism-practical-stage" hidden><h3>Probe practice de parașutism</h3><div id="practical-steps" class="parachutism-case-list"></div><div class="evaluation-stage-actions"><button type="button" class="primary evaluation-verdict evaluation-verdict-admitted" data-parachutism-final-result="Admis">Admis Test Parasutism</button><button type="button" class="primary evaluation-verdict evaluation-verdict-rejected" data-parachutism-final-result="Respins">Respins Test Parasutism</button></div></section>`
     : '';
   const candidateCallsign = isApplicationTest || isMedicalCertificate ? '' : '<label class="candidate-call-sign">Callsign candidat<input id="candidate-callsign" type="text" placeholder="510 sau M-510"><span id="candidate-callsign-error" class="candidate-callsign-error" role="alert" hidden></span></label>';
-  const candidateNameField = ['Test ALS', 'Test SMULS', 'Test MOTO', 'Test PILOT', 'Test paraÈ™utiÈ™ti'].includes(testName) ? '<label class="candidate-call-sign">Nume candidat<input id="als-candidate-name" type="text" autocomplete="name" readonly placeholder="Se completeazÄƒ dupÄƒ callsign"></label>' : '';
+  const candidateNameField = ['Test ALS', 'Test SMULS', 'Test MOTO', 'Test PILOT', 'Test parașutiști'].includes(testName) ? '<label class="candidate-call-sign">Nume candidat<input id="als-candidate-name" type="text" autocomplete="name" readonly placeholder="Se completează după callsign"></label>' : '';
   const candidateIdentityFields = candidateCallsign || candidateNameField
-    ? `<section class="candidate-identity-fields site-guide-frame">${candidateCallsign}${candidateNameField}${['Test ALS', 'Test SMULS', 'Test MOTO', 'Test PILOT', 'Test paraÈ™utiÈ™ti'].includes(testName) ? '<div id="candidate-cooldown" class="candidate-cooldown" role="status" hidden></div>' : ''}</section>`
+    ? `<section class="candidate-identity-fields site-guide-frame">${candidateCallsign}${candidateNameField}${['Test ALS', 'Test SMULS', 'Test MOTO', 'Test PILOT', 'Test parașutiști'].includes(testName) ? '<div id="candidate-cooldown" class="candidate-cooldown" role="status" hidden></div>' : ''}</section>`
     : '';
   const candidateIdentityBeforeChecks = isMotoTest || isSmulsTest || isAlsTest || isParachutismTest || isPilotTest ? candidateIdentityFields : '';
   const candidateIdentityInQuiz = isMotoTest || isSmulsTest || isAlsTest || isParachutismTest || isPilotTest ? '' : candidateIdentityFields;
@@ -3520,16 +3520,16 @@ function buildTestMarkup(testName, definition, questions) {
   const alsChecks = isAlsTest ? alsChecklistHtml() : '';
   const pilotLicenseCheck = isPilotTest ? pilotLicenseChecklistHtml() : '';
   const evaluationActions = testName === 'Test PILOT'
-    ? '<div class="evaluation-stage-actions"><button class="primary evaluation-verdict evaluation-verdict-admitted" type="submit" data-pilot-theory-result="Admis">Admis Proba TeoreticÄƒ</button><button class="primary evaluation-verdict evaluation-verdict-rejected" type="submit" data-pilot-theory-result="Respins">Respins Proba TeoreticÄƒ</button></div>'
+    ? '<div class="evaluation-stage-actions"><button class="primary evaluation-verdict evaluation-verdict-admitted" type="submit" data-pilot-theory-result="Admis">Admis Proba Teoretică</button><button class="primary evaluation-verdict evaluation-verdict-rejected" type="submit" data-pilot-theory-result="Respins">Respins Proba Teoretică</button></div>'
     : isMotoTest
-      ? '<div class="evaluation-stage-actions"><button class="primary evaluation-verdict evaluation-verdict-admitted" type="submit" data-moto-theory-result="Admis">Admis Proba TeoreticÄƒ</button><button class="primary evaluation-verdict evaluation-verdict-rejected" type="submit" data-moto-theory-result="Respins">Respins Proba TeoreticÄƒ</button></div>'
+      ? '<div class="evaluation-stage-actions"><button class="primary evaluation-verdict evaluation-verdict-admitted" type="submit" data-moto-theory-result="Admis">Admis Proba Teoretică</button><button class="primary evaluation-verdict evaluation-verdict-rejected" type="submit" data-moto-theory-result="Respins">Respins Proba Teoretică</button></div>'
       : isParachutismTest
         ? '<div class="evaluation-stage-actions"><button class="primary evaluation-verdict evaluation-verdict-admitted" type="submit" data-parachutism-theory-result="Admis">Admis Test Teoretic</button><button class="primary evaluation-verdict evaluation-verdict-rejected" type="submit" data-parachutism-theory-result="Respins">Respins Test Teoretic</button></div>'
     : isAdmissionTest
       ? '<div class="evaluation-stage-actions"><button class="primary evaluation-verdict evaluation-verdict-admitted" type="submit" data-admission-result="Admis">Admis</button><button class="primary evaluation-verdict evaluation-verdict-rejected" type="submit" data-admission-result="Respins">Respins</button></div>'
-    : '<button class="primary" type="submit">FinalizeazÄƒ evaluarea</button>';
-  const candidateDocument = !isApplicationTest && !isMedicalCertificate && testName === 'AdeverinÈ›Äƒ medicalÄƒ' ? '<label>Imagine document candidat<input id="candidate-document" type="file" accept="image/*"></label><p class="muted">Imaginea este disponibilÄƒ testerului pentru verificare manualÄƒ.</p>' : '';
-  const questionForm = isAlsTest || isSmulsTest ? '' : questions.length ? `<form id="test-form" class="question-list">${candidateIdentityInQuiz}${stagedCandidateSummary ? '' : '<div id="candidate-summary" class="candidate-summary"></div>'}${candidateDocument}${questions.map((question, index) => questionItemHtml(question, index, !isMedicalCertificate)).join('')}${isMedicalCertificate ? '' : `<p>GreÈ™eli: <strong id="wrong-count">0</strong> / ${Number.isFinite(maxWrong) ? maxWrong : 'â€”'}</p>`}${admissionPromotionNote}${evaluationActions}</form>` : '<div class="test-runner"><p>Acest ghid nu are Ã®ntrebÄƒri teoretice configurate.</p></div>';
+    : '<button class="primary" type="submit">Finalizează evaluarea</button>';
+  const candidateDocument = !isApplicationTest && !isMedicalCertificate && testName === 'Adeverință medicală' ? '<label>Imagine document candidat<input id="candidate-document" type="file" accept="image/*"></label><p class="muted">Imaginea este disponibilă testerului pentru verificare manuală.</p>' : '';
+  const questionForm = isAlsTest || isSmulsTest ? '' : questions.length ? `<form id="test-form" class="question-list">${candidateIdentityInQuiz}${stagedCandidateSummary ? '' : '<div id="candidate-summary" class="candidate-summary"></div>'}${candidateDocument}${questions.map((question, index) => questionItemHtml(question, index, !isMedicalCertificate)).join('')}${isMedicalCertificate ? '' : `<p>Greșeli: <strong id="wrong-count">0</strong> / ${Number.isFinite(maxWrong) ? maxWrong : '—'}</p>`}${admissionPromotionNote}${evaluationActions}</form>` : '<div class="test-runner"><p>Acest ghid nu are întrebări teoretice configurate.</p></div>';
   const gatedQuestionForm = (isAdmissionTest || isTransferTest || isMotoTest || isSmulsTest || isAlsTest || isParachutismTest || isPilotTest) && questions.length ? `<div id="${isAdmissionTest ? 'admission-test-content' : isTransferTest ? 'transfer-test-content' : isMotoTest ? 'moto-test-content' : isSmulsTest ? 'smuls-test-content' : isAlsTest ? 'als-test-content' : isParachutismTest ? 'parachutism-test-content' : 'pilot-test-content'}" hidden>${questionForm}</div>` : questionForm;
   const evaluationStageFlow = ['Test PILOT', 'Test MOTO', 'Test SMULS', 'Test ALS'].includes(testName) ? '<div id="evaluation-stage-flow" hidden></div>' : '';
   const parachutismResultStageFlow = isParachutismTest ? '<div id="evaluation-stage-flow" hidden></div>' : '';
@@ -3541,7 +3541,7 @@ function buildTestMarkup(testName, definition, questions) {
   const sideBySideGuide = isStagedTest || isParachutismTest;
   const guideCriteria = `${candidateIdentityBeforeChecks}${pilotLicenseCheck}${stagedCandidateSummary}${alsChecks}${motoChecks}${smulsChecks}${parachutismChecks}`;
   const guideInformation = `${testIntro}${parachutismInformation}${motoBriefing}`;
-  const guideExtras = `${cases ? `<label>Cazul ales de candidat<select id="case-select">${cases}</select></label><div id="case-steps" class="case-steps"></div>` : ''}${practical ? `<label>ProbÄƒ practicÄƒ<select id="practical-select">${practical}</select><div id="practical-steps" class="case-steps"></div>` : ''}${gatedQuestionForm}${isSmulsTest || isAlsTest || isParachutismTest ? '' : evaluationStageFlow}`;
+  const guideExtras = `${cases ? `<label>Cazul ales de candidat<select id="case-select">${cases}</select></label><div id="case-steps" class="case-steps"></div>` : ''}${practical ? `<label>Probă practică<select id="practical-select">${practical}</select><div id="practical-steps" class="case-steps"></div>` : ''}${gatedQuestionForm}${isSmulsTest || isAlsTest || isParachutismTest ? '' : evaluationStageFlow}`;
   const guideBody = sideBySideGuide
     ? `<div class="test-guide-columns"><div class="test-guide-criteria">${guideCriteria}</div><div class="test-guide-information site-guide-frame">${guideInformation}</div></div>${guideExtras}`
     : `${isAdmissionTest ? admissionLayout : candidateDetails}${isAdmissionTest ? '' : admissionChecks}${transferChecks}${testIntro}${guideCriteria}${parachutismInformation}${motoBriefing}${guideExtras}`;
@@ -3551,8 +3551,8 @@ function buildTestMarkup(testName, definition, questions) {
     ? `<div class="test-with-map"><div class="test-main-column">${guideBody}</div><aside class="test-map-column">${images}</aside></div>`
     : `${guideBody}${images ? `<div class="test-images">${images}</div>` : ''}`;
   const testAccessControl = testAccessMarkup(testName);
-  const headerActions = `<div class="test-guide-header-actions">${testAccessControl}<button class="outline danger-button site-guide-frame" id="cancel-test" type="button">RenunÈ›Äƒ la test</button><button class="outline site-guide-frame" id="back-to-tests">â† ÃŽnapoi</button></div>`;
-  return `<div class="panel view-panel${isSmulsTest ? ' smuls-background-panel' : isAlsTest ? ' als-background-panel' : isAdmissionTest ? ' admission-background-panel' : isTransferTest ? ' transfer-background-panel' : isMotoTest ? ' moto-background-panel' : isPilotTest ? ' pilot-background-panel' : isMedicalCertificate ? ' adeverinta-background-panel' : isParachutismTest ? ' parasutism-background-panel' : ''}"><div class="panel-head"><div><p class="eyebrow">GHID PENTRU TESTER</p><h2>${displayTestName(testName)}</h2></div>${headerActions}</div>${content}${isSmulsTest || isAlsTest ? evaluationStageFlow : ''}${parachutismResultStageFlow}${parachutismPracticalStage}${isAlsTest ? '<img class="test-corner-logo" src="/assets/logo%20als%202.png" alt="Sigla ALS" aria-hidden="true">' : ''}${isSmulsTest ? '<img class="test-corner-logo" src="/assets/logo%20smuls%202.png" alt="Sigla S.M.U.L.S." aria-hidden="true">' : isMotoTest ? '<img class="test-corner-logo" src="/assets/moto%202.png" alt="Sigla Moto" aria-hidden="true">' : isPilotTest ? '<img class="test-corner-logo" src="/assets/logo%20pilot.png" alt="Sigla Pilot" aria-hidden="true">' : isParachutismTest ? '<img class="test-corner-logo" src="/assets/logo%20parasuta.png" alt="Sigla paraÈ™utism" aria-hidden="true">' : ''}</div>`;
+  const headerActions = `<div class="test-guide-header-actions">${testAccessControl}<button class="outline danger-button site-guide-frame" id="cancel-test" type="button">Renunță la test</button><button class="outline site-guide-frame" id="back-to-tests">← Înapoi</button></div>`;
+  return `<div class="panel view-panel${isSmulsTest ? ' smuls-background-panel' : isAlsTest ? ' als-background-panel' : isAdmissionTest ? ' admission-background-panel' : isTransferTest ? ' transfer-background-panel' : isMotoTest ? ' moto-background-panel' : isPilotTest ? ' pilot-background-panel' : isMedicalCertificate ? ' adeverinta-background-panel' : isParachutismTest ? ' parasutism-background-panel' : ''}"><div class="panel-head"><div><p class="eyebrow">GHID PENTRU TESTER</p><h2>${displayTestName(testName)}</h2></div>${headerActions}</div>${content}${isSmulsTest || isAlsTest ? evaluationStageFlow : ''}${parachutismResultStageFlow}${parachutismPracticalStage}${isAlsTest ? '<img class="test-corner-logo" src="/assets/logo%20als%202.png" alt="Sigla ALS" aria-hidden="true">' : ''}${isSmulsTest ? '<img class="test-corner-logo" src="/assets/logo%20smuls%202.png" alt="Sigla S.M.U.L.S." aria-hidden="true">' : isMotoTest ? '<img class="test-corner-logo" src="/assets/moto%202.png" alt="Sigla Moto" aria-hidden="true">' : isPilotTest ? '<img class="test-corner-logo" src="/assets/logo%20pilot.png" alt="Sigla Pilot" aria-hidden="true">' : isParachutismTest ? '<img class="test-corner-logo" src="/assets/logo%20parasuta.png" alt="Sigla parașutism" aria-hidden="true">' : ''}</div>`;
 }
 function wireTestEvents(testName, definition) {
   const isAdmissionTest = testName === 'Test admitere';
@@ -3560,9 +3560,9 @@ function wireTestEvents(testName, definition) {
   const isPilotTest = testName === 'Test PILOT';
   const isAlsTest = testName === 'Test ALS';
   const isMotoTest = testName === 'Test MOTO';
-  const isParachutismTest = testName === 'Test paraÈ™utiÈ™ti';
+  const isParachutismTest = testName === 'Test parașutiști';
   const isSmulsTest = testName === 'Test SMULS';
-  const isMedicalCertificate = testName === 'AdeverinÈ›Äƒ medicalÄƒ';
+  const isMedicalCertificate = testName === 'Adeverință medicală';
   const isApplicationTest = isAdmissionTest || testName === 'Test transfer';
   const restoredProgress = restoreTestProgress(testName);
   const admissionTypeSelect = document.querySelector('#admission-type');
@@ -3612,16 +3612,16 @@ function wireTestEvents(testName, definition) {
   }
   const finishRestoredStage = async (stageFlow, finalResult) => {
     stageFlow.querySelectorAll('button').forEach(button => { button.disabled = true; });
-    stageFlow.innerHTML = '<p class="muted">Se Ã®nregistreazÄƒ rezultatul...</p>';
+    stageFlow.innerHTML = '<p class="muted">Se înregistrează rezultatul...</p>';
     const candidateCallsign = document.querySelector('#candidate-callsign')?.value?.trim() || '';
     const candidateName = document.querySelector('#als-candidate-name')?.value?.trim() || '';
     try {
       const saved = await recordTestRun(testName, finalResult, { candidateCallsign, candidateName });
       clearTestProgress(testName);
-      const notificationStatus = saved.discordNotificationsSent ? 'Notificarea Discord a fost trimisÄƒ.' : `Notificarea Discord nu a fost trimisÄƒ. ${saved.discordNotificationError || ''}`;
-      stageFlow.innerHTML = `<pre class="candidate-summary">Test: ${escapeHtml(displayTestName(testName))}\nCandidat: ${escapeHtml(candidateName)}\nCallsign: ${escapeHtml(candidateCallsign)}\nRezultat: ${finalResult}</pre><p class="muted">Testul a fost Ã®nregistrat. ${escapeHtml(notificationStatus)}</p>`;
+      const notificationStatus = saved.discordNotificationsSent ? 'Notificarea Discord a fost trimisă.' : `Notificarea Discord nu a fost trimisă. ${saved.discordNotificationError || ''}`;
+      stageFlow.innerHTML = `<pre class="candidate-summary">Test: ${escapeHtml(displayTestName(testName))}\nCandidat: ${escapeHtml(candidateName)}\nCallsign: ${escapeHtml(candidateCallsign)}\nRezultat: ${finalResult}</pre><p class="muted">Testul a fost înregistrat. ${escapeHtml(notificationStatus)}</p>`;
     } catch (error) {
-      stageFlow.innerHTML = `<p class="error-text">Rezultatul nu s-a putut Ã®nregistra: ${escapeHtml(error.message)}</p>`;
+      stageFlow.innerHTML = `<p class="error-text">Rezultatul nu s-a putut înregistra: ${escapeHtml(error.message)}</p>`;
     }
   };
   document.querySelector('#back-to-tests').onclick = () => {
@@ -3629,7 +3629,7 @@ function wireTestEvents(testName, definition) {
     else navigateTo('overview');
   };
   document.querySelector('#cancel-test').onclick = () => {
-    if (!window.confirm('RenunÈ›i la acest test? Progresul curent va fi È™ters È™i vei reveni la Ã®nceputul testului.')) return;
+    if (!window.confirm('Renunți la acest test? Progresul curent va fi șters și vei reveni la începutul testului.')) return;
     clearTestProgress(testName);
     openTest(testName);
   };
@@ -3674,7 +3674,7 @@ function wireTestEvents(testName, definition) {
               return;
             }
           }
-          if (input.isConnected) setCandidatePhotoStatus(field.id, 'empty', 'AÈ™teaptÄƒ fotografia');
+          if (input.isConnected) setCandidatePhotoStatus(field.id, 'empty', 'Așteaptă fotografia');
           return;
         }
         status.classList.remove('error-text');
@@ -3688,11 +3688,11 @@ function wireTestEvents(testName, definition) {
         }
         if (!input.isConnected) return;
         if (!field.readIdentity) {
-          setCandidatePhotoStatus(field.id, persistenceError ? 'error' : 'ready', persistenceError || 'Fotografie pregÄƒtitÄƒ pentru trimitere.');
+          setCandidatePhotoStatus(field.id, persistenceError ? 'error' : 'ready', persistenceError || 'Fotografie pregătită pentru trimitere.');
           return;
         }
         if (restoringProgressPhoto) {
-          setCandidatePhotoStatus(field.id, persistenceError ? 'error' : 'ready', persistenceError || 'Fotografie restauratÄƒ din formularul salvat.');
+          setCandidatePhotoStatus(field.id, persistenceError ? 'error' : 'ready', persistenceError || 'Fotografie restaurată din formularul salvat.');
           return;
         }
         if (isMedicalCertificate) {
@@ -3704,7 +3704,7 @@ function wireTestEvents(testName, definition) {
           document.querySelector('#candidate-first-name').value = '';
           document.querySelector('#candidate-cnp').value = '';
         }
-        setCandidatePhotoStatus(field.id, 'loading', 'Se citeÈ™te buletinul...');
+        setCandidatePhotoStatus(field.id, 'loading', 'Se citește buletinul...');
         try {
           const details = await readIdentityCard(file);
           if (!input.isConnected) return;
@@ -3718,12 +3718,12 @@ function wireTestEvents(testName, definition) {
             if (details.cnp) document.querySelector('#candidate-cnp').value = details.cnp;
           }
           setCandidatePhotoStatus(field.id, 'ready', details.name || details.cnp
-            ? 'Datele au fost completate automat. VerificÄƒ-le Ã®nainte de continuare.'
-            : 'Fotografie pregÄƒtitÄƒ; completeazÄƒ datele manual.');
+            ? 'Datele au fost completate automat. Verifică-le înainte de continuare.'
+            : 'Fotografie pregătită; completează datele manual.');
         } catch (error) {
           if (!input.isConnected) return;
           console.error('Identity card OCR failed:', error);
-          setCandidatePhotoStatus(field.id, 'ready', 'Fotografie pregÄƒtitÄƒ; citirea automatÄƒ nu este disponibilÄƒ.');
+          setCandidatePhotoStatus(field.id, 'ready', 'Fotografie pregătită; citirea automată nu este disponibilă.');
         }
         if (persistenceError) setCandidatePhotoStatus(field.id, 'error', persistenceError);
         saveTestProgress(testName);
@@ -3760,7 +3760,7 @@ function wireTestEvents(testName, definition) {
       if (savedPhoto?.dataUrl) {
         try {
           const match = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(savedPhoto.dataUrl);
-          if (!match) throw new Error('Fotografia salvatÄƒ are un format invalid.');
+          if (!match) throw new Error('Fotografia salvată are un format invalid.');
           const bytes = Uint8Array.from(atob(match[2]), character => character.charCodeAt(0));
           const file = new File([bytes], savedPhoto.name || 'fotografie.jpg', { type: match[1] });
           const transfer = new DataTransfer();
@@ -3770,7 +3770,7 @@ function wireTestEvents(testName, definition) {
           input.dispatchEvent(new Event('change', { bubbles: true }));
         } catch (error) {
           console.error(`Photo draft for ${testName} could not be restored:`, error);
-          setCandidatePhotoStatus(field.id, 'error', `Fotografia salvatÄƒ nu a putut fi restauratÄƒ: ${error.message}`);
+          setCandidatePhotoStatus(field.id, 'error', `Fotografia salvată nu a putut fi restaurată: ${error.message}`);
         }
       }
     }
@@ -3795,16 +3795,16 @@ function wireTestEvents(testName, definition) {
     let stageOpened = false;
     const finishSmulsTest = async finalResult => {
       stageFlow.querySelectorAll('button').forEach(button => { button.disabled = true; });
-      stageFlow.innerHTML = '<p class="muted">Se Ã®nregistreazÄƒ rezultatul...</p>';
+      stageFlow.innerHTML = '<p class="muted">Se înregistrează rezultatul...</p>';
       const candidateCallsign = document.querySelector('#candidate-callsign')?.value?.trim() || '';
       const candidateName = document.querySelector('#als-candidate-name')?.value?.trim() || '';
       try {
         const saved = await recordTestRun(testName, finalResult, { candidateCallsign, candidateName });
         clearTestProgress(testName);
-        const notificationStatus = saved.discordNotificationsSent ? 'Notificarea Discord a fost trimisÄƒ.' : `Notificarea Discord nu a fost trimisÄƒ. ${saved.discordNotificationError || ''}`;
-        stageFlow.innerHTML = `<pre class="candidate-summary">Test: ${escapeHtml(displayTestName(testName))}\nCandidat: ${escapeHtml(candidateName)}\nCallsign: ${escapeHtml(candidateCallsign)}\nRezultat: ${finalResult}</pre><p class="muted">Testul a fost Ã®nregistrat. ${escapeHtml(notificationStatus)}</p>`;
+        const notificationStatus = saved.discordNotificationsSent ? 'Notificarea Discord a fost trimisă.' : `Notificarea Discord nu a fost trimisă. ${saved.discordNotificationError || ''}`;
+        stageFlow.innerHTML = `<pre class="candidate-summary">Test: ${escapeHtml(displayTestName(testName))}\nCandidat: ${escapeHtml(candidateName)}\nCallsign: ${escapeHtml(candidateCallsign)}\nRezultat: ${finalResult}</pre><p class="muted">Testul a fost înregistrat. ${escapeHtml(notificationStatus)}</p>`;
       } catch (error) {
-        stageFlow.innerHTML = `<p class="error-text">Rezultatul nu s-a putut Ã®nregistra: ${escapeHtml(error.message)}</p>`;
+        stageFlow.innerHTML = `<p class="error-text">Rezultatul nu s-a putut înregistra: ${escapeHtml(error.message)}</p>`;
       }
     };
     const showOffroadStage = () => {
@@ -3829,7 +3829,7 @@ function wireTestEvents(testName, definition) {
       const candidateName = document.querySelector('#als-candidate-name')?.value?.trim() || '';
       const summary = document.querySelector('#candidate-summary');
       if (!candidateCallsign || !candidateName) {
-        if (summary) summary.textContent = 'CompleteazÄƒ callsign-ul candidatului Ã®nainte de continuare.';
+        if (summary) summary.textContent = 'Completează callsign-ul candidatului înainte de continuare.';
         return;
       }
       if (candidateCooldownMessage) { if (summary) summary.textContent = candidateCooldownMessage; return; }
@@ -3875,16 +3875,16 @@ function wireTestEvents(testName, definition) {
     let stageOpened = false;
     const finishAlsTest = async finalResult => {
       stageFlow.querySelectorAll('button').forEach(button => { button.disabled = true; });
-      stageFlow.innerHTML = '<p class="muted">Se Ã®nregistreazÄƒ rezultatul...</p>';
+      stageFlow.innerHTML = '<p class="muted">Se înregistrează rezultatul...</p>';
       const candidateCallsign = document.querySelector('#candidate-callsign')?.value?.trim() || '';
       const candidateName = document.querySelector('#als-candidate-name')?.value?.trim() || '';
       try {
         const saved = await recordTestRun(testName, finalResult, { candidateCallsign, candidateName });
         clearTestProgress(testName);
-        const notificationStatus = saved.discordNotificationsSent ? 'Notificarea Discord a fost trimisÄƒ.' : `Notificarea Discord nu a fost trimisÄƒ. ${saved.discordNotificationError || ''}`;
-        stageFlow.innerHTML = `<pre class="candidate-summary">Test: ${escapeHtml(displayTestName(testName))}\nCandidat: ${escapeHtml(candidateName)}\nCallsign: ${escapeHtml(candidateCallsign)}\nRezultat: ${finalResult}</pre><p class="muted">Testul a fost Ã®nregistrat. ${escapeHtml(notificationStatus)}</p>`;
+        const notificationStatus = saved.discordNotificationsSent ? 'Notificarea Discord a fost trimisă.' : `Notificarea Discord nu a fost trimisă. ${saved.discordNotificationError || ''}`;
+        stageFlow.innerHTML = `<pre class="candidate-summary">Test: ${escapeHtml(displayTestName(testName))}\nCandidat: ${escapeHtml(candidateName)}\nCallsign: ${escapeHtml(candidateCallsign)}\nRezultat: ${finalResult}</pre><p class="muted">Testul a fost înregistrat. ${escapeHtml(notificationStatus)}</p>`;
       } catch (error) {
-        stageFlow.innerHTML = `<p class="error-text">Rezultatul nu s-a putut Ã®nregistra: ${escapeHtml(error.message)}</p>`;
+        stageFlow.innerHTML = `<p class="error-text">Rezultatul nu s-a putut înregistra: ${escapeHtml(error.message)}</p>`;
       }
     };
     refreshAlsStageGate = () => {
@@ -3895,7 +3895,7 @@ function wireTestEvents(testName, definition) {
       const candidateName = document.querySelector('#als-candidate-name')?.value?.trim() || '';
       const summary = document.querySelector('#candidate-summary');
       if (!candidateCallsign || !candidateName) {
-        if (summary) summary.textContent = 'CompleteazÄƒ callsign-ul candidatului Ã®nainte de continuare.';
+        if (summary) summary.textContent = 'Completează callsign-ul candidatului înainte de continuare.';
         return;
       }
       if (candidateCooldownMessage) { if (summary) summary.textContent = candidateCooldownMessage; return; }
@@ -3926,7 +3926,7 @@ function wireTestEvents(testName, definition) {
     };
   }
   const caseSelect = document.querySelector('#case-select'); const caseSteps = document.querySelector('#case-steps');
-  const renderCase = () => { if (!caseSelect || !caseSteps) return; const item = definition.cases[Number(caseSelect.value)]; caseSteps.innerHTML = `<h3>${item.title}</h3><p>Minimum interacÈ›iuni: ${item.minimumMe || 0} /me</p><ol>${item.steps.map(step => `<li>${step}</li>`).join('')}</ol>`; }; if (caseSelect) { caseSelect.onchange = renderCase; renderCase(); }
+  const renderCase = () => { if (!caseSelect || !caseSteps) return; const item = definition.cases[Number(caseSelect.value)]; caseSteps.innerHTML = `<h3>${item.title}</h3><p>Minimum interacțiuni: ${item.minimumMe || 0} /me</p><ol>${item.steps.map(step => `<li>${step}</li>`).join('')}</ol>`; }; if (caseSelect) { caseSelect.onchange = renderCase; renderCase(); }
   const practicalSelect = document.querySelector('#practical-select'); const practicalSteps = document.querySelector('#practical-steps');
   let openParachutismCase = 0;
   const renderPractical = () => {
@@ -3937,13 +3937,13 @@ function wireTestEvents(testName, definition) {
           const preview = imageUrl ? `<img src="${imageUrl}" alt="Fotografie ${imageIndex + 1} pentru ${escapeHtml(item.name)}">` : `<span class="parachutism-photo-empty">Imagine ${imageIndex + 1}</span>`;
           return `<div class="evaluation-stage-image-slot parachutism-photo-slot" role="img" aria-label="Imagine ${imageIndex + 1} pentru ${escapeHtml(item.name)}">${preview}</div>`;
         }).join('');
-        return `<details class="als-case parachutism-case" data-parachutism-case-card="${caseIndex}"${caseIndex === openParachutismCase ? ' open' : ''}><summary>${escapeHtml(item.name)}</summary><div class="als-case-content"><p><b>LocaÈ›ie:</b> ${escapeHtml(item.location)}</p><p><b>Altitudine:</b> ${escapeHtml(item.altitude)}</p><p><b>Aterizare:</b> ${escapeHtml(item.landing)}</p><div class="parachutism-photo-grid" aria-label="Fotografii pentru ${escapeHtml(item.name)}">${imageSlots}</div></div></details>`;
+        return `<details class="als-case parachutism-case" data-parachutism-case-card="${caseIndex}"${caseIndex === openParachutismCase ? ' open' : ''}><summary>${escapeHtml(item.name)}</summary><div class="als-case-content"><p><b>Locație:</b> ${escapeHtml(item.location)}</p><p><b>Altitudine:</b> ${escapeHtml(item.altitude)}</p><p><b>Aterizare:</b> ${escapeHtml(item.landing)}</p><div class="parachutism-photo-grid" aria-label="Fotografii pentru ${escapeHtml(item.name)}">${imageSlots}</div></div></details>`;
       }).join('');
       return;
     }
     if (!practicalSelect || !practicalSteps) return;
     const item = definition.practical[Number(practicalSelect.value)];
-    practicalSteps.innerHTML = `<h3>${item.name}</h3><p><b>LocaÈ›ie:</b> ${item.location}</p><p><b>Altitudine:</b> ${item.altitude}</p><p><b>Aterizare:</b> ${item.landing}</p>${(item.images || []).map(image => `<a class="test-image-link" href="${image.url}" target="_blank" rel="noopener">${image.label || 'Imagine traseu'}</a>`).join('')}`;
+    practicalSteps.innerHTML = `<h3>${item.name}</h3><p><b>Locație:</b> ${item.location}</p><p><b>Altitudine:</b> ${item.altitude}</p><p><b>Aterizare:</b> ${item.landing}</p>${(item.images || []).map(image => `<a class="test-image-link" href="${image.url}" target="_blank" rel="noopener">${image.label || 'Imagine traseu'}</a>`).join('')}`;
   };
   if (isParachutismTest && practicalSteps) {
     renderPractical();
@@ -4014,8 +4014,8 @@ function wireTestEvents(testName, definition) {
       const left = expiry - Date.now();
       if (left <= 0) { candidateCooldownMessage = ''; stopCandidateCooldown(); candidateInput?.dispatchEvent(new Event('input', { bubbles: true })); return; }
       const days = Math.floor(left / 86400000), hours = Math.floor(left % 86400000 / 3600000), minutes = Math.floor(left % 3600000 / 60000);
-      const parts = [days ? `${days} ${days === 1 ? 'zi' : 'zile'}` : '', `${hours} ${hours === 1 ? 'orÄƒ' : 'ore'}`, `${minutes} ${minutes === 1 ? 'minut' : 'minute'}`].filter(Boolean);
-      if (candidateCooldownEl) { candidateCooldownEl.textContent = `Candidatul are cooldown pentru ${displayTestName(testName)} pÃ¢nÄƒ pe ${expiryDate}. Mai are ${parts.join(', ')} pÃ¢nÄƒ poate da testul.`; candidateCooldownEl.hidden = false; }
+      const parts = [days ? `${days} ${days === 1 ? 'zi' : 'zile'}` : '', `${hours} ${hours === 1 ? 'oră' : 'ore'}`, `${minutes} ${minutes === 1 ? 'minut' : 'minute'}`].filter(Boolean);
+      if (candidateCooldownEl) { candidateCooldownEl.textContent = `Candidatul are cooldown pentru ${displayTestName(testName)} până pe ${expiryDate}. Mai are ${parts.join(', ')} până poate da testul.`; candidateCooldownEl.hidden = false; }
     };
     render();
     clearInterval(candidateCooldownTimer);
@@ -4041,17 +4041,17 @@ function wireTestEvents(testName, definition) {
       refreshPilotTheoryGate();
       return;
     }
-    if (candidateSummaryEl) candidateSummaryEl.textContent = 'Se cautÄƒ candidatulâ€¦';
+    if (candidateSummaryEl) candidateSummaryEl.textContent = 'Se caută candidatul…';
     candidateLookupTimer = setTimeout(async () => {
       try {
         const query = new URLSearchParams({ requesterId: currentUser.discordId, callsign });
         const response = await fetch(`/api/access/directory?${query}`);
         const payload = await parseApiResponse(response);
         if (sequence !== candidateLookupSequence) return;
-        if (!response.ok) throw new Error(payload.error || 'Numele candidatului nu a putut fi cÄƒutat.');
+        if (!response.ok) throw new Error(payload.error || 'Numele candidatului nu a putut fi căutat.');
         const candidate = payload.candidate;
         if (!candidate) {
-          if (candidateSummaryEl) candidateSummaryEl.textContent = 'Nu a fost gÄƒsit un candidat cu acest callsign.';
+          if (candidateSummaryEl) candidateSummaryEl.textContent = 'Nu a fost găsit un candidat cu acest callsign.';
           refreshParachutismTheoryGate();
           return;
         }
@@ -4061,7 +4061,7 @@ function wireTestEvents(testName, definition) {
         const activeCooldown = candidateCooldowns[testName];
         if (activeCooldown && activeCooldown > Date.now()) {
           const expiryDate = new Date(activeCooldown).toLocaleDateString('ro-RO', { timeZone: 'Europe/Bucharest', day: '2-digit', month: '2-digit', year: 'numeric' });
-          candidateCooldownMessage = `CD activ pentru ${displayTestName(testName)} pÃ¢nÄƒ pe ${expiryDate}. Testarea nu poate continua.`;
+          candidateCooldownMessage = `CD activ pentru ${displayTestName(testName)} până pe ${expiryDate}. Testarea nu poate continua.`;
           if (candidateSummaryEl) candidateSummaryEl.textContent = candidateCooldownMessage;
           startCandidateCooldown(activeCooldown, expiryDate);
         }
@@ -4090,7 +4090,7 @@ function wireTestEvents(testName, definition) {
       const candidateComplete = Boolean(candidateInput?.value.trim() && alsCandidateNameInput?.value.trim());
       checks.forEach(check => check.closest('.admission-check-row')?.classList.toggle('is-incomplete', !check.checked));
       if (testContent) testContent.hidden = !(criteriaComplete && candidateComplete) || Boolean(candidateCooldownMessage);
-      if (criteriaComplete && !candidateComplete && candidateSummaryEl) candidateSummaryEl.textContent = 'CompleteazÄƒ callsign-ul È™i verificÄƒ identitatea candidatului Ã®nainte de proba teoreticÄƒ.';
+      if (criteriaComplete && !candidateComplete && candidateSummaryEl) candidateSummaryEl.textContent = 'Completează callsign-ul și verifică identitatea candidatului înainte de proba teoretică.';
     };
     checks.forEach(check => check.onchange = refreshParachutismTheoryGate);
     refreshParachutismTheoryGate();
@@ -4103,9 +4103,9 @@ function wireTestEvents(testName, definition) {
       const licenseVerified = Boolean(pilotLicenseCheck?.checked);
       if (testContent) testContent.hidden = !candidateComplete || !licenseVerified || Boolean(candidateCooldownMessage);
       if (candidateCooldownMessage) { if (candidateSummaryEl) candidateSummaryEl.textContent = ''; return; }
-      if (!candidateComplete && candidateSummaryEl && candidateInput?.value.trim()) candidateSummaryEl.textContent = 'VerificÄƒ callsign-ul candidatului Ã®nainte de proba teoreticÄƒ.';
-      else if (candidateComplete && !licenseVerified && candidateSummaryEl) candidateSummaryEl.textContent = 'VerificÄƒ È™i bifeazÄƒ licenÈ›a Pilot Ã®nainte de proba teoreticÄƒ.';
-      else if (candidateComplete && licenseVerified && candidateSummaryEl?.textContent.includes('licenÈ›a Pilot')) candidateSummaryEl.textContent = '';
+      if (!candidateComplete && candidateSummaryEl && candidateInput?.value.trim()) candidateSummaryEl.textContent = 'Verifică callsign-ul candidatului înainte de proba teoretică.';
+      else if (candidateComplete && !licenseVerified && candidateSummaryEl) candidateSummaryEl.textContent = 'Verifică și bifează licența Pilot înainte de proba teoretică.';
+      else if (candidateComplete && licenseVerified && candidateSummaryEl?.textContent.includes('licența Pilot')) candidateSummaryEl.textContent = '';
     };
     pilotLicenseCheck?.addEventListener('change', refreshPilotTheoryGate);
     refreshPilotTheoryGate();
@@ -4132,7 +4132,7 @@ function wireTestEvents(testName, definition) {
         : isTestFailed(wrong, limit) ? 'Respins' : 'Admis';
     const member = directoryMembers.find(item => normalizeCallsign(item.callsign) === normalizeCallsign(candidateInput?.value));
     let submissionDetails = {};
-    let status = 'Testul a fost Ã®nregistrat.';
+    let status = 'Testul a fost înregistrat.';
     if (isApplicationTest) {
       const candidateName = ['#candidate-last-name', '#candidate-first-name']
         .map(selector => document.querySelector(selector).value.trim())
@@ -4145,11 +4145,11 @@ function wireTestEvents(testName, definition) {
       const drugTestPhoto = document.querySelector('#candidate-drug-test').files?.[0];
       const statusElement = document.querySelector('#candidate-document-status');
       if (!candidateName || !candidateId || !identityPhoto || !medicalSheetPhoto || !drugTestPhoto || (result === 'Admis' && !candidateCallsign)) {
-        statusElement.textContent = 'CompleteazÄƒ numele È™i ID-ul, Ã®ncarcÄƒ buletinul, fiÈ™a medicalÄƒ È™i drug-testul; callsign-ul este necesar la Admis.';
+        statusElement.textContent = 'Completează numele și ID-ul, încarcă buletinul, fișa medicală și drug-testul; callsign-ul este necesar la Admis.';
         statusElement.classList.add('error-text');
         return;
       }
-      for (const id of ['candidate-document', 'candidate-medical-sheet', 'candidate-drug-test']) setCandidatePhotoStatus(id, 'loading', 'Se pregÄƒteÈ™te fotografia pentru trimitere...');
+      for (const id of ['candidate-document', 'candidate-medical-sheet', 'candidate-drug-test']) setCandidatePhotoStatus(id, 'loading', 'Se pregătește fotografia pentru trimitere...');
       try {
         const [identityImage, medicalSheetImage, drugTestImage] = await Promise.all([
           encodeIdentityPhoto(identityPhoto),
@@ -4157,7 +4157,7 @@ function wireTestEvents(testName, definition) {
           encodeIdentityPhoto(drugTestPhoto)
         ]);
         submissionDetails = { candidateName, candidateId, candidateCallsign, identityImage, medicalSheetImage, drugTestImage, testType: document.querySelector('#admission-type')?.value || 'Admitere' };
-        for (const id of ['candidate-document', 'candidate-medical-sheet', 'candidate-drug-test']) setCandidatePhotoStatus(id, 'ready', 'Fotografie pregÄƒtitÄƒ pentru trimitere.');
+        for (const id of ['candidate-document', 'candidate-medical-sheet', 'candidate-drug-test']) setCandidatePhotoStatus(id, 'ready', 'Fotografie pregătită pentru trimitere.');
       } catch (error) {
         setCandidatePhotoStatus('candidate-document', 'error', error.message);
         statusElement.classList.add('error-text');
@@ -4174,7 +4174,7 @@ function wireTestEvents(testName, definition) {
       const medicalSheetPhoto = document.querySelector('#certificate-medical-sheet').files?.[0];
       const statusElement = document.querySelector('#certificate-document-status');
       if (!lastName || !firstName || !candidateId || !phone || !hoursAccount || !hoursCharacter || !identityPhoto || !medicalSheetPhoto) {
-        statusElement.textContent = 'CompleteazÄƒ toate rubricile È™i Ã®ncarcÄƒ buletinul È™i fiÈ™a medicalÄƒ.';
+        statusElement.textContent = 'Completează toate rubricile și încarcă buletinul și fișa medicală.';
         statusElement.classList.add('error-text');
         return;
       }
@@ -4186,11 +4186,11 @@ function wireTestEvents(testName, definition) {
         statusElement.classList.add('error-text');
         return;
       }
-    } else if (['Test ALS', 'Test SMULS', 'Test MOTO', 'Test PILOT', 'Test paraÈ™utiÈ™ti'].includes(testName)) {
+    } else if (['Test ALS', 'Test SMULS', 'Test MOTO', 'Test PILOT', 'Test parașutiști'].includes(testName)) {
       const candidateCallsign = candidateInput?.value?.trim() || '';
       const candidateName = alsCandidateNameInput?.value?.trim() || '';
       if (!candidateCallsign || !candidateName) {
-        candidateSummaryEl.textContent = 'CompleteazÄƒ callsign-ul È™i numele candidatului.';
+        candidateSummaryEl.textContent = 'Completează callsign-ul și numele candidatului.';
         candidateSummaryEl.classList.add('error-text');
         return;
       }
@@ -4203,16 +4203,16 @@ function wireTestEvents(testName, definition) {
         practicalStage.querySelectorAll('button').forEach(button => { button.disabled = true; });
         stageFlow.querySelectorAll('button').forEach(button => { button.disabled = true; });
         const output = !practicalStage.hidden ? practicalStage : stageFlow;
-        output.innerHTML = '<p class="muted">Se Ã®nregistreazÄƒ rezultatul...</p>';
+        output.innerHTML = '<p class="muted">Se înregistrează rezultatul...</p>';
         try {
           const saved = await recordTestRun(testName, finalResult, submissionDetails);
           clearTestProgress(testName);
-          const candidateCallsign = submissionDetails.candidateCallsign || 'â€”';
-          const candidateName = submissionDetails.candidateName || 'â€”';
-          const notificationStatus = saved.discordNotificationsSent ? 'Notificarea Discord a fost trimisÄƒ.' : `Notificarea Discord nu a fost trimisÄƒ. ${saved.discordNotificationError || ''}`;
-          output.innerHTML = `<pre class="candidate-summary">Test: ${escapeHtml(displayTestName(testName))}\nCandidat: ${escapeHtml(candidateName)}\nCallsign: ${escapeHtml(candidateCallsign)}\nRezultat: ${finalResult}</pre><p class="muted">Testul a fost Ã®nregistrat. ${escapeHtml(notificationStatus)}</p>`;
+          const candidateCallsign = submissionDetails.candidateCallsign || '—';
+          const candidateName = submissionDetails.candidateName || '—';
+          const notificationStatus = saved.discordNotificationsSent ? 'Notificarea Discord a fost trimisă.' : `Notificarea Discord nu a fost trimisă. ${saved.discordNotificationError || ''}`;
+          output.innerHTML = `<pre class="candidate-summary">Test: ${escapeHtml(displayTestName(testName))}\nCandidat: ${escapeHtml(candidateName)}\nCallsign: ${escapeHtml(candidateCallsign)}\nRezultat: ${finalResult}</pre><p class="muted">Testul a fost înregistrat. ${escapeHtml(notificationStatus)}</p>`;
         } catch (error) {
-          output.innerHTML = `<p class="error-text">Rezultatul nu s-a putut Ã®nregistra: ${escapeHtml(error.message)}</p>`;
+          output.innerHTML = `<p class="error-text">Rezultatul nu s-a putut înregistra: ${escapeHtml(error.message)}</p>`;
         }
       };
       const theoryResult = event.submitter.dataset.parachutismTheoryResult;
@@ -4245,16 +4245,16 @@ function wireTestEvents(testName, definition) {
       });
       const finishStagedTest = async finalResult => {
         stageFlow.querySelectorAll('button').forEach(button => { button.disabled = true; });
-        stageFlow.innerHTML = '<p class="muted">Se Ã®nregistreazÄƒ rezultatul...</p>';
+        stageFlow.innerHTML = '<p class="muted">Se înregistrează rezultatul...</p>';
         try {
           const saved = await recordTestRun(testName, finalResult, submissionDetails);
           clearTestProgress(testName);
-          const candidate = candidateInput?.value?.trim() || 'â€”';
-          const candidateName = alsCandidateNameInput?.value?.trim() || 'â€”';
-          const notificationStatus = saved.discordNotificationsSent ? 'Notificarea Discord a fost trimisÄƒ.' : `Notificarea Discord nu a fost trimisÄƒ. ${saved.discordNotificationError || ''}`;
-          stageFlow.innerHTML = `<pre class="candidate-summary">Test: ${escapeHtml(displayTestName(testName))}\nCandidat: ${escapeHtml(candidateName)}\nCallsign: ${escapeHtml(candidate)}\nRezultat: ${finalResult}</pre><p class="muted">Testul a fost Ã®nregistrat. ${escapeHtml(notificationStatus)}</p>`;
+          const candidate = candidateInput?.value?.trim() || '—';
+          const candidateName = alsCandidateNameInput?.value?.trim() || '—';
+          const notificationStatus = saved.discordNotificationsSent ? 'Notificarea Discord a fost trimisă.' : `Notificarea Discord nu a fost trimisă. ${saved.discordNotificationError || ''}`;
+          stageFlow.innerHTML = `<pre class="candidate-summary">Test: ${escapeHtml(displayTestName(testName))}\nCandidat: ${escapeHtml(candidateName)}\nCallsign: ${escapeHtml(candidate)}\nRezultat: ${finalResult}</pre><p class="muted">Testul a fost înregistrat. ${escapeHtml(notificationStatus)}</p>`;
         } catch (error) {
-          stageFlow.innerHTML = `<p class="error-text">Rezultatul nu s-a putut Ã®nregistra: ${escapeHtml(error.message)}</p>`;
+          stageFlow.innerHTML = `<p class="error-text">Rezultatul nu s-a putut înregistra: ${escapeHtml(error.message)}</p>`;
         }
       };
       disableTheoryInputs();
@@ -4325,27 +4325,27 @@ function wireTestEvents(testName, definition) {
     try {
       const saved = await recordTestRun(testName, result, submissionDetails);
       clearTestProgress(testName);
-      if ((isApplicationTest || isMedicalCertificate || Object.hasOwn({ 'Test ALS': true, 'Test SMULS': true, 'Test MOTO': true, 'Test PILOT': true, 'Test paraÈ™utiÈ™ti': true }, testName)) && !saved.discordNotificationsSent) status = `Rezultatul a fost salvat, dar notificÄƒrile Discord nu au fost trimise. ${saved.discordNotificationError || 'VerificÄƒ setÄƒrile webhook.'}`;
+      if ((isApplicationTest || isMedicalCertificate || Object.hasOwn({ 'Test ALS': true, 'Test SMULS': true, 'Test MOTO': true, 'Test PILOT': true, 'Test parașutiști': true }, testName)) && !saved.discordNotificationsSent) status = `Rezultatul a fost salvat, dar notificările Discord nu au fost trimise. ${saved.discordNotificationError || 'Verifică setările webhook.'}`;
       if (isMedicalCertificate) {
         certificateNumber = saved.certificateNumber;
-        if (saved.discordNotificationsSent) status = `AdeverinÈ›a cu numÄƒrul ${certificateNumber} a fost trimisÄƒ.`;
+        if (saved.discordNotificationsSent) status = `Adeverința cu numărul ${certificateNumber} a fost trimisă.`;
       }
     }
-    catch (error) { status = `Rezultatul a fost afiÈ™at, dar numÄƒrÄƒtoarea nu s-a salvat: ${error.message}`; }
-    const isSpecialtyTest = ['Test ALS', 'Test SMULS', 'Test MOTO', 'Test PILOT', 'Test paraÈ™utiÈ™ti'].includes(testName);
+    catch (error) { status = `Rezultatul a fost afișat, dar numărătoarea nu s-a salvat: ${error.message}`; }
+    const isSpecialtyTest = ['Test ALS', 'Test SMULS', 'Test MOTO', 'Test PILOT', 'Test parașutiști'].includes(testName);
     const specialtySummary = isSpecialtyTest ? `Callsign: ${candidateInput.value.trim()}\nNume candidat: ${alsCandidateNameInput.value.trim()}\nRezultat: ${result}` : '';
-    const summary = isApplicationTest ? admissionCandidateSummary(result) : isMedicalCertificate ? `D.M.L.S. - EVIDENTA MEDICA NR. ${certificateNumber || 'â€”'}\nNume: ${document.querySelector('#certificate-last-name').value.trim()}\nPrenume: ${document.querySelector('#certificate-first-name').value.trim()}\nRezultat: ${result}` : specialtySummary || candidateSummary(member, result) || `Rezultat: ${result}`;
+    const summary = isApplicationTest ? admissionCandidateSummary(result) : isMedicalCertificate ? `D.M.L.S. - EVIDENTA MEDICA NR. ${certificateNumber || '—'}\nNume: ${document.querySelector('#certificate-last-name').value.trim()}\nPrenume: ${document.querySelector('#certificate-first-name').value.trim()}\nRezultat: ${result}` : specialtySummary || candidateSummary(member, result) || `Rezultat: ${result}`;
     form.innerHTML = `<pre class="candidate-summary">${escapeHtml(summary)}</pre><p class="muted">${escapeHtml(status)}</p>`;
   };
   const runner = document.querySelector('.test-runner');
   if (runner) {
     const button = document.createElement('button');
-    button.type = 'button'; button.className = 'primary'; button.textContent = 'ÃŽnregistreazÄƒ testul susÈ›inut';
+    button.type = 'button'; button.className = 'primary'; button.textContent = 'Înregistrează testul susținut';
     const status = document.createElement('p'); status.className = 'muted';
     runner.append(button, status);
     button.onclick = async () => {
       button.disabled = true;
-      try { await recordTestRun(testName); status.textContent = 'Testul a fost Ã®nregistrat.'; }
+      try { await recordTestRun(testName); status.textContent = 'Testul a fost înregistrat.'; }
       catch (error) { status.textContent = error.message; button.disabled = false; }
     };
   }
@@ -4417,7 +4417,7 @@ function wireTestEvents(testName, definition) {
 renderRows();
 const modal = document.querySelector('#modal'); const callsignInput=document.querySelector('#callsign'); const memberResult=document.querySelector('#member-result'); const grantChecks=document.querySelector('#grant-checks');
 function openAddModal(member) {
-  if (!hasLeadershipCallsign(currentUser)) { alert('Doar callsign-urile 001â€“020 pot acorda acces.'); return; }
+  if (!hasLeadershipCallsign(currentUser)) { alert('Doar callsign-urile 001–020 pot acorda acces.'); return; }
   modal.classList.add('open');
   callsignInput.value = member ? normalizeCallsign(member.callsign) : '';
   grantChecks.innerHTML = '';
@@ -4425,7 +4425,7 @@ function openAddModal(member) {
     selectedMembers = [{ ...member }];
     selectedGrantDraft = normalizeGrantBundle([...(member.grantedTests || []), ...docsAssignedTests(member)]);
     renderGrantChecks(catalog);
-    memberResult.textContent = `${memberNameFor(member)} Â· ${normalizeCallsign(member.callsign)}`;
+    memberResult.textContent = `${memberNameFor(member)} · ${normalizeCallsign(member.callsign)}`;
   } else { selectedMembers = []; selectedGrantDraft = []; memberResult.textContent = ''; lookupMember(); }
 }
 document.querySelector('#add-btn')?.addEventListener('click', () => openAddModal());
@@ -4444,19 +4444,19 @@ function renderRemoveTestChecks() {
   const hasTesterBundle = !automaticBundle && coreTests.every(test => granted.includes(test));
   const otherTests = granted.filter(test => !coreTests.includes(test));
   const removableTests = automaticBundle ? otherTests : granted;
-  const testerOption = hasTesterBundle ? `<label><input type="checkbox" value="${TESTER_BUNDLE_KEY}"> Tester (admitere, transfer, adeverinÈ›Äƒ)</label>` : '';
+  const testerOption = hasTesterBundle ? `<label><input type="checkbox" value="${TESTER_BUNDLE_KEY}"> Tester (admitere, transfer, adeverință)</label>` : '';
   const testOptions = removableTests.map(test => `<label><input type="checkbox" value="${escapeHtml(test)}"> ${escapeHtml(displayTestName(test))}</label>`).join('');
   removeTestChecks.innerHTML = automaticBundle && !otherTests.length
-    ? '<p class="muted">Accesul Tester este automat pentru callsign-urile 200+ È™i nu poate fi retras din acest meniu.</p>'
+    ? '<p class="muted">Accesul Tester este automat pentru callsign-urile 200+ și nu poate fi retras din acest meniu.</p>'
     : `${testerOption}${testOptions}` || '<p class="muted">Acest tester nu are teste alocate.</p>';
   removeResult.textContent = member ? `Teste active: ${granted.length}` : '';
 }
 function openRemoveModal() {
-  if (!hasLeadershipCallsign(currentUser)) { alert('Doar callsign-urile 001â€“020 pot retrage accesul.'); return; }
+  if (!hasLeadershipCallsign(currentUser)) { alert('Doar callsign-urile 001–020 pot retrage accesul.'); return; }
   if (!removeModal) return;
-  removeMemberSelect.innerHTML = testers.map(member => `<option value="${escapeHtml(normalizeCallsign(member.callsign))}">${escapeHtml(memberNameFor(member))} Â· ${escapeHtml(normalizeCallsign(member.callsign))}</option>`).join('');
+  removeMemberSelect.innerHTML = testers.map(member => `<option value="${escapeHtml(normalizeCallsign(member.callsign))}">${escapeHtml(memberNameFor(member))} · ${escapeHtml(normalizeCallsign(member.callsign))}</option>`).join('');
   removeTestChecks.innerHTML = '';
-  removeResult.textContent = testers.length ? '' : 'Nu existÄƒ testeri.';
+  removeResult.textContent = testers.length ? '' : 'Nu există testeri.';
   removeModal.classList.add('open');
   if (removeMemberSelect.options.length) renderRemoveTestChecks();
 }
@@ -4467,10 +4467,10 @@ document.querySelector('#remove-btn')?.addEventListener('click', openRemoveModal
 document.querySelector('#confirm-remove-btn')?.addEventListener('click', async event => {
   const button = event.currentTarget;
   const member = testers.find(item => normalizeCallsign(item.callsign) === normalizeCallsign(removeMemberSelect?.value || ''));
-  if (!member) { removeResult.textContent = 'Alege un tester din listÄƒ.'; return; }
+  if (!member) { removeResult.textContent = 'Alege un tester din listă.'; return; }
   const selectedToRemove = [...removeTestChecks.querySelectorAll('input:checked')].map(input => input.value);
   const toRemove = selectedToRemove.flatMap(test => test === TESTER_BUNDLE_KEY ? coreTests : [test]);
-  if (!toRemove.length) { removeResult.textContent = 'BifeazÄƒ cel puÈ›in un test de revocat.'; return; }
+  if (!toRemove.length) { removeResult.textContent = 'Bifează cel puțin un test de revocat.'; return; }
   button.disabled = true;
   try {
     const next = (member.grantedTests || []).filter(test => !toRemove.includes(test));
@@ -4507,15 +4507,15 @@ async function lookupMember() {
   });
   selectedMembers = found.filter(item => item.member).map(item => item.member);
   const missing = found.filter(item => !item.member).map(item => item.normalized);
-  if (!selectedMembers.length) { selectedGrantDraft = []; memberResult.textContent = 'Niciun callsign valid gÄƒsit Ã®n lista departamentului.'; grantChecks.innerHTML = ''; return; }
+  if (!selectedMembers.length) { selectedGrantDraft = []; memberResult.textContent = 'Niciun callsign valid găsit în lista departamentului.'; grantChecks.innerHTML = ''; return; }
   selectedGrantDraft = normalizeGrantBundle([...selectedMembers[0].grantedTests, ...docsAssignedTests(selectedMembers[0])]);
-  memberResult.innerHTML = selectedMembers.map(member => `<span class="selected-member">${escapeHtml(memberNameFor(member))} Â· ${escapeHtml(normalizeCallsign(member.callsign))}</span>`).join('') + (missing.length ? `<span class="lookup-warning">NegÄƒsite: ${escapeHtml(missing.join(', '))}</span>` : '');
+  memberResult.innerHTML = selectedMembers.map(member => `<span class="selected-member">${escapeHtml(memberNameFor(member))} · ${escapeHtml(normalizeCallsign(member.callsign))}</span>`).join('') + (missing.length ? `<span class="lookup-warning">Negăsite: ${escapeHtml(missing.join(', '))}</span>` : '');
   renderGrantChecks(catalog);
 }
 function renderGrantChecks(options) {
   const hasTesterBundle = coreTests.every(test => selectedGrantDraft.includes(test));
   const otherTests = options.filter(test => !coreTests.includes(test));
-  grantChecks.innerHTML = `<button type="button" class="grant-preset" id="tester-preset">Preia testele din Docs</button><label><input type="checkbox" value="${TESTER_BUNDLE_KEY}" ${hasTesterBundle ? 'checked' : ''}> Tester (admitere, transfer, adeverinÈ›Äƒ)</label>${otherTests.map(test => `<label><input type="checkbox" value="${escapeHtml(test)}" ${selectedGrantDraft.includes(test) ? 'checked' : ''}> ${escapeHtml(displayTestName(test))}</label>`).join('')}`;
+  grantChecks.innerHTML = `<button type="button" class="grant-preset" id="tester-preset">Preia testele din Docs</button><label><input type="checkbox" value="${TESTER_BUNDLE_KEY}" ${hasTesterBundle ? 'checked' : ''}> Tester (admitere, transfer, adeverință)</label>${otherTests.map(test => `<label><input type="checkbox" value="${escapeHtml(test)}" ${selectedGrantDraft.includes(test) ? 'checked' : ''}> ${escapeHtml(displayTestName(test))}</label>`).join('')}`;
   grantChecks.querySelectorAll('input[type="checkbox"]').forEach(input => input.onchange = () => {
     const checked = [...grantChecks.querySelectorAll('input:checked')].flatMap(item => item.value === TESTER_BUNDLE_KEY ? coreTests : [item.value]);
     selectedGrantDraft = normalizeGrantBundle(checked);
@@ -4524,13 +4524,13 @@ function renderGrantChecks(options) {
 }
 callsignInput.onchange=lookupMember;callsignInput.oninput=()=>{clearTimeout(window.lookupTimer);window.lookupTimer=setTimeout(lookupMember,350)};
 document.querySelector('#invite-btn').onclick = async () => {
-  if (!selectedMembers.length) { memberResult.textContent = 'SelecteazÄƒ cel puÈ›in un membru existent.'; return; }
+  if (!selectedMembers.length) { memberResult.textContent = 'Selectează cel puțin un membru existent.'; return; }
   const checked = [...grantChecks.querySelectorAll('input:checked')].map(input => input.value);
   const granted = normalizeGrantBundle(checked.flatMap(test => test === TESTER_BUNDLE_KEY ? coreTests : [test]));
   const withoutDiscord = selectedMembers.find(member => !member.discordId);
   if (withoutDiscord) { memberResult.textContent = `${memberNameFor(withoutDiscord)} nu are un Discord ID pe coloana T; nu i se poate salva accesul.`; return; }
   const button = document.querySelector('#invite-btn');
-  button.disabled = true; button.textContent = 'Se salveazÄƒâ€¦';
+  button.disabled = true; button.textContent = 'Se salvează…';
   try {
     const savedGrants = await Promise.all(selectedMembers.map(async member => {
       const normalized = normalizeCallsign(member.callsign);
@@ -4548,8 +4548,8 @@ document.querySelector('#invite-btn').onclick = async () => {
     renderDashboardData();
     refreshCurrentView();
     modal.classList.remove('open');
-  } catch (error) { memberResult.textContent = error.message || 'Salvarea a eÈ™uat.'; }
-  finally { button.disabled = false; button.innerHTML = 'SalveazÄƒ accesul â†’'; }
+  } catch (error) { memberResult.textContent = error.message || 'Salvarea a eșuat.'; }
+  finally { button.disabled = false; button.innerHTML = 'Salvează accesul →'; }
 };
 viewContent.addEventListener('click', event => {
   const memberButton = event.target.closest('[data-activity-member]');
@@ -4577,8 +4577,8 @@ function renderTestFilterMenu() {
   if (!testFilterMenu) return;
   const options = ['all', ...docsTesterFilters];
   const labels = { 'Test SMULS': 'S.M.U.L.S.', 'Test ALS': 'A.L.S.' };
-  testFilterMenu.innerHTML = options.map(test => `<button type="button" class="test-filter-option ${activeTesterFilter === test ? 'active' : ''}" data-test-filter="${escapeHtml(test)}">${test === 'all' ? 'ToÈ›i testerii' : labels[test]}<em>${test === 'all' ? testers.length : testers.filter(member => memberCanGiveTest(member, test)).length}</em></button>`).join('');
-  testFilterMenu.querySelectorAll('[data-test-filter]').forEach(option => { option.onclick = () => { activeTesterFilter = option.dataset.testFilter; if (testFilterBtn) testFilterBtn.textContent = activeTesterFilter === 'all' ? 'FiltreazÄƒ dupÄƒ test â˜·' : `${labels[activeTesterFilter]} â˜·`; renderTestFilterMenu(); renderRows(); if (testFilterMenu) testFilterMenu.hidden = true; if (testFilterBtn) testFilterBtn.setAttribute('aria-expanded', 'false'); }; });
+  testFilterMenu.innerHTML = options.map(test => `<button type="button" class="test-filter-option ${activeTesterFilter === test ? 'active' : ''}" data-test-filter="${escapeHtml(test)}">${test === 'all' ? 'Toți testerii' : labels[test]}<em>${test === 'all' ? testers.length : testers.filter(member => memberCanGiveTest(member, test)).length}</em></button>`).join('');
+  testFilterMenu.querySelectorAll('[data-test-filter]').forEach(option => { option.onclick = () => { activeTesterFilter = option.dataset.testFilter; if (testFilterBtn) testFilterBtn.textContent = activeTesterFilter === 'all' ? 'Filtrează după test ☷' : `${labels[activeTesterFilter]} ☷`; renderTestFilterMenu(); renderRows(); if (testFilterMenu) testFilterMenu.hidden = true; if (testFilterBtn) testFilterBtn.setAttribute('aria-expanded', 'false'); }; });
 }
 if (testFilterBtn) { testFilterBtn.onclick = event => { event.stopPropagation(); if (!testFilterMenu) return; testFilterMenu.hidden = !testFilterMenu.hidden; testFilterBtn.setAttribute('aria-expanded', String(!testFilterMenu.hidden)); if (!testFilterMenu.hidden) renderTestFilterMenu(); }; }
 const VERDICT_COOLDOWN_MS = 15000;
@@ -4591,7 +4591,7 @@ document.addEventListener('click', event => {
     event.preventDefault();
     event.stopImmediatePropagation();
     const note = document.querySelector('.verdict-cooldown-note') || Object.assign(document.createElement('div'), { className: 'verdict-cooldown-note', role: 'status' });
-    note.textContent = `AÈ™teaptÄƒ ${Math.ceil(remaining / 1000)} secunde pÃ¢nÄƒ la urmÄƒtoarea apÄƒsare.`;
+    note.textContent = `Așteaptă ${Math.ceil(remaining / 1000)} secunde până la următoarea apăsare.`;
     document.body.append(note);
     clearTimeout(note.hideTimer);
     note.hideTimer = setTimeout(() => note.remove(), 2500);
@@ -4650,9 +4650,9 @@ themePicker.addEventListener('click', event => {
     themePickerToggle.focus();
     document.querySelector('#profile-theme-status').textContent = '';
   } catch (error) {
-    console.error('PreferinÈ›a pentru temÄƒ nu a putut fi salvatÄƒ:', error);
+    console.error('Preferința pentru temă nu a putut fi salvată:', error);
     const status = document.querySelector('#profile-theme-status');
-    if (status) status.textContent = 'Tema nu a putut fi salvatÄƒ.';
+    if (status) status.textContent = 'Tema nu a putut fi salvată.';
   }
 });
 document.addEventListener('click', event => {
@@ -4690,7 +4690,7 @@ document.querySelector('#member-functions-modal').addEventListener('click', even
 document.querySelector('#save-member-functions').addEventListener('click', saveMemberFunctions);
 document.querySelector('#use-docs-functions').addEventListener('click', useDocsMemberFunctions);
 document.querySelector('#brand-settings').onclick = () => navigateTo('overview'); document.querySelector('#profile-settings').onclick = () => navigateTo('settings');
-const labels = { overview: 'Profilul tÄƒu', testers: 'Testerii departamentului', members: 'Membri', statistics: 'Statistica Teste', cooldowns: 'Cooldown-uri', bonuses: 'Bonusuri', 'advent-calendar': 'Advent Calendar', attendance: 'Pontaje', 'active-attendance': 'Pontaje active', activity: 'EvidenÈ›Äƒ activitate', guide: 'Ghid Spital', 'certifica-trusa': 'Certificat Trusa', settings: 'SetÄƒri', bugfix: 'BUG FIXER' };
+const labels = { overview: 'Profilul tău', testers: 'Testerii departamentului', members: 'Membri', statistics: 'Statistica Teste', cooldowns: 'Cooldown-uri', bonuses: 'Bonusuri', 'advent-calendar': 'Advent Calendar', attendance: 'Pontaje', 'active-attendance': 'Pontaje active', activity: 'Evidență activitate', guide: 'Ghid Spital', 'certifica-trusa': 'Certificat Trusa', settings: 'Setări', bugfix: 'BUG FIXER' };
 function navigateTo(view, { push = true } = {}) {
   if (view === 'bonuses' && !hasLeadershipCallsign(currentUser)) view = 'overview';
   if (view === 'advent-calendar' && !currentUser?.discordId) view = 'overview';
@@ -4794,7 +4794,7 @@ window.addEventListener('hashchange', () => {
 document.querySelector('.mobile-menu').onclick = () => document.querySelector('.sidebar').classList.toggle('open');
 window.setInterval(() => { markPresence(); renderRows(); }, 30000);
 window.setInterval(sendPresence, 5 * 60 * 1000);
-window.setInterval(async () => { if (!currentUser) return; try { await loadDirectory(); await loadRemoteGrants(); } catch { /* urmÄƒtoarea sincronizare va reÃ®ncerca */ } }, 60*60*1000);
+window.setInterval(async () => { if (!currentUser) return; try { await loadDirectory(); await loadRemoteGrants(); } catch { /* următoarea sincronizare va reîncerca */ } }, 60*60*1000);
 const profileDateFormatter = new Intl.DateTimeFormat('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Bucharest' });
 const romaniaTimeFormatter = new Intl.DateTimeFormat('ro-RO', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Bucharest' });
 function updateProfileDateTime() {
@@ -4807,7 +4807,7 @@ function updateProfileDateTime() {
 updateProfileDateTime();
 window.setInterval(updateProfileDateTime, 1000);
 
-// Fluxul OAuth: Discord redirecÈ›ioneazÄƒ Ã®napoi cu ?code=..., apoi codul este trimis server-side cÄƒtre API-ul Vercel.
+// Fluxul OAuth: Discord redirecționează înapoi cu ?code=..., apoi codul este trimis server-side către API-ul Vercel.
 const authScreen=document.querySelector('#auth-screen');
 const appShell=document.querySelector('#app-shell');
 const authError=document.querySelector('#auth-error');
@@ -4820,7 +4820,7 @@ const AUTH_TTL=30*24*60*60*1000;
 // Set to true only for a local preview; production uses Discord authentication.
 const DEV_LOGIN_ENABLED=['localhost','127.0.0.1','[::1]'].includes(window.location.hostname);
 const DEV_LOGIN_USER={ id:'DEV-001', discordId:'0', name:'Tester Local', displayName:'Tester Local', callsign:'M-001', callSign:'M-001', csNum:1, rank:'Medic Inspector', dept:'Departamentul Medical', functions:'TESTER', isLeadership:true, isConducere:true, accessLevel:'leadership', gradeGroup:'leadership', allowedTests:[...coreTests,...specialtyTests], eligibleSpecializations:[], grantedTests:[...coreTests,...specialtyTests], avatar:null };
-// ===== SFÃ‚RÈ˜IT BANDAL =====
+// ===== SFÂRȘIT BANDAL =====
 const PRESENCE_KEY='medici-presence';
 function markPresence() { if (!currentUser?.discordId) return; const presence = readStored(PRESENCE_KEY, {}); presence[currentUser.discordId] = Date.now(); localStorage.setItem(PRESENCE_KEY, JSON.stringify(presence)); }
 async function sendPresence() { if (!currentUser?.discordId) return; try { const response = await fetch('/api/access/requester', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ discordId: currentUser.discordId }) }); const identity = await response.json(); if (!response.ok || identity.discordId !== currentUser.discordId) return; await fetch('/api/access/presence', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ discordId: identity.discordId }) }).catch(() => {}); } catch {} }
@@ -4906,19 +4906,19 @@ async function enterApp(user) {
       navigateTo('overview', { push: false });
     }
   } catch (error) {
-    setSyncDetail('Sincronizarea a eÈ™uat');
+    setSyncDetail('Sincronizarea a eșuat');
     console.error(error);
   }
 }
 const accessError = new URLSearchParams(window.location.search).get('access');
-if (accessError === 'denied') showAuthError('Contul Discord nu existÄƒ Ã®n lista departamentului.');
-if (accessError === 'error') showAuthError('Autentificarea Discord nu a putut fi finalizatÄƒ.');
+if (accessError === 'denied') showAuthError('Contul Discord nu există în lista departamentului.');
+if (accessError === 'error') showAuthError('Autentificarea Discord nu a putut fi finalizată.');
 async function exchangeCallbackCode(){
   const params=new URLSearchParams(window.location.search); const code=params.get('code');
-  if(params.get('error')) throw new Error('Autentificarea Discord a fost anulatÄƒ.');
+  if(params.get('error')) throw new Error('Autentificarea Discord a fost anulată.');
   if(!code) return null;
   const response=await fetch(AUTH_API_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
-  const payload=await response.json(); if(!response.ok||!payload.success||!payload.user) throw new Error(payload.error==='not_found'?'Discord ID-ul nu existÄƒ Ã®n lista departamentului.':'Verificarea autentificÄƒrii a eÈ™uat.');
+  const payload=await response.json(); if(!response.ok||!payload.success||!payload.user) throw new Error(payload.error==='not_found'?'Discord ID-ul nu există în lista departamentului.':'Verificarea autentificării a eșuat.');
   const stored={version:AUTH_SCHEMA_VERSION,user:payload.user,expiresAt:Date.now()+AUTH_TTL}; localStorage.setItem(AUTH_STORAGE_KEY,JSON.stringify(stored));
   window.history.replaceState({},document.title,window.location.pathname); return payload.user;
 }
@@ -4929,7 +4929,7 @@ async function readConfirmedUser() {
   const response = await fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' });
   const payload = await response.json().catch(() => null);
   if (response.status === 401) return null;
-  if (!response.ok) throw new Error('Verificarea sesiunii nu este disponibilÄƒ momentan.');
+  if (!response.ok) throw new Error('Verificarea sesiunii nu este disponibilă momentan.');
   if (!payload?.authorized || !payload.user?.discordId) return null;
   const user = payload.user;
   localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({version:AUTH_SCHEMA_VERSION,user,expiresAt:Date.now()+AUTH_TTL}));
@@ -4942,15 +4942,15 @@ async function startSession(){
     const user=await readConfirmedUser();
     if(user) return enterApp(user);
     localStorage.removeItem(AUTH_STORAGE_KEY); throw new Error('not-authorized');
-  }catch(error){appShell.classList.remove('ready');const message=error.message==='not-authorized'?'ConecteazÄƒ-te cu Discord pentru a verifica accesul.':error.message;showAuthError(message)}
+  }catch(error){appShell.classList.remove('ready');const message=error.message==='not-authorized'?'Conectează-te cu Discord pentru a verifica accesul.':error.message;showAuthError(message)}
 }
 const discordLoginBtn = document.querySelector('#discord-login');
 if (discordLoginBtn) {
   if (DEV_LOGIN_ENABLED) {
-    document.querySelector('.auth-card h1').textContent = 'IntrÄƒ pe site';
-    document.querySelector('.auth-copy').textContent = 'AcceseazÄƒ site-ul fÄƒrÄƒ conectare Discord.';
+    document.querySelector('.auth-card h1').textContent = 'Intră pe site';
+    document.querySelector('.auth-copy').textContent = 'Accesează site-ul fără conectare Discord.';
     document.querySelector('.auth-note').hidden = true;
-    discordLoginBtn.innerHTML = 'IntrÄƒ pe site <span>â†’</span>';
+    discordLoginBtn.innerHTML = 'Intră pe site <span>→</span>';
     discordLoginBtn.onclick = () => enterApp({ ...DEV_LOGIN_USER });
   } else {
     discordLoginBtn.onclick = () => { window.location.href = LOGIN_ENDPOINT; };
@@ -4969,7 +4969,7 @@ function clearLocalSession() {
     }
     localStorage.setItem(PRESENCE_KEY, JSON.stringify(presence));
   } catch (error) {
-    console.error('Sesiunea localÄƒ nu a putut fi È™tearsÄƒ:', error);
+    console.error('Sesiunea locală nu a putut fi ștearsă:', error);
   }
 }
 function signOutOfSite() {
@@ -4999,7 +4999,7 @@ var imageViewerClose = document.querySelector('#image-viewer-close');
 function openImageViewer(src, alt) {
   if (!imageViewer || !imageViewerImage || !src) return;
   imageViewerImage.src = src;
-  imageViewerImage.alt = alt || 'Imagine mÄƒritÄƒ';
+  imageViewerImage.alt = alt || 'Imagine mărită';
   imageViewer.hidden = false;
   document.body.classList.add('image-viewer-open');
 }
