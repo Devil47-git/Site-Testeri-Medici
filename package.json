@@ -7,7 +7,7 @@
     "node": "22.x"
   },
   "scripts": {
-    "test": "node --test --experimental-modules"
+    "test": "node --test --experimental-modules",
     "start": "node --env-file-if-exists=.env server.js"
   },
   "dependencies": {
