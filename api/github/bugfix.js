@@ -60,7 +60,7 @@ export function resolvedCommitDrafts(payload) {
       details: detailLines.join('\n').trim().slice(0, 1000),
       author: String(commit.author?.name || commit.author?.username || payload?.pusher?.name || 'Necunoscut').slice(0, 100),
       pushedBy: String(payload?.pusher?.name || commit.author?.username || commit.author?.name || 'Necunoscut').slice(0, 100),
-      url: String(commit.url || '').slice(0, 500),
+      url: '',
       receivedAt: new Date().toISOString(),
       status: 'pending'
     };
@@ -93,7 +93,7 @@ async function postAutomaticResolvedCommit(draft) {
     details: '',
     author: bugFixDisplayName(draft.author),
     pushedBy: bugFixDisplayName(draft.pushedBy || draft.author),
-    url: draft.url
+    url: ''
   });
   const response = await fetch(webhook, {
     method: 'POST',
@@ -258,13 +258,12 @@ export default async function handler(req, res) {
 
     const title = String(body.title || draft.title || '').trim().slice(0, 120);
     const details = String(body.details || draft.details || '').trim().slice(0, 1000);
-    const url = String(body.url || draft.url || '').trim().slice(0, 500);
     if (!title) return json(res, 400, { error: 'Bug Fixer title is required' });
     const webhook = webhookUrl();
     if (!webhook) return json(res, 503, { error: 'DISCORD_HOSPITAL_CHAT_WEBHOOK is missing or invalid' });
 
     const pushedBy = bugFixDisplayName(requester[3] || 'Unknown');
-    const embed = bugFixEmbed({ title, details, author: bugFixDisplayName(draft.author), pushedBy, url });
+    const embed = bugFixEmbed({ title, details, author: bugFixDisplayName(draft.author), pushedBy });
     const response = await fetch(webhook, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
