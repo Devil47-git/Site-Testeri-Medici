@@ -10,6 +10,7 @@ import { isLeadership, gradeGroupFor, catalog, automaticCoreTestsForMember, acce
 import { readTestDefinitions, writeTestDefinitions } from './lib/test-definitions-store.js';
 import { authenticatedDiscordId, setAuthCookie as setSignedAuthCookie, clearAuthCookie } from './lib/auth-session.js';
 import { publicUserForDiscordId } from './lib/public-user.js';
+import { wrapExpressResponse } from './lib/http.js';
 
 const PORT = Number(process.env.PORT || 3000);
 const ROOT = process.cwd();
@@ -77,16 +78,65 @@ function applyRateLimit(req, res, action, limit, windowMs) {
   return true;
 }
 async function readRawBody(req, limit = MAX_BODY_BYTES) {
-  let size = 0;
-  let body = '';
-  let overflow = false;
-  for await (const chunk of req) {
-    size += chunk.length;
-    if (size > limit) { overflow = true; continue; }
-    body += chunk;
-  }
-  if (overflow) { const error = new Error('Payload prea mare'); error.statusCode = 413; throw error; }
-  return body;
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    let body = '';
+    let settled = false;
+
+    const onData = chunk => {
+      size += chunk.length;
+      if (size > limit) {
+        cleanup();
+        settled = true;
+        // Resume stream to drain remaining chunks so the TCP socket is cleanly consumed
+        req.resume();
+        const error = new Error('Payload prea mare');
+        error.statusCode = 413;
+        reject(error);
+        return;
+      }
+      body += chunk;
+    };
+
+    const onEnd = () => {
+      if (settled) return;
+      cleanup();
+      settled = true;
+      resolve(body);
+    };
+
+    const onClose = () => {
+      if (settled) return;
+      cleanup();
+      settled = true;
+      if (!req.complete) {
+        const error = new Error('Client connection closed prematurely');
+        error.statusCode = 499;
+        reject(error);
+      } else {
+        resolve(body);
+      }
+    };
+
+    const onError = err => {
+      if (settled) return;
+      cleanup();
+      settled = true;
+      reject(err);
+    };
+
+    const cleanup = () => {
+      req.removeListener('data', onData);
+      req.removeListener('end', onEnd);
+      req.removeListener('close', onClose);
+      req.removeListener('error', onError);
+    };
+
+    req.on('data', onData);
+    req.on('end', onEnd);
+    req.on('close', onClose);
+    req.on('error', onError);
+  });
 }
 async function readJsonBody(req, limit = MAX_BODY_BYTES) {
   const body = await readRawBody(req, limit);
@@ -114,25 +164,77 @@ async function exchangeDiscord(code) {
   if (!token.access_token) throw new Error('Discord token exchange failed');
   return fetch(`${DISCORD_API_BASE}/users/@me`, { headers: { Authorization: `Bearer ${token.access_token}` } }).then(r => r.json());
 }
+async function handleDiscordExchange(req, res) {
+  if (!applyRateLimit(req, res, 'discord-auth', 10, 60 * 1000)) return;
+  let payload;
+  try {
+    payload = await readJsonBody(req);
+  } catch (e) {
+    return json(res, e.statusCode || 400, { error: 'Invalid request body' });
+  }
+  if (typeof payload.code !== 'string' || !payload.code.trim()) {
+    return json(res, 400, { error: 'No code provided' });
+  }
+  try {
+    const discord = await exchangeDiscord(payload.code.trim());
+    const member = await sheetMember(discord.id);
+    if (!member) return json(res, 404, { error: 'not_found' });
+    return json(res, 200, {
+      success: true,
+      user: { ...member, discordUsername: discord.username, avatar: discord.avatar || null }
+    });
+  } catch (error) {
+    console.error('Discord authentication failed:', error);
+    return json(res, 502, { error: 'Discord authentication failed' });
+  }
+}
+
+async function handleOAuthLogin(req, res) {
+  if (!process.env.DISCORD_CLIENT_ID || !process.env.DISCORD_REDIRECT_URI) {
+    return json(res, 500, { error: 'Discord OAuth is not configured' });
+  }
+  if (!applyRateLimit(req, res, 'discord-login', 20, 60 * 1000)) return;
+  const now = Date.now();
+  for (const [key, expires] of oauthState) {
+    if (expires < now) oauthState.delete(key);
+  }
+  while (oauthState.size >= 500) {
+    oauthState.delete(oauthState.keys().next().value);
+  }
+  const state = crypto.randomBytes(24).toString('hex');
+  oauthState.set(state, now + 300000);
+  const target = `https://discord.com/oauth2/authorize?client_id=${encodeURIComponent(process.env.DISCORD_CLIENT_ID)}&response_type=code&redirect_uri=${encodeURIComponent(process.env.DISCORD_REDIRECT_URI)}&scope=identify&state=${state}`;
+  return redirect(res, target);
+}
+
+async function handleOAuthCallback(req, res, url) {
+  const state = url.searchParams.get('state');
+  if (!oauthState.has(state) || oauthState.get(state) < Date.now()) {
+    return json(res, 400, { error: 'Invalid OAuth state' });
+  }
+  oauthState.delete(state);
+  const code = url.searchParams.get('code');
+  if (!code || !code.trim()) return redirect(res, '/?access=denied');
+  try {
+    const discord = await exchangeDiscord(code.trim());
+    const member = await sheetMember(discord.id);
+    if (!member) return redirect(res, '/?access=denied');
+    setSessionCookie(res, member.discordId);
+    return redirect(res, '/');
+  } catch (e) {
+    return redirect(res, '/?access=error');
+  }
+}
+
 async function handleAuth(req, res, url) {
+  if (url.pathname === '/api/auth/discord' && req.method === 'POST') {
+    return handleDiscordExchange(req, res);
+  }
   if (url.pathname === '/api/auth/login' || url.pathname === '/api/auth/discord') {
-    if (req.method === 'POST' && url.pathname === '/api/auth/discord') {
-      if (!applyRateLimit(req, res, 'discord-auth', 10, 60 * 1000)) return;
-      let payload; try { payload = await readJsonBody(req); } catch (e) { return json(res, e.statusCode || 400, { error: 'Invalid request body' }); }
-      if (typeof payload.code !== 'string' || !payload.code.trim()) return json(res, 400, { error: 'No code provided' });
-      try { const discord = await exchangeDiscord(payload.code.trim()); const member = await sheetMember(discord.id); if (!member) return json(res, 404, { error: 'not_found' }); return json(res, 200, { success: true, user: { ...member, discordUsername: discord.username, avatar: discord.avatar || null } }); } catch (error) { console.error('Discord authentication failed:', error); return json(res, 502, { error: 'Discord authentication failed' }); }
-    }
-    if (!process.env.DISCORD_CLIENT_ID || !process.env.DISCORD_REDIRECT_URI) return json(res, 500, { error: 'Discord OAuth is not configured' });
-    if (!applyRateLimit(req, res, 'discord-login', 20, 60 * 1000)) return;
-    const now = Date.now(); for (const [key, expires] of oauthState) { if (expires < now) oauthState.delete(key); } while (oauthState.size >= 500) oauthState.delete(oauthState.keys().next().value);
-    const state = crypto.randomBytes(24).toString('hex'); oauthState.set(state, now + 300000);
-    const target = `https://discord.com/oauth2/authorize?client_id=${encodeURIComponent(process.env.DISCORD_CLIENT_ID)}&response_type=code&redirect_uri=${encodeURIComponent(process.env.DISCORD_REDIRECT_URI)}&scope=identify&state=${state}`;
-    return redirect(res, target);
+    return handleOAuthLogin(req, res);
   }
   if (url.pathname === '/api/auth/callback') {
-    const state = url.searchParams.get('state'); if (!oauthState.has(state) || oauthState.get(state) < Date.now()) return json(res, 400, { error: 'Invalid OAuth state' }); oauthState.delete(state);
-    const code = url.searchParams.get('code'); if (!code || !code.trim()) return redirect(res, '/?access=denied');
-    try { const discord = await exchangeDiscord(code.trim()); const member = await sheetMember(discord.id); if (!member) return redirect(res, '/?access=denied'); setSessionCookie(res, member.discordId); return redirect(res, '/'); } catch (e) { return redirect(res, '/?access=error'); }
+    return handleOAuthCallback(req, res, url);
   }
 }
 
@@ -249,8 +351,7 @@ async function handleBugFix(req, res, url) {
   } catch {
     return json(res, 400, { error: 'Date invalide' });
   }
-  res.status = code => { res.statusCode = code; return res; };
-  res.json = data => { if (!res.headersSent) res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(data)); return res; };
+  wrapExpressResponse(res);
   try {
     return await (await import('./api/github/bugfix.js')).default(req, res);
   } catch (error) {
@@ -269,8 +370,7 @@ async function handleAccess(req, res, url) {
     if (typeof handler !== 'function') return json(res, 404, { error: 'Not found' });
     try { req.body = await readJsonBody(req); } catch (e) { if (e.statusCode) return json(res, e.statusCode, { error: e.message }); req.body = {}; }
     req.query = Object.fromEntries(url.searchParams);
-    res.status = code => { res.statusCode = code; return res; };
-    res.json = data => { if (!res.headersSent) res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(data)); return res; };
+    wrapExpressResponse(res);
     return handler(req, res);
   }
   return json(res, 404, { error: 'Not found' });

@@ -106,7 +106,6 @@ export default async function handler(req, res) {
     if (!requester) return json(res, 403, { error: 'Requester is not a department member' });
     const requesterCallsign = callsignNumber(requester[2]);
     if (requesterCallsign < 1 || requesterCallsign > LEADERSHIP_MAX) return json(res, 403, { error: 'Only callsigns 001-020 can manage grants' });
-    if (req.body?.individualRemoval === true && !(requesterCallsign >= 1 && requesterCallsign <= LEADERSHIP_MAX)) return json(res, 403, { error: 'Individual test removal requires a leadership callsign between 001 and 020' });
     const grants = await readGrants(sheets);
     const targetId = typeof req.body?.targetDiscordId === 'string' ? req.body.targetDiscordId.trim() : '';
     const targetCallsign = typeof req.body?.callsign === 'string' ? req.body.callsign.trim() : '';
