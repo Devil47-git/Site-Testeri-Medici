@@ -1625,6 +1625,13 @@ function renderAttendanceProfilePanel(member, { loaded = false } = {}) {
   const memberLoaded = Object.hasOwn(activityWeeksByDiscordId, member.discordId) || Array.isArray(member.attendanceWeeks);
   const today = attendanceDateKey(Date.now());
   const attendanceWeek = attendanceWeekData(today, attendanceEntriesFor(member));
+  const recentEntries = [...attendanceEntriesFor(member)].sort((first, second) => Number(second.start) - Number(first.start)).slice(0, 30);
+  const recentRows = recentEntries.map(entry => {
+    const date = new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(Number(entry.start)));
+    const duration = entry.canceled ? 'Anulat' : entry.end ? attendanceFormatMinutes(attendanceMinutes(entry)) : 'În desfășurare';
+    const clockOut = entry.canceled ? 'Anulat' : entry.end ? attendanceTime(entry.end) : 'În desfășurare';
+    return `<tr><td>${date}</td><td>${attendanceTypeLabel(attendanceTypeForEntry(entry))}</td><td>${attendanceTime(entry.start)}</td><td>${clockOut}${entry.autoClosed ? ' · Închis automat' : ''}</td><td>${duration}</td></tr>`;
+  }).join('');
   const weekCards = weeks.map(week => `<article class="attendance-week-card"><strong>${escapeHtml(week.label)}</strong><span>${escapeHtml(week.value)}</span></article>`).join('');
   const stateMessage = activityLoadError
     ? `Pontajele nu au putut fi încărcate: ${activityLoadError}`
@@ -1634,7 +1641,10 @@ function renderAttendanceProfilePanel(member, { loaded = false } = {}) {
   const syncMessage = attendanceSyncError && member.discordId === currentUser?.discordId
     ? `<p class="attendance-profile-status attendance-profile-error" role="status" aria-live="polite">${escapeHtml(attendanceSyncError)}</p>`
     : '';
-  return `<section class="panel attendance-profile-panel"><div class="panel-head"><div><p class="eyebrow">EVIDENȚA ACTIVITĂȚII</p><h2>Pontaje săptămânale</h2><p class="muted">${attendanceWeekLabel(attendanceWeek.start, attendanceAddDays(attendanceWeek.start, 6))}</p></div><div class="attendance-profile-total"><span>Total săptămâna curentă</span><strong>${attendanceWeek.total}m</strong></div></div>${syncMessage}${attendanceChartHtml(attendanceWeek, 'Pontaj săptămânal', member.attendanceMinimumMinutes)}<div class="attendance-sheet-summary"><h3>Valori din documentul departamentului</h3>${stateMessage ? `<p class="attendance-profile-status muted" role="status" aria-live="polite">${escapeHtml(stateMessage)}</p>` : ''}<div class="attendance-week-grid">${weekCards}</div></div></section>`;
+  const recentState = !loaded
+    ? 'Se încarcă ultimele pontaje...'
+    : recentRows ? '' : 'Nu există pontaje înregistrate.';
+  return `<section class="panel attendance-profile-panel"><div class="panel-head"><div><p class="eyebrow">EVIDENȚA ACTIVITĂȚII</p><h2>Pontaje săptămânale</h2><p class="muted">${attendanceWeekLabel(attendanceWeek.start, attendanceAddDays(attendanceWeek.start, 6))}</p></div><div class="attendance-profile-total"><span>Total săptămâna curentă</span><strong>${attendanceWeek.total}m</strong></div></div>${syncMessage}${attendanceChartHtml(attendanceWeek, 'Pontaj săptămânal', member.attendanceMinimumMinutes)}<div class="attendance-sheet-summary"><h3>Valori din documentul departamentului</h3>${stateMessage ? `<p class="attendance-profile-status muted" role="status" aria-live="polite">${escapeHtml(stateMessage)}</p>` : ''}<div class="attendance-week-grid">${weekCards}</div></div><div class="attendance-history attendance-profile-recent"><div class="panel-head"><div><p class="eyebrow">ULTIMELE 30 DE PONTAJE</p><h3>Evidența ultimelor pontaje făcute</h3></div></div><div class="attendance-recent-table-wrap"><table class="attendance-recent-table"><thead><tr><th>DATA</th><th>TIP</th><th>CLOCK-IN</th><th>CLOCK-OUT</th><th>DURATĂ</th></tr></thead><tbody>${recentRows || `<tr><td colspan="5" class="attendance-recent-empty">${escapeHtml(recentState)}</td></tr>`}</tbody></table></div></div></section>`;
 }
 function attendanceTimerCard(type, label, entries, controlsDisabled, startAllowed) {
   const matchingEntries = entries.filter(entry => attendanceTypeForEntry(entry) === type);

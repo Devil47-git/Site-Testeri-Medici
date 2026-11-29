@@ -276,6 +276,8 @@ test('member profiles and activity table show weekly values from the department 
   assert.match(directorySource, /attendanceMember = members\.find\(row => String\(row\[19\] \|\| ''\)\.trim\(\) === requesterId\)/);
   assert.match(source, /function attendanceChartHtml\(week, title = 'Pontaj săptămânal', targetMinutes = 120\)/);
   assert.match(source, /ULTIMELE 30 DE PONTAJE/);
+  assert.match(source, /const recentEntries = \[\.\.\.attendanceEntriesFor\(member\)\]/);
+  assert.match(source, /attendance-profile-recent/);
   assert.match(source, /attendance-chart-total/);
   const attendanceApi = readFileSync(join(here, '..', 'api', 'access', 'attendance.js'), 'utf8');
   assert.match(attendanceApi, /req\.query\?\.view === 'own'/);
