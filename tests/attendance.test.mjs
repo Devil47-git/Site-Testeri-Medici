@@ -17,6 +17,7 @@ const row = (callsign, name, discordId, rank = '', functions = '') => {
   member[3] = name;
   member[4] = rank;
   member[10] = functions;
+  member[8] = '02.11.2026';
   member[9] = '01.02.2024';
   member[19] = discordId;
   return member;
@@ -543,10 +544,16 @@ test('every department member can read only their own weekly attendance values f
   assert.equal(hr.payload.members[0].discordId, 'hr-id');
 });
 
-test('department directory reads member entry dates from column J', async () => {
+test('department directory reads last-up and entry dates from columns I and J', async () => {
   const response = await callDirectory('leadership-id', 'members');
   assert.equal(response.statusCode, 200);
-  assert.equal(response.payload.members.find(member => member.discordId === 'member-id').joinedAt, '01.02.2024');
+  const member = response.payload.members.find(item => item.discordId === 'member-id');
+  assert.equal(member.lastUp, '02.11.2026');
+  assert.equal(member.joinedAt, '01.02.2024');
+
+  sheetRows[2][8] = 'updated in document';
+  const refreshed = await callDirectory('leadership-id', 'members');
+  assert.equal(refreshed.payload.members.find(item => item.discordId === 'member-id').lastUp, 'updated in document');
 });
 
 test('members directory excludes header rows without a valid callsign', async () => {

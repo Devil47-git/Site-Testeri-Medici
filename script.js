@@ -7,7 +7,7 @@
  * @property {string} [updatedAt]
  * @property {number} [lastSeen]
  *
- * @typedef {Grant & { csNum?: number|string, isTester?: boolean, isLeadership?: boolean, isConducere?: boolean, canManageAttendance?: boolean, functions?: string, functionIds?: string[], joinedAt?: string, accessLevel?: string, allowedTests?: string[], eligibleSpecializations?: string[], rank?: string, lastName?: string }} Member
+ * @typedef {Grant & { csNum?: number|string, isTester?: boolean, isLeadership?: boolean, isConducere?: boolean, canManageAttendance?: boolean, functions?: string, functionIds?: string[], joinedAt?: string, lastUp?: string, accessLevel?: string, allowedTests?: string[], eligibleSpecializations?: string[], rank?: string, lastName?: string }} Member
  *
  * @typedef {Object} TestDefinition
  * @property {string} name
@@ -1090,7 +1090,9 @@ function memberCardHtml(member) {
   const editAction = hasLeadershipCallsign(currentUser) && member.discordId
     ? `<button class="outline member-functions-edit" type="button" data-member-functions="${escapeHtml(member.discordId)}">＋ Editează</button>`
     : '';
-  return `<article class="member-room-card"><div class="member-room-identity">${avatarFor(member)}<div class="member-room-name-line"><span class="member-room-callsign">${escapeHtml(normalizeCallsign(member.callsign) || '—')}</span><strong>${escapeHtml(memberNameFor(member))}</strong></div></div><div class="member-room-functions"><div class="member-room-function-content"><div class="member-function-badges">${memberFunctionBadges(member)}</div>${editAction}</div></div></article>`;
+  const lastUp = String(member.lastUp || '').trim() || '—';
+  const joinedAt = String(member.joinedAt || '').trim() || '—';
+  return `<article class="member-room-card"><div class="member-room-identity">${avatarFor(member)}<div class="member-room-name-line"><span class="member-room-callsign">${escapeHtml(normalizeCallsign(member.callsign) || '—')}</span><strong>${escapeHtml(memberNameFor(member))}</strong></div></div><div class="member-room-detail member-room-status"><span>STATUS</span>${memberStatusHtml(member)}</div><div class="member-room-detail"><span>ULTIMUL UP</span><strong>${escapeHtml(lastUp)}</strong></div><div class="member-room-detail"><span>DATA INTRARE</span><strong>${escapeHtml(joinedAt)}</strong></div><div class="member-room-functions"><div class="member-room-function-content"><div class="member-function-badges">${memberFunctionBadges(member)}</div>${editAction}</div></div></article>`;
 }
 const MEMBER_GRADE_ORDER = ['Director General', 'Director Adjunct', 'Medic Inspector', 'Medic Chirurg', 'Medic Primar', 'Medic Specialist', 'Medic Rezident', 'Medic Stagiar', 'Asistent Medical', 'Brancardier'];
 function memberGradeLabel(member) { return String(member?.rank || '').trim() || String(member?.gradeGroup || '').trim() || 'Grad neprecizat'; }

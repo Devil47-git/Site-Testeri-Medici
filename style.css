@@ -715,13 +715,16 @@ body.dark-mode .nav-item.active{box-shadow:inset 2px 0 var(--purple)}
 @media(max-width:600px){.member-room-panel{padding:16px}.member-room-card{grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:13px}.member-room-identity{grid-column:1/-1;padding-bottom:10px;border-bottom:1px solid var(--line)}.member-room-functions{grid-column:1/-1}.member-functions-edit{grid-column:1/-1}.member-function-options{grid-template-columns:1fr}.member-room-message{align-items:flex-start;flex-direction:column}}
 .member-room-cards{gap:14px}
 .member-grade-list{gap:6px}
-.member-room-card{grid-template-columns:minmax(210px,.9fr) minmax(0,1.9fr);gap:12px;padding:10px 12px}
+.member-room-card{grid-template-columns:minmax(190px,1.1fr) minmax(90px,.55fr) minmax(110px,.65fr) minmax(110px,.65fr) minmax(220px,1.5fr) auto;gap:12px;padding:10px 12px}
 .member-room-identity{gap:9px}
 .member-room-name-line{gap:8px}
 .member-room-callsign{font-size:13px!important}
 .member-room-identity strong,.member-room-detail strong{font-size:13px}
 .member-room-detail,.member-room-functions{gap:5px}
 .member-room-functions{align-content:center}
+.member-room-detail{align-content:center}
+.member-room-detail>span{font-size:9px}
+.member-room-status .status{font-size:11px;font-weight:800}
 .member-room-function-content{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .member-function-badges{gap:5px}
 .member-function-badge{min-height:25px;padding:4px 8px;font-size:13px}
@@ -735,8 +738,8 @@ body.dark-mode .nav-item.active{box-shadow:inset 2px 0 var(--purple)}
 .attendance-timer-card .attendance-actions{gap:7px;margin-top:12px}
 .attendance-timer-card .attendance-actions button{min-width:0;flex:1;padding:9px 10px;font-size:12px}
 .attendance-timer-card .attendance-status{font-size:11px}
-@media(max-width:900px){.member-room-card{grid-template-columns:minmax(0,1fr) auto;gap:10px 14px}.member-room-detail{justify-self:end}.member-room-functions{grid-column:1/-1}}
-@media(max-width:600px){.member-room-card{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px}.member-room-identity{grid-column:1/-1;padding-bottom:8px}.member-room-detail{justify-self:start}.member-room-functions{grid-column:1/-1}.attendance-timers-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.attendance-timer-regular,.attendance-timer-hr{width:calc((100% - 8px)/2)}.attendance-timer-card{padding:10px}.attendance-timer-card .attendance-actions button{padding:8px 5px;font-size:10px}}
+@media(max-width:1100px){.member-room-card{grid-template-columns:minmax(180px,1.2fr) minmax(90px,.6fr) minmax(100px,.7fr) minmax(100px,.7fr) minmax(180px,1.4fr)}.member-functions-edit{grid-column:1/-1;justify-self:start}}
+@media(max-width:760px){.member-room-card{grid-template-columns:minmax(0,1fr) minmax(105px,.7fr);gap:10px;padding:12px}.member-room-identity{grid-column:1/-1;padding-bottom:8px;border-bottom:1px solid var(--line)}.member-room-status{grid-column:1/-1}.member-room-detail{justify-self:start}.member-room-functions{grid-column:1/-1}.member-functions-edit{grid-column:1/-1}.attendance-timers-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.attendance-timer-regular,.attendance-timer-hr{width:calc((100% - 8px)/2)}.attendance-timer-card{padding:10px}.attendance-timer-card .attendance-actions button{padding:8px 5px;font-size:10px}}
 .guide-panel{max-width:none;width:100%;margin:0 auto;padding:24px;background:linear-gradient(145deg,#07152f,#0c1e3d 58%,#10152d);border-color:#284a7b;box-shadow:0 12px 30px rgba(4,13,35,.28)}
 .guide-panel>.panel-head{align-items:center;margin-bottom:16px}
 .guide-panel>.panel-head h2{color:#f4f7ff}
@@ -1273,6 +1276,7 @@ body.dark-mode .brand-with-logo small::before{width:15px;height:1px;background:l
 .activity-panel .activity-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 
 .activity-panel .activity-member-link{gap:12px}
+.activity-panel .activity-member-link{justify-content:center}
 .activity-panel .activity-member-link>span{display:flex;flex-direction:column;justify-content:center;min-height:38px;min-width:0}
 .activity-panel .activity-member-link strong{margin-top:3px;font:700 13px 'Space Grotesk';color:#fff;letter-spacing:.2px}
 .activity-panel .activity-member-link small{display:flex;align-items:center;gap:8px;margin:0}
