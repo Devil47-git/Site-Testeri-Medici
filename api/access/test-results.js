@@ -9,7 +9,7 @@ import { cooldownIsActive, failedTestCooldownExpiry, parseCooldownS } from '../.
 import { SupabaseKV } from '../../lib/storage/supabase-kv.js';
 import { functionsForDepartmentRow, readFunctionOverrides } from '../../lib/access/function-overrides.js';
 import { addBonusEntries, BONUS_TEST_NAMES, clearBonusEntries, importLegacyBonusEntries, listBonusEntries } from '../../lib/access/bonus-store.js';
-import { LIFETIME_HISTORY_HEADER, lifetimeRowForNewResult, lifetimeRowsToAppend, lifetimeTestCounts, specialtyResultWasDelivered } from '../../lib/access/lifetime-test-history.js';
+import { LIFETIME_HISTORY_HEADER, isOnOrAfterTestCountReset, lifetimeRowForNewResult, lifetimeRowsToAppend, lifetimeTestCounts, specialtyResultWasDelivered } from '../../lib/access/lifetime-test-history.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
 const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:T400';
@@ -17,6 +17,7 @@ const GRANTS_RANGE = process.env.GOOGLE_GRANTS_RANGE || 'GRANTS!A1:F';
 const RESULTS_RANGE = `${(process.env.GOOGLE_TEST_RESULTS_RANGE || 'TEST_HISTORY!A1:I').split('!')[0]}!A1:I`;
 const LIFETIME_RANGE = `${(process.env.GOOGLE_TEST_LIFETIME_RANGE || 'TEST_LIFETIME!A1:I').split('!')[0]}!A1:I`;
 const MEDICAL_CERTIFICATES_RANGE = process.env.GOOGLE_MEDICAL_CERTIFICATES_RANGE || 'MEDICAL_CERTIFICATES!A1:K';
+const TEST_COUNT_STATE_SHEET = 'TEST_COUNT_STATE';
 const RESULTS_HEADER = ['discordId', 'callsign', 'testName', 'result', 'createdAt', 'candidateCallsign', 'candidateName', 'eventId', 'notificationSent'];
 const MEDICAL_CERTIFICATES_HEADER = ['number', 'testerDiscordId', 'testerName', 'candidateId', 'lastName', 'firstName', 'phone', 'hoursAccount', 'hoursCharacter', 'result', 'createdAt'];
 const MEDICAL_CERTIFICATE_START_NUMBER = 7030;
@@ -90,6 +91,58 @@ async function ensureResultsSheet(sheets) { return ensureSheet(sheets, sheetTitl
 async function readValues(sheets, range) {
   const result = await sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range });
   return Array.isArray(result.data.values) ? result.data.values : [];
+}
+
+async function ensureTestCountResetRow(sheets) {
+  await ensureSheet(sheets, TEST_COUNT_STATE_SHEET);
+  const range = `${TEST_COUNT_STATE_SHEET}!A1:B`;
+  const rows = await readValues(sheets, range);
+  if (!rows.length) {
+    await sheets.spreadsheets.values.update({
+      spreadsheetId: SHEET_ID,
+      range: `${TEST_COUNT_STATE_SHEET}!A1:B2`,
+      valueInputOption: 'RAW',
+      requestBody: { values: [['key', 'value'], ['resetAt', '']] }
+    });
+    return 2;
+  }
+  if (rows[0]?.[0] !== 'key' || rows[0]?.[1] !== 'value') {
+    await sheets.spreadsheets.values.update({
+      spreadsheetId: SHEET_ID,
+      range: `${TEST_COUNT_STATE_SHEET}!A1:B1`,
+      valueInputOption: 'RAW',
+      requestBody: { values: [['key', 'value']] }
+    });
+    rows[0] = ['key', 'value'];
+  }
+  const resetIndex = rows.findIndex((row, index) => index > 0 && row[0] === 'resetAt');
+  if (resetIndex >= 1) return resetIndex + 1;
+  const rowNumber = rows.length + 1;
+  await sheets.spreadsheets.values.update({
+    spreadsheetId: SHEET_ID,
+    range: `${TEST_COUNT_STATE_SHEET}!A${rowNumber}:B${rowNumber}`,
+    valueInputOption: 'RAW',
+    requestBody: { values: [['resetAt', '']] }
+  });
+  return rowNumber;
+}
+
+async function testCountResetAt(sheets) {
+  const rowNumber = await ensureTestCountResetRow(sheets);
+  const rows = await readValues(sheets, `${TEST_COUNT_STATE_SHEET}!B${rowNumber}`);
+  const resetAt = String(rows[0]?.[0] || '').trim();
+  if (resetAt && !Number.isFinite(Date.parse(resetAt))) throw new Error('Stored test-count reset timestamp is invalid.');
+  return resetAt;
+}
+
+async function setTestCountResetAt(sheets, resetAt) {
+  const rowNumber = await ensureTestCountResetRow(sheets);
+  await sheets.spreadsheets.values.update({
+    spreadsheetId: SHEET_ID,
+    range: `${TEST_COUNT_STATE_SHEET}!B${rowNumber}`,
+    valueInputOption: 'RAW',
+    requestBody: { values: [[resetAt]] }
+  });
 }
 
 async function ensureResultsHeader(sheets) {
@@ -521,6 +574,8 @@ export default async function handler(req, res) {
       }
       if (req.body?.action === 'reset-counts') {
         if (!canResetTestCounts(member)) return json(res, 403, { error: 'Resetarea testelor este rezervată conducerii cu callsign între 001 și 020' });
+        const resetAt = new Date().toISOString();
+        await setTestCountResetAt(sheets, resetAt);
         if (bonusRedis.isConfigured) await clearBonusEntries(bonusRedis);
         const rows = await ensureResultsHeader(sheets);
         const title = sheetTitle().replace(/'/g, "''");
@@ -669,11 +724,12 @@ export default async function handler(req, res) {
 
     const rows = await ensureResultsHeader(sheets);
     const lifetimeRows = await syncLifetimeHistory(sheets, rows.slice(1));
+    const resetAt = await testCountResetAt(sheets);
     const counts = new Map();
     for (const row of rows.slice(1)) {
       const id = String(row[0] || '').trim();
       const testName = String(row[2] || '').trim();
-      if (!id || !catalog.includes(testName) || !specialtyResultWasDelivered(testName, row[8])) continue;
+      if (!id || !catalog.includes(testName) || !specialtyResultWasDelivered(testName, row[8]) || !isOnOrAfterTestCountReset(row[4], resetAt)) continue;
       const key = `${id}\u0000${testName}`;
       const count = counts.get(key) || { discordId: id, callsign: String(row[1] || '').trim(), testName, count: 0 };
       count.count += 1;
@@ -681,8 +737,8 @@ export default async function handler(req, res) {
     }
     const certificateRows = await ensureMedicalCertificatesSheet(sheets);
     const canViewAllCounts = canResetTestCounts(member);
-    const allCounts = withMedicalCertificateCounts([...counts.values()], certificateRows);
-    const allProcessedCounts = withMedicalCertificateCounts(lifetimeTestCounts(lifetimeRows), certificateRows);
+    const allCounts = withMedicalCertificateCounts([...counts.values()], certificateRows, resetAt);
+    const allProcessedCounts = withMedicalCertificateCounts(lifetimeTestCounts(lifetimeRows, resetAt), certificateRows, resetAt);
     const visibleCounts = canViewAllCounts ? allCounts : allCounts.filter(item => item.discordId === discordId);
     const visibleProcessedCounts = canViewAllCounts
       ? allProcessedCounts
@@ -710,13 +766,13 @@ export function medicalCertificateNumberForRow(rowNumber, existingRows = [MEDICA
   return number <= MEDICAL_CERTIFICATE_MAX_NUMBER ? number : null;
 }
 
-export function withMedicalCertificateCounts(testCounts, certificateRows) {
+export function withMedicalCertificateCounts(testCounts, certificateRows, resetAt = '') {
   const certificateCounts = new Map();
   const seenNumbers = new Set();
   for (const row of (certificateRows || []).slice(1)) {
     const number = String(row?.[0] || '').trim();
     const discordId = String(row?.[1] || '').trim();
-    if (!/^\d+$/.test(number) || !discordId || seenNumbers.has(number)) continue;
+    if (!/^\d+$/.test(number) || !discordId || seenNumbers.has(number) || !isOnOrAfterTestCountReset(row?.[10], resetAt)) continue;
     seenNumbers.add(number);
     const count = certificateCounts.get(discordId) || {
       discordId,

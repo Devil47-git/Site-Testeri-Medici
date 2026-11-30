@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   LEGACY_IMPORT_EVENT_ID,
   LIFETIME_HISTORY_HEADER,
+  isOnOrAfterTestCountReset,
   lifetimeRowFromHistory,
   lifetimeRowsToAppend,
   lifetimeTestCounts,
@@ -42,6 +43,19 @@ test('specialty test counts require a successful Discord delivery when delivery 
     ['Test MOTO', 1],
     ['Test admitere', 1]
   ]);
+});
+
+test('lifetime counts reset to zero before the saved reset timestamp', () => {
+  const resetAt = '2026-11-30T18:00:00.000Z';
+  const rows = [
+    LIFETIME_HISTORY_HEADER,
+    ['before-reset', 'tester-1', '105', 'Test SMULS', 'Admis', '2026-11-30T17:59:59.000Z', '', '', 'sent'],
+    ['after-reset', 'tester-1', '105', 'Test SMULS', 'Admis', '2026-11-30T18:00:01.000Z', '', '', 'sent']
+  ];
+  assert.equal(isOnOrAfterTestCountReset('2026-11-30T17:59:59.000Z', resetAt), false);
+  assert.equal(isOnOrAfterTestCountReset('2026-11-30T18:00:01.000Z', resetAt), true);
+  assert.deepEqual(lifetimeTestCounts(rows, resetAt).map(({ count }) => count), [1]);
+  assert.deepEqual(lifetimeTestCounts(rows, '2026-11-30T18:01:00.000Z'), []);
 });
 
 test('only known test catalog entries are imported and counted', () => {

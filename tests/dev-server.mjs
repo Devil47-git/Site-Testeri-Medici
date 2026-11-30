@@ -35,6 +35,7 @@ const BONUS_TESTS = [
 ];
 const testResults = [];
 const lifetimeTestResults = [];
+let testCountResetAt = '';
 MOCK.find(member => member.discordId === '3').functions = 'H.R. / H.R. AV';
 MOCK.find(member => member.discordId === '7').functions = 'P.R.';
 const attendanceEntriesByMember = Object.fromEntries(MOCK.map(member => [member.discordId, []]));
@@ -212,12 +213,18 @@ http.createServer(async (req, res) => {
       for await (const chunk of req) body += chunk;
       try {
         const payload = JSON.parse(body);
-        if (payload.action === 'reset-counts') { cleared = testResults.length; testResults.length = 0; }
-        else { testResults.push(payload); lifetimeTestResults.push(payload); }
+        if (payload.action === 'reset-counts') { cleared = testResults.length; testResults.length = 0; testCountResetAt = new Date().toISOString(); }
+        else {
+          const result = { ...payload, createdAt: new Date().toISOString() };
+          testResults.push(result);
+          lifetimeTestResults.push(result);
+        }
       } catch {}
     }
-    const counts = testResults.map(result => ({ discordId: result.requesterId, callsign: '001', testName: result.testName, count: testResults.filter(item => item.requesterId === result.requesterId && item.testName === result.testName).length }));
-    const processedCounts = lifetimeTestResults.map(result => ({ discordId: result.requesterId, callsign: '001', testName: result.testName, count: lifetimeTestResults.filter(item => item.requesterId === result.requesterId && item.testName === result.testName).length }));
+    const activeResults = testResults.filter(result => !testCountResetAt || Date.parse(result.createdAt) >= Date.parse(testCountResetAt));
+    const processedResults = lifetimeTestResults.filter(result => !testCountResetAt || Date.parse(result.createdAt) >= Date.parse(testCountResetAt));
+    const counts = activeResults.map(result => ({ discordId: result.requesterId, callsign: '001', testName: result.testName, count: activeResults.filter(item => item.requesterId === result.requesterId && item.testName === result.testName).length }));
+    const processedCounts = processedResults.map(result => ({ discordId: result.requesterId, callsign: '001', testName: result.testName, count: processedResults.filter(item => item.requesterId === result.requesterId && item.testName === result.testName).length }));
     res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ counts, processedCounts, ...(req.method === 'POST' ? { success: true, ...(cleared === null ? { discordNotificationsSent: false, discordNotificationError: 'Serverul demo local nu trimite notificari Discord.' } : { cleared }) } : {}) })); return;
   }
   if (url.pathname === '/api/guide') {

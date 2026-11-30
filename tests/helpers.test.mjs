@@ -1093,7 +1093,10 @@ test('test form ignores concurrent submissions while a result is being saved', (
 test('reset clears active counts without erasing lifetime tester counts', () => {
   const resetHandler = testResultsSource.match(/if \(req\.body\?\.action === 'reset-counts'\) \{[\s\S]*?return json\(res, 200, \{ success: true, cleared:/)?.[0] || '';
   assert.match(resetHandler, /values\.clear\([\s\S]*!A2:I/);
+  assert.match(resetHandler, /setTestCountResetAt\(sheets, resetAt\)/);
   assert.doesNotMatch(resetHandler, /lifetimeTitle|TEST_LIFETIME/);
+  assert.match(testResultsSource, /lifetimeTestCounts\(lifetimeRows, resetAt\)/);
+  assert.match(testResultsSource, /withMedicalCertificateCounts\(\[\.\.\.counts\.values\(\)\], certificateRows, resetAt\)/);
   assert.match(testResultsSource, /processedCounts: visibleProcessedCounts/);
   const devServerSource = readFileSync(join(here, '..', 'tests', 'dev-server.mjs'), 'utf8');
   assert.match(devServerSource, /testResults\.length = 0/);
@@ -1916,6 +1919,18 @@ test('issued certificate counts replace raw test-history counts and deduplicate 
     { discordId: 'roko', callsign: 'M-207', testName: 'Test ALS', count: 3 },
     { discordId: 'roko', callsign: '', testName: 'Adeverință medicală', count: 4 }
   ]);
+});
+
+test('reset timestamp excludes previously issued certificates without deleting their records', () => {
+  const certificates = [
+    ['number', 'testerDiscordId', '', '', '', '', '', '', '', '', 'createdAt'],
+    ['7030', 'roko', '', '', '', '', '', '', '', '', '2026-11-30T17:59:00.000Z'],
+    ['7031', 'roko', '', '', '', '', '', '', '', '', '2026-11-30T18:01:00.000Z']
+  ];
+  assert.deepEqual(withMedicalCertificateCounts([], certificates, '2026-11-30T18:00:00.000Z'), [
+    { discordId: 'roko', callsign: '', testName: 'Adeverință medicală', count: 1 }
+  ]);
+  assert.deepEqual(withMedicalCertificateCounts([], certificates, '2026-11-30T18:02:00.000Z'), []);
 });
 
 test('medical certificate embed includes the requested fields and medical verdict', () => {
