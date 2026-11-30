@@ -2501,6 +2501,8 @@ const ADVENT_MEDICAL_ITEMS = [
 ];
 let adventCalendarData = null;
 let adventCalendarLoading = false;
+let adventCalendarRefreshQueued = false;
+let adventCalendarQueuedLiveOnly = true;
 
 function adventCountdownForDay(year, day) {
   const now = new Date();
@@ -2553,20 +2555,20 @@ function renderAdventCalendarView() {
     const registrationOpen = Date.now() >= openAt && Date.now() < closeAt;
     const canRegister = registrationOpen && !registered && !winner;
     const meta = winner
-      ? `<div class="advent-calendar-winner">🏆 ${escapeHtml(winner.callsign)} · ${escapeHtml(winner.name)}</div>`
-      : `<div class="advent-calendar-participants">${participantCount} înscris${participantCount === 1 ? '' : 'i'}</div>`;
+      ? `<div class="advent-calendar-winner" data-advent-meta>🏆 ${escapeHtml(winner.callsign)} · ${escapeHtml(winner.name)}</div>`
+      : `<div class="advent-calendar-participants" data-advent-meta>${participantCount} înscris${participantCount === 1 ? '' : 'i'}</div>`;
     const timing = winner
       ? '<div class="advent-calendar-timing">Extragere 21:00 · finalizată</div>'
       : `<div class="advent-calendar-timing">${escapeHtml(adventCountdownForDay(calendarYear, day))}</div>`;
     const participantList = canViewParticipants
       ? `<div class="advent-calendar-roster">
-          <button type="button" class="advent-calendar-roster-toggle" data-advent-participants aria-expanded="false" aria-controls="advent-participant-list-${day}">Vezi participanții</button>
-          <div class="advent-calendar-roster-list" id="advent-participant-list-${day}" hidden>
+          <button type="button" class="advent-calendar-roster-toggle" data-advent-participants aria-expanded="false" aria-controls="advent-participant-list-${day}">Vezi participanții (${participantCount})</button>
+          <div class="advent-calendar-roster-list" id="advent-participant-list-${day}" data-advent-roster hidden>
             ${participantNames.length ? `<ul>${participantNames.map(participantName => `<li>${escapeHtml(participantName)}</li>`).join('')}</ul>` : '<p>Nu există participanți.</p>'}
           </div>
         </div>`
       : '';
-    return `<article class="advent-calendar-card">
+    return `<article class="advent-calendar-card" data-advent-card="${day}">
       <div class="advent-calendar-day" aria-label="Ziua ${day}">${day}</div>
       <div class="advent-calendar-object" role="img" aria-label="${escapeHtml(name)}"><span aria-hidden="true">${icon}</span></div>
       ${meta}
@@ -2599,7 +2601,7 @@ function renderAdventCalendarView() {
     </section>` : '';
   return `<section class="panel advent-calendar-panel">
     <div class="panel-head advent-calendar-head">
-      <div><p class="eyebrow">CALENDAR DE CRĂCIUN</p><h2>Advent Calendar</h2><p class="muted">1-24 decembrie · extragere la 21:00 · fiecare câștig anterior reduce cumulativ cu 10% greutatea la extragerile următoare din acest an.</p></div>
+      <div><p class="eyebrow">CALENDAR DE CRĂCIUN</p><h2>Advent Calendar</h2><p class="muted">1-24 decembrie · extragere la 21:00</p></div>
       <span class="advent-calendar-status" id="advent-calendar-status" role="status" aria-live="polite"></span>
     </div>
     <div class="advent-calendar-grid">${cards}</div>
@@ -2616,11 +2618,13 @@ function wireAdventCalendarEvents() {
       const isExpanded = button.getAttribute('aria-expanded') === 'true';
       list.hidden = isExpanded;
       button.setAttribute('aria-expanded', String(!isExpanded));
-      button.textContent = isExpanded ? 'Vezi participanții' : 'Ascunde participanții';
+      const day = Number(button.closest('[data-advent-card]')?.dataset.adventCard);
+      const participantCount = adventCalendarData?.days?.find(item => item.day === day)?.participantCount || 0;
+      button.textContent = isExpanded ? `Vezi participanții (${participantCount})` : 'Ascunde participanții';
     });
   });
   document.querySelectorAll('[data-advent-day]').forEach(button => {
-    button.addEventListener('click', () => registerForAdventDay(Number(button.dataset.adventDay), status));
+    button.addEventListener('click', () => registerForAdventDay(Number(button.dataset.adventDay), status, button));
   });
   wireAdventPreviewEvents();
 }
@@ -2712,35 +2716,123 @@ setInterval(() => {
     if (timing && !winner) {
       timing.textContent = adventCountdownForDay(adventCalendarData.year, day);
     }
-    if (!winner && !registered) {
+    if (!winner && !registered && button.dataset.registering !== 'true') {
       button.disabled = !(Date.now() >= openAt && Date.now() < closeAt);
     }
   });
 }, 1000);
 
-async function loadAdventCalendar() {
-  if (adventCalendarLoading) return;
+function refreshAdventCalendarCards() {
+  if (window.history.state?.view !== 'advent-calendar' || !adventCalendarData) return;
+  document.querySelectorAll('[data-advent-card]').forEach(card => {
+    const day = Number(card.dataset.adventCard);
+    const data = adventCalendarData.days?.find(item => item.day === day);
+    if (!data) return;
+    const winner = data.winner;
+    const participantCount = Number(data.participantCount) || 0;
+    const meta = card.querySelector('[data-advent-meta]');
+    if (meta) {
+      meta.className = winner ? 'advent-calendar-winner' : 'advent-calendar-participants';
+      meta.textContent = winner
+        ? `🏆 ${winner.callsign || ''} · ${winner.name || ''}`
+        : `${participantCount} înscris${participantCount === 1 ? '' : 'i'}`;
+    }
+    const timing = card.querySelector('.advent-calendar-timing');
+    if (timing && winner) timing.textContent = 'Extragere 21:00 · finalizată';
+
+    const registerButton = card.querySelector('[data-advent-day]');
+    if (registerButton && registerButton.dataset.registering !== 'true') {
+      registerButton.textContent = data.registered ? 'Înscris' : winner ? 'Închis' : 'Înscriere';
+      const openAt = data.openAt ? new Date(data.openAt).getTime() : Number.POSITIVE_INFINITY;
+      const closeAt = data.closeAt ? new Date(data.closeAt).getTime() : 0;
+      registerButton.disabled = Boolean(data.registered || winner || Date.now() < openAt || Date.now() >= closeAt);
+    }
+
+    const names = Array.isArray(data.participantNames) ? data.participantNames : [];
+    const roster = card.querySelector('[data-advent-roster]');
+    if (roster) {
+      roster.innerHTML = names.length
+        ? `<ul>${names.map(name => `<li>${escapeHtml(name)}</li>`).join('')}</ul>`
+        : '<p>Nu există participanți.</p>';
+    }
+    const rosterButton = card.querySelector('[data-advent-participants]');
+    if (rosterButton) {
+      const expanded = rosterButton.getAttribute('aria-expanded') === 'true';
+      rosterButton.textContent = expanded ? 'Ascunde participanții' : `Vezi participanții (${participantCount})`;
+    }
+  });
+}
+
+setInterval(() => {
+  if (window.history.state?.view !== 'advent-calendar'
+    || document.visibilityState !== 'visible'
+    || !hasLeadershipCallsign(currentUser)) return;
+  loadAdventCalendar(true);
+}, 5000);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible'
+    && window.history.state?.view === 'advent-calendar'
+    && hasLeadershipCallsign(currentUser)) loadAdventCalendar(true);
+});
+
+async function loadAdventCalendar(liveOnly = false) {
+  if (adventCalendarLoading) {
+    adventCalendarRefreshQueued = true;
+    adventCalendarQueuedLiveOnly = adventCalendarQueuedLiveOnly && liveOnly;
+    return;
+  }
   adventCalendarLoading = true;
+  let reloadQueued = false;
+  let reloadLiveOnly = false;
   try {
-    const response = await fetch(`/api/access/advent-calendar?requesterId=${encodeURIComponent(currentUser.discordId)}`, { credentials: 'same-origin' });
+    const requestLiveOnly = liveOnly && Boolean(adventCalendarData);
+    const liveQuery = requestLiveOnly ? '&view=participants' : '';
+    const response = await fetch(`/api/access/advent-calendar?requesterId=${encodeURIComponent(currentUser.discordId)}${liveQuery}`, { credentials: 'same-origin', cache: 'no-store' });
     const payload = await parseApiResponse(response);
     if (!response.ok) throw new Error(payload.error || 'Advent Calendar nu a putut fi încărcat.');
-    adventCalendarData = payload;
+    if (requestLiveOnly && adventCalendarData) {
+      const currentDays = new Map((adventCalendarData.days || []).map(day => [day.day, day]));
+      adventCalendarData.days = (payload.days || []).map(day => ({ ...currentDays.get(day.day), ...day }));
+    } else {
+      adventCalendarData = payload;
+    }
+    const status = document.querySelector('#advent-calendar-status');
+    if (status?.dataset.loadError === 'true') {
+      status.textContent = '';
+      delete status.dataset.loadError;
+    }
   } catch (error) {
     if (!adventCalendarData) adventCalendarData = { days: [] };
     const status = document.querySelector('#advent-calendar-status');
-    if (status) status.textContent = error.message || 'Advent Calendar nu este disponibil.';
+    if (status) {
+      status.textContent = error.message || 'Advent Calendar nu este disponibil.';
+      status.dataset.loadError = 'true';
+    }
   } finally {
     adventCalendarLoading = false;
+    reloadQueued = adventCalendarRefreshQueued;
+    reloadLiveOnly = adventCalendarQueuedLiveOnly;
+    adventCalendarRefreshQueued = false;
+    adventCalendarQueuedLiveOnly = true;
   }
   if (window.history.state?.view === 'advent-calendar') {
-    viewContent.innerHTML = renderAdventCalendarView();
-    wireAdventCalendarEvents();
+    if (viewContent.querySelector('[data-advent-card]')) refreshAdventCalendarCards();
+    else {
+      viewContent.innerHTML = renderAdventCalendarView();
+      wireAdventCalendarEvents();
+    }
   }
+  if (reloadQueued && window.history.state?.view === 'advent-calendar') setTimeout(() => loadAdventCalendar(reloadLiveOnly), 0);
 }
 
-async function registerForAdventDay(day, status) {
-  if (!currentUser?.discordId) return;
+async function registerForAdventDay(day, status, button) {
+  if (!currentUser?.discordId || button?.dataset.registering === 'true') return;
+  if (button) {
+    button.dataset.registering = 'true';
+    button.disabled = true;
+    button.textContent = 'Se înscrie...';
+  }
   if (status) status.textContent = 'Se înregistrează înscrierea...';
   try {
     const response = await fetch('/api/access/advent-calendar', {
@@ -2751,10 +2843,21 @@ async function registerForAdventDay(day, status) {
     });
     const payload = await parseApiResponse(response);
     if (!response.ok) throw new Error(payload.error || 'Înscrierea nu a putut fi efectuată.');
-    await loadAdventCalendar();
+    const dayData = adventCalendarData?.days?.find(item => item.day === day);
+    if (dayData) {
+      dayData.registered = true;
+      dayData.participantCount = Number(payload.participantCount) || dayData.participantCount;
+      if (Array.isArray(payload.participantNames)) dayData.participantNames = payload.participantNames;
+    }
+    refreshAdventCalendarCards();
     if (status) status.textContent = `Te-ai înscris la premiul din ziua ${day}.`;
+    loadAdventCalendar(hasLeadershipCallsign(currentUser));
   } catch (error) {
     if (status) status.textContent = error.message || 'Înscrierea nu a putut fi efectuată.';
+    loadAdventCalendar(hasLeadershipCallsign(currentUser));
+  } finally {
+    if (button) delete button.dataset.registering;
+    refreshAdventCalendarCards();
   }
 }
 

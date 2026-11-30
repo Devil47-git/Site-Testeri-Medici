@@ -1,4 +1,4 @@
-import { randomInt } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { requireRequester } from '../../lib/request-auth.js';
@@ -12,6 +12,7 @@ const adventRedis = new SupabaseKV();
 const localFile = path.join(process.cwd(), '.data', 'advent-calendar.json');
 let localCache = null;
 let localReady = false;
+const localRegistrationLocks = new Map();
 const ADVENT_ROLE_ID = '804382163536576616';
 const DAY_ONE_EXCLUDED_NAMES = [
   'LEA SHADES',
@@ -107,6 +108,19 @@ function stateKey(year, day) {
   return `advent-calendar:${year}:${String(day).padStart(2, '0')}`;
 }
 
+function defaultAdventState(year, day) {
+  return { year, day, participants: [], winner: null, drawnAt: null };
+}
+
+function normalizeAdventState(state, year, day) {
+  if (!state || typeof state !== 'object' || Array.isArray(state)) return defaultAdventState(year, day);
+  return {
+    ...defaultAdventState(year, day),
+    ...state,
+    participants: Array.isArray(state.participants) ? state.participants : []
+  };
+}
+
 async function readMembers() {
   const key = process.env.GOOGLE_API_KEY;
   if (!key) throw new Error('Google Sheets API is not configured');
@@ -198,11 +212,28 @@ async function readState(year, day) {
   const key = stateKey(year, day);
   if (adventRedis.isConfigured) {
     const state = await adventRedis.getJson(key);
-    return state && typeof state === 'object' ? state : { year, day, participants: [], winner: null, drawnAt: null };
+    return normalizeAdventState(state, year, day);
   }
   const cache = await loadLocal();
-  const state = cache[key];
-  return state && typeof state === 'object' ? state : { year, day, participants: [], winner: null, drawnAt: null };
+  return normalizeAdventState(cache[key], year, day);
+}
+
+async function readAdventStates(year) {
+  const days = Array.from({ length: 24 }, (_, index) => index + 1);
+  if (adventRedis.isConfigured) {
+    const storedStates = await adventRedis.pipeline(days.map(day => ['GET', stateKey(year, day)]));
+    return days.map((day, index) => {
+      const storedState = storedStates[index];
+      if (typeof storedState !== 'string') return normalizeAdventState(storedState, year, day);
+      try {
+        return normalizeAdventState(JSON.parse(storedState), year, day);
+      } catch {
+        throw new Error(`Advent Calendar state for day ${day} is invalid`);
+      }
+    });
+  }
+  const cache = await loadLocal();
+  return days.map(day => normalizeAdventState(cache[stateKey(year, day)], year, day));
 }
 
 async function writeState(state) {
@@ -214,6 +245,42 @@ async function writeState(state) {
     cache[key] = state;
     await saveLocal(cache);
   }
+}
+
+async function withAdventRegistrationLock(year, day, operation) {
+  const key = stateKey(year, day);
+  if (!adventRedis.isConfigured) {
+    const previous = localRegistrationLocks.get(key) || Promise.resolve();
+    let release;
+    const current = new Promise(resolve => { release = resolve; });
+    const tail = previous.then(() => current);
+    localRegistrationLocks.set(key, tail);
+    await previous;
+    try {
+      return await operation();
+    } finally {
+      release();
+      if (localRegistrationLocks.get(key) === tail) localRegistrationLocks.delete(key);
+    }
+  }
+
+  const lockKey = `${key}:registration-lock`;
+  const lockToken = randomUUID();
+  const deadline = Date.now() + 5000;
+  while (Date.now() < deadline) {
+    const acquired = await adventRedis.command('SET', lockKey, lockToken, 'NX', 'EX', '30');
+    if (acquired === 'OK') {
+      try {
+        return await operation();
+      } finally {
+        if (await adventRedis.command('GET', lockKey) === lockToken) await adventRedis.delete(lockKey);
+      }
+    }
+    await new Promise(resolve => setTimeout(resolve, 50 + randomInt(50)));
+  }
+  const error = new Error('Înscrierile sunt aglomerate. Încearcă din nou în câteva secunde.');
+  error.code = 'ADVENT_REGISTRATION_BUSY';
+  throw error;
 }
 
 function hospitalChatWebhookUrl() {
@@ -385,6 +452,21 @@ export default async function handler(req, res) {
       return json(res, 200, { preview, winner, day, prize: testPrize });
     }
 
+    if (req.method === 'GET' && req.query?.view === 'participants') {
+      if (!canViewParticipants) return json(res, 403, { error: 'Doar callsign-urile 001–020 pot vedea participanții.' });
+      const states = await readAdventStates(date.year);
+      return json(res, 200, {
+        days: states.map(state => ({
+          day: state.day,
+          registered: state.participants.some(participant => participant.discordId === requesterId),
+          participantCount: state.participants.length,
+          participantNames: state.participants.map(participant => String(participant.name || '').trim()).filter(Boolean),
+          winner: state.winner,
+          drawnAt: state.drawnAt
+        }))
+      });
+    }
+
     if (req.method === 'GET') {
       await sweepAdventDraws();
       const days = [];
@@ -444,19 +526,35 @@ export default async function handler(req, res) {
     if (nowMs >= new Date(window.closeAt).getTime()) return json(res, 400, { error: `Înscrierile pentru ziua ${day} s-au închis la 20:59.` });
 
     await sweepAdventDraws();
-    const state = await readState(date.year, day);
-    if (state.winner) return json(res, 409, { error: 'Extragerea pentru această zi a fost deja efectuată.' });
-    if (state.participants.some(participant => participant.discordId === requesterId)) {
-      return json(res, 200, { success: true, registered: true, participantCount: state.participants.length, day });
+    let registration;
+    try {
+      registration = await withAdventRegistrationLock(date.year, day, async () => {
+        const state = await readState(date.year, day);
+        if (state.winner) return { closed: true, state };
+        if (state.participants.some(participant => participant.discordId === requesterId)) return { state };
+        state.participants.push({
+          discordId: requesterId,
+          name: String(member[3] || '').trim(),
+          callsign: String(member[2] || '').trim(),
+          rank: String(member[4] || '').trim()
+        });
+        await writeState(state);
+        return { state };
+      });
+    } catch (error) {
+      if (error.code === 'ADVENT_REGISTRATION_BUSY') return json(res, 503, { error: error.message });
+      throw error;
     }
-    state.participants.push({
-      discordId: requesterId,
-      name: String(member[3] || '').trim(),
-      callsign: String(member[2] || '').trim(),
-      rank: String(member[4] || '').trim()
+    if (registration.closed) return json(res, 409, { error: 'Extragerea pentru această zi a fost deja efectuată.' });
+    return json(res, 200, {
+      success: true,
+      registered: true,
+      participantCount: registration.state.participants.length,
+      ...(canViewParticipants ? {
+        participantNames: registration.state.participants.map(participant => String(participant.name || '').trim()).filter(Boolean)
+      } : {}),
+      day
     });
-    await writeState(state);
-    return json(res, 200, { success: true, registered: true, participantCount: state.participants.length, day });
   } catch (error) {
     console.error('Advent Calendar request failed:', error);
     return json(res, 500, { error: 'Advent Calendar nu este disponibil momentan.' });

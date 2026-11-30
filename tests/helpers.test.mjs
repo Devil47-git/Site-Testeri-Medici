@@ -127,6 +127,16 @@ test('only callsigns 001 through 020 receive Advent participant names', () => {
   assert.match(source, /participantNames\.map\(participantName => `<li>\$\{escapeHtml\(participantName\)\}<\/li>`\)/);
 });
 
+test('Advent participant lists refresh automatically and concurrent signups are serialized', () => {
+  assert.match(source, /hasLeadershipCallsign\(currentUser\)\) return;\s*loadAdventCalendar\(true\);\s*\}, 5000\)/);
+  assert.match(source, /if \(adventCalendarLoading\) \{\s*adventCalendarRefreshQueued = true;\s*adventCalendarQueuedLiveOnly = adventCalendarQueuedLiveOnly && liveOnly;\s*return;/);
+  assert.match(source, /dayData\.registered = true/);
+  assert.match(adventCalendarSource, /withAdventRegistrationLock\(date\.year, day, async \(\) => \{/);
+  assert.match(adventCalendarSource, /adventRedis\.command\('SET', lockKey, lockToken, 'NX', 'EX', '30'\)/);
+  assert.match(adventCalendarSource, /req\.query\?\.view === 'participants'[\s\S]*readAdventStates\(date\.year\)/);
+  assert.doesNotMatch(source, /fiecare câștig anterior reduce cumulativ/);
+});
+
 test('Vercel Speed Insights loads from the deployed built-in endpoint', () => {
   assert.match(indexSource, /src="\/js\/speed-insights\.js"/);
   assert.match(speedInsightsSource, /\/_vercel\/speed-insights\/script\.js/);
