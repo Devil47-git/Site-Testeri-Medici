@@ -681,7 +681,7 @@ body.dark-mode .nav-item.active{box-shadow:inset 2px 0 var(--purple)}
 .member-room-search input{width:100%;padding:11px 12px;border:1px solid var(--surface-border);border-radius:7px;background:var(--surface-alt);color:var(--ink);font:13px 'DM Sans'}
 .member-room-cards{display:grid;gap:22px}
 .member-grade-group{min-width:0}
-.member-grade-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 9px;padding:10px 13px;border-left:3px solid #6f9cff;border-bottom:1px solid var(--surface-border);border-radius:4px 7px 0 0;background:linear-gradient(90deg,rgba(72,121,207,.14),transparent);color:var(--ink);font:700 12px 'Space Grotesk';letter-spacing:.5px}
+.member-grade-heading{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 9px;padding:10px 13px;border-left:3px solid #6f9cff;border-bottom:1px solid var(--surface-border);border-radius:4px 7px 0 0;background:linear-gradient(90deg,rgba(72,121,207,.14),transparent);color:var(--ink);font:700 12px 'Space Grotesk';letter-spacing:.5px;text-align:center}
 .member-grade-count{display:grid;place-items:center;min-width:25px;height:25px;padding:0 7px;border:1px solid var(--surface-border);border-radius:14px;background:var(--surface);color:var(--muted);font:700 10px 'DM Sans'}
 .member-grade-list{display:grid;gap:7px}
 .member-room-card{display:grid;grid-template-columns:minmax(185px,.85fr) minmax(110px,.45fr) minmax(240px,1.5fr) auto;align-items:center;gap:16px;padding:12px 15px;border:1px solid var(--surface-border);border-radius:8px;background:linear-gradient(110deg,var(--surface),var(--surface-alt));box-shadow:0 4px 12px rgba(0,0,0,.09);transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
