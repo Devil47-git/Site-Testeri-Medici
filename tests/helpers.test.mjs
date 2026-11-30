@@ -1084,6 +1084,12 @@ test('processed test badges show only assigned tests and aggregate the Tester bu
   assert.match(source, /class="outline site-guide-frame statistics-tests-toggle"/);
 });
 
+test('test form ignores concurrent submissions while a result is being saved', () => {
+  const handler = source.match(/let testFormSubmissionInProgress = false;\s*const form = document\.querySelector\('#test-form'\); if \(form\) form\.onsubmit = async event => \{([\s\S]*?)\n  \};/)?.[1] || '';
+  assert.match(handler, /event\.preventDefault\(\);\s*if \(testFormSubmissionInProgress\) return;\s*testFormSubmissionInProgress = true;/);
+  assert.match(handler, /finally \{\s*testFormSubmissionInProgress = false;\s*\}/);
+});
+
 test('reset clears active counts without erasing lifetime tester counts', () => {
   const resetHandler = testResultsSource.match(/if \(req\.body\?\.action === 'reset-counts'\) \{[\s\S]*?return json\(res, 200, \{ success: true, cleared:/)?.[0] || '';
   assert.match(resetHandler, /values\.clear\([\s\S]*!A2:H/);

@@ -4121,8 +4121,12 @@ function wireTestEvents(testName, definition) {
     pilotLicenseCheck?.addEventListener('change', refreshPilotTheoryGate);
     refreshPilotTheoryGate();
   }
+  let testFormSubmissionInProgress = false;
   const form = document.querySelector('#test-form'); if (form) form.onsubmit = async event => {
     event.preventDefault();
+    if (testFormSubmissionInProgress) return;
+    testFormSubmissionInProgress = true;
+    try {
     if (testName === 'Test PILOT' && !event.submitter?.dataset.pilotTheoryResult) return;
     if (isPilotTest && !document.querySelector('[data-pilot-license-check]')?.checked) { refreshPilotTheoryGate(); return; }
     if (isMotoTest && !event.submitter?.dataset.motoTheoryResult) return;
@@ -4347,6 +4351,9 @@ function wireTestEvents(testName, definition) {
     const specialtySummary = isSpecialtyTest ? `Callsign: ${candidateInput.value.trim()}\nNume candidat: ${alsCandidateNameInput.value.trim()}\nRezultat: ${result}` : '';
     const summary = isApplicationTest ? admissionCandidateSummary(result) : isMedicalCertificate ? `D.M.L.S. - EVIDENTA MEDICA NR. ${certificateNumber || '—'}\nNume: ${document.querySelector('#certificate-last-name').value.trim()}\nPrenume: ${document.querySelector('#certificate-first-name').value.trim()}\nRezultat: ${result}` : specialtySummary || candidateSummary(member, result) || `Rezultat: ${result}`;
     form.innerHTML = `<pre class="candidate-summary">${escapeHtml(summary)}</pre><p class="muted">${escapeHtml(status)}</p>`;
+    } finally {
+      testFormSubmissionInProgress = false;
+    }
   };
   const runner = document.querySelector('.test-runner');
   if (runner) {
