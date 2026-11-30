@@ -99,12 +99,21 @@ test('Vercel bundles guide files and schedules the two-week summary on Mondays',
   ));
 });
 
-test('Advent Calendar tab and content are restricted to leadership', () => {
+test('Advent Calendar is visible to members and keeps admin and registration restrictions', () => {
   assert.match(indexSource, /id="advent-calendar-nav"[\s\S]*hidden/);
-  assert.match(source, /const adventCalendarNav = document\.querySelector\('#advent-calendar-nav'\)[\s\S]*adventCalendarNav\.hidden = !hasLeadershipCallsign\(currentUser\)/);
-  assert.match(source, /if \(adventCalendarNav\) adventCalendarNav\.hidden = !leadership/);
-  assert.match(source, /if \(view === 'advent-calendar' && !hasLeadershipCallsign\(currentUser\)\) view = 'overview'/);
-  assert.match(source, /function renderAdventCalendarView\(\)[\s\S]*if \(!hasLeadershipCallsign\(currentUser\)\)[\s\S]*Nu ai acces la această pagină/);
+  const permissionsSource = extract('renderAvailableTestsSubmenu');
+  const navigationSource = source.match(/function navigateTo\(view, \{ push = true \} = \{\}\) \{[\s\S]*?^\}/m)?.[0] || '';
+  const adventViewSource = extract('renderAdventCalendarView');
+  assert.match(permissionsSource, /adventCalendarNav\.hidden = !currentUser\?\.discordId/);
+  assert.doesNotMatch(permissionsSource, /adventCalendarNav\.hidden = !hasLeadershipCallsign/);
+  assert.match(navigationSource, /view === 'advent-calendar' && !currentUser\?\.discordId/);
+  assert.doesNotMatch(navigationSource, /view === 'advent-calendar' && !hasLeadershipCallsign/);
+  assert.match(adventViewSource, /const testPanel = isLeadershipUser\(currentUser\) \?/);
+  assert.match(adventCalendarSource, /if \(!member\) return json\(res, 403/);
+  assert.match(adventCalendarSource, /if \(action === 'preview-winner' \|\| action === 'send-test'\) \{\s*if \(!isLeadershipRow\(member\)\)/);
+  assert.match(adventCalendarSource, /nowMs < new Date\(window\.openAt\)\.getTime\(\)/);
+  assert.match(adventCalendarSource, /nowMs >= new Date\(window\.closeAt\)\.getTime\(\)/);
+  assert.match(adventCalendarSource, /state\.participants\.some\(participant => participant\.discordId === requesterId\)/);
 });
 
 test('Vercel Speed Insights loads from the deployed built-in endpoint', () => {
@@ -1095,12 +1104,20 @@ test('reset clears active counts without erasing lifetime tester counts', () => 
   assert.match(resetHandler, /values\.clear\([\s\S]*!A2:I/);
   assert.match(resetHandler, /setTestCountResetAt\(sheets, resetAt\)/);
   assert.doesNotMatch(resetHandler, /lifetimeTitle|TEST_LIFETIME/);
-  assert.match(testResultsSource, /lifetimeTestCounts\(lifetimeRows, resetAt\)/);
+  assert.match(testResultsSource, /lifetimeTestCounts\(currentLifetimeRows, resetAt\)/);
   assert.match(testResultsSource, /withMedicalCertificateCounts\(\[\.\.\.counts\.values\(\)\], certificateRows, resetAt\)/);
   assert.match(testResultsSource, /processedCounts: visibleProcessedCounts/);
   const devServerSource = readFileSync(join(here, '..', 'tests', 'dev-server.mjs'), 'utf8');
   assert.match(devServerSource, /testResults\.length = 0/);
   assert.doesNotMatch(devServerSource, /testResults\.length = 0; lifetimeTestResults\.length = 0/);
+});
+
+test('lifetime archive import is leadership-only and restores rows for current department members', () => {
+  assert.match(indexSource, /id="admin-import-lifetime-tests"/);
+  assert.match(source, /function importLifetimeTestCounts\(\)/);
+  assert.match(testResultsSource, /action === 'import-lifetime-counts'[\s\S]*canResetTestCounts\(member\)/);
+  assert.match(testResultsSource, /lifetimeRowsForCurrentMembers\(lifetimeRows, memberRows\)/);
+  assert.match(testResultsSource, /setTestCountResetAt\(sheets, ''\)/);
 });
 
 test('sortMembers places leadership first, then by csNum', () => {

@@ -4,6 +4,7 @@ import {
   LEGACY_IMPORT_EVENT_ID,
   LIFETIME_HISTORY_HEADER,
   isOnOrAfterTestCountReset,
+  lifetimeRowsForCurrentMembers,
   lifetimeRowFromHistory,
   lifetimeRowsToAppend,
   lifetimeTestCounts,
@@ -56,6 +57,32 @@ test('lifetime counts reset to zero before the saved reset timestamp', () => {
   assert.equal(isOnOrAfterTestCountReset('2026-11-30T18:00:01.000Z', resetAt), true);
   assert.deepEqual(lifetimeTestCounts(rows, resetAt).map(({ count }) => count), [1]);
   assert.deepEqual(lifetimeTestCounts(rows, '2026-11-30T18:01:00.000Z'), []);
+});
+
+test('lifetime imports map historical results to active members and ignore departed or ambiguous callsigns', () => {
+  const member = (callsign, discordId) => {
+    const row = [];
+    row[2] = callsign;
+    row[19] = discordId;
+    return row;
+  };
+  const sourceRows = [
+    LIFETIME_HISTORY_HEADER,
+    ['old-id-event', '9001', 'M-105', 'Test ALS', 'Admis', '2026-10-02T10:00:00.000Z', '', '', 'sent'],
+    ['current-id-event', '9201', 'M-202', 'Test MOTO', 'Respins', '2026-10-02T10:05:00.000Z', '', '', 'sent'],
+    ['departed-event', '9999', 'M-999', 'Test PILOT', 'Admis', '2026-10-02T10:10:00.000Z', '', '', 'sent'],
+    ['ambiguous-event', '9001', 'M-301', 'Test SMULS', 'Admis', '2026-10-02T10:15:00.000Z', '', '', 'sent']
+  ];
+  const currentMembers = [
+    member('M-105', '9105'),
+    member('M-201', '9201'),
+    member('M-301', '9301'),
+    member('M-301', '9302')
+  ];
+  assert.deepEqual(lifetimeRowsForCurrentMembers(sourceRows, currentMembers), [
+    ['old-id-event', '9105', 'M-105', 'Test ALS', 'Admis', '2026-10-02T10:00:00.000Z', '', '', 'sent'],
+    ['current-id-event', '9201', 'M-201', 'Test MOTO', 'Respins', '2026-10-02T10:05:00.000Z', '', '', 'sent']
+  ]);
 });
 
 test('only known test catalog entries are imported and counted', () => {

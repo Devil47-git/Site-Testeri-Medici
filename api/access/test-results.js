@@ -9,7 +9,7 @@ import { cooldownIsActive, failedTestCooldownExpiry, parseCooldownS } from '../.
 import { SupabaseKV } from '../../lib/storage/supabase-kv.js';
 import { functionsForDepartmentRow, readFunctionOverrides } from '../../lib/access/function-overrides.js';
 import { addBonusEntries, BONUS_TEST_NAMES, clearBonusEntries, importLegacyBonusEntries, listBonusEntries } from '../../lib/access/bonus-store.js';
-import { LIFETIME_HISTORY_HEADER, isOnOrAfterTestCountReset, lifetimeRowForNewResult, lifetimeRowsToAppend, lifetimeTestCounts, specialtyResultWasDelivered } from '../../lib/access/lifetime-test-history.js';
+import { LIFETIME_HISTORY_HEADER, isOnOrAfterTestCountReset, lifetimeRowForNewResult, lifetimeRowsForCurrentMembers, lifetimeRowsToAppend, lifetimeTestCounts, specialtyResultWasDelivered } from '../../lib/access/lifetime-test-history.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
 const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:T400';
@@ -227,6 +227,70 @@ async function syncLifetimeHistory(sheets, activeRows) {
   const missingRows = lifetimeRowsToAppend(lifetimeRows, activeRows);
   await appendLifetimeRows(sheets, missingRows);
   return [...lifetimeRows, ...missingRows];
+}
+
+async function importLifetimeRowsForCurrentMembers(sheets) {
+  const memberRows = (await readValues(sheets, MEMBER_RANGE)).slice(1);
+  const lifetimeRows = await ensureLifetimeHeader(sheets);
+  const rowsToImport = lifetimeRowsForCurrentMembers(lifetimeRows, memberRows);
+  if (!rowsToImport.length) throw new Error('Nu am găsit rezultate valide în TEST_LIFETIME pentru membrii actuali.');
+
+  const activeRows = await ensureResultsHeader(sheets);
+  const existingRowsByEventId = new Map();
+  activeRows.slice(1).forEach((row, index) => {
+    const eventId = String(row?.[7] || '').trim();
+    if (eventId && !existingRowsByEventId.has(eventId)) existingRowsByEventId.set(eventId, { row, rowNumber: index + 2 });
+  });
+
+  const newRows = [];
+  const updates = [];
+  let reassigned = 0;
+  for (const sourceRow of rowsToImport) {
+    const existing = existingRowsByEventId.get(sourceRow[0]);
+    if (!existing) {
+      newRows.push(sourceRow);
+      existingRowsByEventId.set(sourceRow[0], { row: sourceRow, rowNumber: null });
+      continue;
+    }
+    const notificationSent = String(existing.row?.[8] || '').trim() === 'sent'
+      ? 'sent'
+      : String(sourceRow[8] || existing.row?.[8] || '').trim();
+    const row = [...sourceRow.slice(0, 8), notificationSent];
+    if (String(existing.row?.[0] || '').trim() !== row[0]
+      || String(existing.row?.[1] || '').trim() !== row[1]
+      || String(existing.row?.[2] || '').trim() !== row[2]) reassigned += 1;
+    if (row.some((value, index) => String(existing.row?.[index] || '').trim() !== String(value || '').trim())) {
+      if (existing.rowNumber) {
+        updates.push({ range: `'${sheetTitle().replace(/'/g, "''")}'!A${existing.rowNumber}:I${existing.rowNumber}`, values: [row] });
+      } else {
+        newRows.push(row);
+      }
+    }
+  }
+
+  for (let offset = 0; offset < updates.length; offset += 500) {
+    await sheets.spreadsheets.values.batchUpdate({
+      spreadsheetId: SHEET_ID,
+      requestBody: { valueInputOption: 'RAW', data: updates.slice(offset, offset + 500) }
+    });
+  }
+  const title = sheetTitle().replace(/'/g, "''");
+  for (let offset = 0; offset < newRows.length; offset += 500) {
+    await sheets.spreadsheets.values.append({
+      spreadsheetId: SHEET_ID,
+      range: `'${title}'!A1:I`,
+      valueInputOption: 'RAW',
+      insertDataOption: 'INSERT_ROWS',
+      requestBody: { values: newRows.slice(offset, offset + 500) }
+    });
+  }
+  await setTestCountResetAt(sheets, '');
+  return {
+    imported: newRows.length,
+    reassigned,
+    members: new Set(rowsToImport.map(row => row[1])).size,
+    skipped: Math.max(0, lifetimeRows.length - 1 - rowsToImport.length)
+  };
 }
 
 async function findRequester(sheets, discordId) {
@@ -508,6 +572,11 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
+      if (req.body?.action === 'import-lifetime-counts') {
+        if (!canResetTestCounts(member)) return json(res, 403, { error: 'Importul testelor este rezervat conducerii cu callsign între 001 și 020.' });
+        const result = await importLifetimeRowsForCurrentMembers(sheets);
+        return json(res, 200, { success: true, ...result });
+      }
       if (req.body?.action === 'restore-counts') {
         if (!canResetTestCounts(member)) return json(res, 403, { error: 'Restaurarea testelor este rezervată conducerii cu callsign între 001 și 020' });
         if (!bonusRedis.isConfigured) return json(res, 503, { error: 'Bonusurile de restaurare nu sunt disponibile în stocarea Supabase.' });
@@ -724,12 +793,20 @@ export default async function handler(req, res) {
 
     const rows = await ensureResultsHeader(sheets);
     const lifetimeRows = await syncLifetimeHistory(sheets, rows.slice(1));
+    const memberRows = (await readValues(sheets, MEMBER_RANGE)).slice(1);
+    const currentMemberIds = new Set(memberRows
+      .filter(row => /^\d+$/.test(String(row?.[19] || '').trim()) && callsignNumber(row?.[2]) > 0)
+      .map(row => String(row[19]).trim()));
+    const currentLifetimeRows = [LIFETIME_HISTORY_HEADER, ...lifetimeRowsForCurrentMembers(lifetimeRows, memberRows)];
     const resetAt = await testCountResetAt(sheets);
     const counts = new Map();
+    const activeEventIds = new Set();
     for (const row of rows.slice(1)) {
       const id = String(row[0] || '').trim();
       const testName = String(row[2] || '').trim();
-      if (!id || !catalog.includes(testName) || !specialtyResultWasDelivered(testName, row[8]) || !isOnOrAfterTestCountReset(row[4], resetAt)) continue;
+      const eventId = String(row[7] || '').trim();
+      if (!currentMemberIds.has(id) || !catalog.includes(testName) || !specialtyResultWasDelivered(testName, row[8]) || !isOnOrAfterTestCountReset(row[4], resetAt) || (eventId && activeEventIds.has(eventId))) continue;
+      if (eventId) activeEventIds.add(eventId);
       const key = `${id}\u0000${testName}`;
       const count = counts.get(key) || { discordId: id, callsign: String(row[1] || '').trim(), testName, count: 0 };
       count.count += 1;
@@ -737,8 +814,10 @@ export default async function handler(req, res) {
     }
     const certificateRows = await ensureMedicalCertificatesSheet(sheets);
     const canViewAllCounts = canResetTestCounts(member);
-    const allCounts = withMedicalCertificateCounts([...counts.values()], certificateRows, resetAt);
-    const allProcessedCounts = withMedicalCertificateCounts(lifetimeTestCounts(lifetimeRows, resetAt), certificateRows, resetAt);
+    const allCounts = withMedicalCertificateCounts([...counts.values()], certificateRows, resetAt)
+      .filter(item => currentMemberIds.has(item.discordId));
+    const allProcessedCounts = withMedicalCertificateCounts(lifetimeTestCounts(currentLifetimeRows, resetAt), certificateRows, resetAt)
+      .filter(item => currentMemberIds.has(item.discordId));
     const visibleCounts = canViewAllCounts ? allCounts : allCounts.filter(item => item.discordId === discordId);
     const visibleProcessedCounts = canViewAllCounts
       ? allProcessedCounts
