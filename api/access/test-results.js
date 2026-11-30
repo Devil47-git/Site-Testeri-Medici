@@ -445,14 +445,75 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
+      if (req.body?.action === 'restore-counts') {
+        if (!canResetTestCounts(member)) return json(res, 403, { error: 'Restaurarea testelor este rezervată conducerii cu callsign între 001 și 020' });
+        if (!bonusRedis.isConfigured) return json(res, 503, { error: 'Bonusurile de restaurare nu sunt disponibile în stocarea Supabase.' });
+        const [dayRows] = await bonusRedis.pipeline([['SMEMBERS', 'site-testeri-medici:bonuses:v1:days']]);
+        const days = Array.isArray(dayRows) ? dayRows.filter(day => /^\d{4}-\d{2}-\d{2}$/.test(day)).sort() : [];
+        if (!days.length) return json(res, 200, { success: true, restored: 0, reason: 'Nu există rezultate păstrate pentru restaurare.' });
+        const daySets = await bonusRedis.pipeline(days.map(day => ['SMEMBERS', `site-testeri-medici:bonuses:v1:day:${day}`]));
+        const members = (await readValues(sheets, MEMBER_RANGE)).slice(1);
+        const memberByCallsign = new Map(members.map(row => [callsignNumber(row[2]), row]));
+        const normalizeName = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLocaleUpperCase('ro-RO');
+        const memberByName = new Map(members.map(row => [normalizeName(row[3]), row]));
+        const restoredRows = [];
+        const seen = new Set();
+        daySets.forEach(values => {
+          (values || []).forEach(value => {
+            let entry;
+            try { entry = typeof value === 'string' ? JSON.parse(value) : value; } catch { return; }
+            if (!entry || !BONUS_TEST_NAMES.has(entry.testName)) return;
+            const callsign = String(entry.callsign || '').trim();
+            const memberRow = memberByCallsign.get(callsignNumber(callsign)) || memberByName.get(normalizeName(entry.testerName));
+            const discordId = String(entry.discordId || memberRow?.[19] || '').trim();
+            const currentCallsign = String(memberRow?.[2] || callsign).trim();
+            if (!discordId || !callsignNumber(currentCallsign)) return;
+            const createdAt = String(entry.createdAt || '').trim();
+            const signature = `${discordId}\u0000${currentCallsign}\u0000${entry.testName}\u0000${createdAt}\u0000${entry.result || ''}`;
+            if (!createdAt || seen.has(signature)) return;
+            seen.add(signature);
+            restoredRows.push([
+              discordId,
+              currentCallsign,
+              String(entry.testName),
+              String(entry.result || '').trim(),
+              createdAt,
+              '',
+              '',
+              randomUUID()
+            ]);
+          });
+        });
+        restoredRows.sort((a, b) => String(a[4]).localeCompare(String(b[4])));
+        const currentRows = await ensureResultsHeader(sheets);
+        const existingSignatures = new Set(currentRows.slice(1).map(row =>
+          `${String(row[0] || '').trim()}\u0000${String(row[1] || '').trim()}\u0000${String(row[2] || '').trim()}\u0000${String(row[4] || '').trim()}\u0000${String(row[3] || '').trim()}`
+        ));
+        const missingRows = restoredRows.filter(row =>
+          !existingSignatures.has(`${row[0]}\u0000${row[1]}\u0000${row[2]}\u0000${row[4]}\u0000${row[3]}`)
+        );
+        if (missingRows.length) {
+          const title = sheetTitle().replace(/'/g, "''");
+          await sheets.spreadsheets.values.append({
+            spreadsheetId: SHEET_ID,
+            range: `'${title}'!A1:H`,
+            valueInputOption: 'RAW',
+            insertDataOption: 'INSERT_ROWS',
+            requestBody: { values: missingRows }
+          });
+        }
+        await ensureLifetimeHeader(sheets);
+        const lifetimeRows = await readValues(sheets, LIFETIME_RANGE);
+        const lifetimeMissing = lifetimeRowsToAppend(lifetimeRows, [...currentRows.slice(1), ...missingRows]);
+        await appendLifetimeRows(sheets, lifetimeMissing);
+        return json(res, 200, { success: true, restored: missingRows.length, preserved: currentRows.length - 1 });
+      }
       if (req.body?.action === 'reset-counts') {
         if (!canResetTestCounts(member)) return json(res, 403, { error: 'Resetarea testelor este rezervată conducerii cu callsign între 001 și 020' });
         if (bonusRedis.isConfigured) await clearBonusEntries(bonusRedis);
         const rows = await ensureResultsHeader(sheets);
         const title = sheetTitle().replace(/'/g, "''");
-        const lifetimeTitle = lifetimeSheetTitle().replace(/'/g, "''");
         await sheets.spreadsheets.values.clear({ spreadsheetId: SHEET_ID, range: `'${title}'!A2:H` });
-        await sheets.spreadsheets.values.clear({ spreadsheetId: SHEET_ID, range: `'${lifetimeTitle}'!A2:H` });
         return json(res, 200, { success: true, cleared: Math.max(0, rows.length - 1) });
       }
       const testName = String(req.body?.testName || '').trim();

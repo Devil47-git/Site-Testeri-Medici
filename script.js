@@ -724,6 +724,37 @@ async function resetAllTestCounts() {
     button.disabled = false;
   }
 }
+async function restoreTestCounts() {
+  const button = document.querySelector('#admin-restore-tests');
+  const status = document.querySelector('#admin-reset-status');
+  if (!hasLeadershipCallsign(currentUser)) { status.textContent = 'Doar conducerea cu callsign 001–020 poate restaura testele.'; return; }
+  if (!await openSiteDialog({
+    title: 'RESTAURARE TESTE',
+    message: 'Restaurez testele păstrate în evidența de bonusuri, fără să șterg rezultatele existente?',
+    confirmText: 'Restaurare',
+    destructive: false
+  })) return;
+  button.disabled = true;
+  status.textContent = 'Se restaurează testele…';
+  try {
+    const response = await fetch('/api/access/test-results', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ requesterId: currentUser.discordId, action: 'restore-counts' })
+    });
+    const payload = await parseApiResponse(response);
+    if (!response.ok) throw new Error(payload.error || 'Testele nu au putut fi restaurate.');
+    await loadTestRunCounts();
+    renderProfileData();
+    renderDashboardData();
+    refreshCurrentView();
+    status.textContent = `Restaurare finalizată. Rezultate restaurate: ${Number(payload.restored) || 0}.`;
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
 async function recordTestRun(testName, result = '', details = {}) {
   if (!currentUser?.discordId) throw new Error('Sesiunea nu conține Discord ID.');
   const response = await fetch('/api/access/test-results', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...details, requesterId: currentUser.discordId, testName, result }) });
@@ -4703,6 +4734,7 @@ viewContent.addEventListener('click', event => {
 document.querySelector('#admin-add-tester').addEventListener('click', () => openAddModal());
 document.querySelector('#admin-remove-tester').addEventListener('click', () => openRemoveModal());
 document.querySelector('#admin-reset-tests').addEventListener('click', resetAllTestCounts);
+document.querySelector('#admin-restore-tests')?.addEventListener('click', restoreTestCounts);
 document.querySelector('#admin-settings').addEventListener('click', () => navigateTo('settings'));
 document.querySelector('#admin-bugfix')?.addEventListener('click', () => navigateTo('bugfix'));
 viewContent.addEventListener('click', event => {

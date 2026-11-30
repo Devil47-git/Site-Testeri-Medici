@@ -1053,14 +1053,14 @@ test('processed test badges show only assigned tests and aggregate the Tester bu
   assert.match(source, /class="outline site-guide-frame statistics-tests-toggle"/);
 });
 
-test('reset clears active and lifetime tester counts for every tester', () => {
+test('reset clears active counts without erasing lifetime tester counts', () => {
   const resetHandler = testResultsSource.match(/if \(req\.body\?\.action === 'reset-counts'\) \{[\s\S]*?return json\(res, 200, \{ success: true, cleared:/)?.[0] || '';
   assert.match(resetHandler, /values\.clear\([\s\S]*!A2:H/);
-  assert.match(resetHandler, /lifetimeTitle = lifetimeSheetTitle\(\)/);
-  assert.match(resetHandler, /values\.clear\([\s\S]*lifetimeTitle[\s\S]*!A2:H/);
-  assert.match(testResultsSource, /processedCounts: lifetimeTestCounts\(lifetimeRows\)/);
+  assert.doesNotMatch(resetHandler, /lifetimeTitle|TEST_LIFETIME/);
+  assert.match(testResultsSource, /processedCounts: visibleProcessedCounts/);
   const devServerSource = readFileSync(join(here, '..', 'tests', 'dev-server.mjs'), 'utf8');
-  assert.match(devServerSource, /testResults\.length = 0; lifetimeTestResults\.length = 0/);
+  assert.match(devServerSource, /testResults\.length = 0/);
+  assert.doesNotMatch(devServerSource, /testResults\.length = 0; lifetimeTestResults\.length = 0/);
 });
 
 test('sortMembers places leadership first, then by csNum', () => {
