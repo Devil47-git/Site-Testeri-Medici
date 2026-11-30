@@ -7,6 +7,7 @@ import { accessFor, automaticCoreTestsForMember, callsignNumber as accessCallsig
 import { canResetTestCounts, discordTesterMentionPayload, createAdmissionEmbed, createAdmissionTesterComponents, webhookComponentsUrl, webhookIdentity, createAlsResultEmbed, createSpecialtyResultEmbed, specialtyNotificationDetails, createMedicalCertificateComponents, createMedicalCertificateEmbeds, medicalCertificateNumberForRow, bonusEntryFromRow } from '../api/access/test-results.js';
 import { cooldownPayersFromRows, statusFromRow } from '../api/access/directory.js';
 import { cooldownIsActive, failedTestCooldownExpiry, parseCooldownS } from '../lib/access/cooldowns.js';
+import { adventWinnerWeight, weightedAdventWinner } from '../api/access/advent-calendar.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const scriptSource = readFileSync(join(here, '..', 'script.js'), 'utf8');
@@ -19,6 +20,7 @@ const indexSource = readFileSync(join(here, '..', 'index.html'), 'utf8');
 const speedInsightsSource = readFileSync(join(here, '..', 'js', 'speed-insights.js'), 'utf8');
 const vercelConfig = JSON.parse(readFileSync(join(here, '..', 'vercel.json'), 'utf8').replace(/^\uFEFF/, ''));
 const directorySource = readFileSync(join(here, '..', 'api', 'access', 'directory.js'), 'utf8');
+const adventCalendarSource = readFileSync(join(here, '..', 'api', 'access', 'advent-calendar.js'), 'utf8');
 const grantsSource = readFileSync(join(here, '..', 'api', 'access', 'grants.js'), 'utf8');
 const testResultsSource = readFileSync(join(here, '..', 'api', 'access', 'test-results.js'), 'utf8');
 const serverSource = readFileSync(join(here, '..', 'server.js'), 'utf8');
@@ -403,6 +405,23 @@ test('member cards show status and Docs dates while keeping the identity beside 
 test('admin panel does not show the restore test counts action', () => {
   assert.doesNotMatch(indexSource, /admin-restore-tests|Restaurează Teste/);
   assert.doesNotMatch(source, /restoreTestCounts|admin-restore-tests/);
+});
+
+test('Advent repeat winners receive 10% less draw weight per win', () => {
+  assert.equal(adventWinnerWeight(0), 1_000_000);
+  assert.equal(adventWinnerWeight(1), 900_000);
+  assert.equal(adventWinnerWeight(2), 810_000);
+  const participants = [{ discordId: 'previous-winner' }, { discordId: 'new-participant' }];
+  const selected = weightedAdventWinner(
+    participants,
+    new Map([['discord:previous-winner', 1]]),
+    totalWeight => {
+      assert.equal(totalWeight, 1_900_000);
+      return 950_000;
+    }
+  );
+  assert.equal(selected.discordId, 'new-participant');
+  assert.match(adventCalendarSource, /weightedAdventWinner\(eligibleParticipants, previousWinsByKey\)/);
 });
 
 test('SMULS, Moto, Pilot, and parachutism test pages show their fixed corner logos', () => {

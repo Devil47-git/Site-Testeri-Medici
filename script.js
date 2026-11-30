@@ -2562,7 +2562,7 @@ function renderAdventCalendarView() {
     </section>` : '';
   return `<section class="panel advent-calendar-panel">
     <div class="panel-head advent-calendar-head">
-      <div><p class="eyebrow">CALENDAR DE CRĂCIUN</p><h2>Advent Calendar</h2><p class="muted">1-24 decembrie · înscriere în ziua premiului · extragere egală la 21:00.</p></div>
+      <div><p class="eyebrow">CALENDAR DE CRĂCIUN</p><h2>Advent Calendar</h2><p class="muted">1-24 decembrie · extragere la 21:00 · fiecare câștig anterior reduce cumulativ cu 10% greutatea la extragerile următoare din acest an.</p></div>
       <span class="advent-calendar-status" id="advent-calendar-status" role="status" aria-live="polite"></span>
     </div>
     <div class="advent-calendar-grid">${cards}</div>
