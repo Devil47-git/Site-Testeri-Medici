@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { accessFor, automaticCoreTestsForMember, callsignNumber as accessCallsignNumber, canManageAttendance, candidateForCallsign, catalog as accessCatalog, coreTests, effectiveTestsForMember, functionsForMember, isLeadership, normalizeTests, testsForFunctions } from '../lib/access/shared.js';
-import { canResetTestCounts, discordTesterMentionPayload, createAdmissionEmbed, createAdmissionTesterComponents, webhookComponentsUrl, webhookIdentity, createAlsResultEmbed, createSpecialtyResultEmbed, specialtyNotificationDetails, createMedicalCertificateComponents, createMedicalCertificateEmbeds, medicalCertificateNumberForRow, bonusEntryFromRow } from '../api/access/test-results.js';
+import { canResetTestCounts, discordTesterMentionPayload, createAdmissionEmbed, createAdmissionTesterComponents, webhookComponentsUrl, webhookIdentity, createAlsResultEmbed, createSpecialtyResultEmbed, specialtyNotificationDetails, createMedicalCertificateComponents, createMedicalCertificateEmbeds, medicalCertificateNumberForRow, withMedicalCertificateCounts, bonusEntryFromRow } from '../api/access/test-results.js';
 import { cooldownPayersFromRows, statusFromRow } from '../api/access/directory.js';
 import { cooldownIsActive, failedTestCooldownExpiry, parseCooldownS } from '../lib/access/cooldowns.js';
 import { adventWinnerWeight, weightedAdventWinner } from '../api/access/advent-calendar.js';
@@ -1897,6 +1897,25 @@ test('medical certificates start at 7024 and stop at 30000', () => {
   const existingCertificates = [['number'], ...Array.from({ length: 9 }, (_, index) => [7015 + index])];
   assert.equal(medicalCertificateNumberForRow(11, existingCertificates), 7030);
   assert.equal(medicalCertificateNumberForRow(12, [...existingCertificates, ['']]), 7031);
+});
+
+test('issued certificate counts replace raw test-history counts and deduplicate certificate numbers', () => {
+  const historyCounts = [
+    { discordId: 'roko', callsign: 'M-207', testName: 'Adeverință medicală', count: 15 },
+    { discordId: 'roko', callsign: 'M-207', testName: 'Test ALS', count: 3 }
+  ];
+  const certificates = [
+    ['number', 'testerDiscordId'],
+    ['7030', 'roko'],
+    ['7031', 'roko'],
+    ['7032', 'roko'],
+    ['7033', 'roko'],
+    ['7033', 'roko']
+  ];
+  assert.deepEqual(withMedicalCertificateCounts(historyCounts, certificates), [
+    { discordId: 'roko', callsign: 'M-207', testName: 'Test ALS', count: 3 },
+    { discordId: 'roko', callsign: '', testName: 'Adeverință medicală', count: 4 }
+  ]);
 });
 
 test('medical certificate embed includes the requested fields and medical verdict', () => {

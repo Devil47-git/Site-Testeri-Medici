@@ -645,9 +645,10 @@ export default async function handler(req, res) {
       count.count += 1;
       counts.set(key, count);
     }
+    const certificateRows = await ensureMedicalCertificatesSheet(sheets);
     const canViewAllCounts = canResetTestCounts(member);
-    const allCounts = [...counts.values()];
-    const allProcessedCounts = lifetimeTestCounts(lifetimeRows);
+    const allCounts = withMedicalCertificateCounts([...counts.values()], certificateRows);
+    const allProcessedCounts = withMedicalCertificateCounts(lifetimeTestCounts(lifetimeRows), certificateRows);
     const visibleCounts = canViewAllCounts ? allCounts : allCounts.filter(item => item.discordId === discordId);
     const visibleProcessedCounts = canViewAllCounts
       ? allProcessedCounts
@@ -673,6 +674,29 @@ export function medicalCertificateNumberForRow(rowNumber, existingRows = [MEDICA
   const number = Math.max(MEDICAL_CERTIFICATE_START_NUMBER, lastNumber + 1) + row - lastNumberRow - 1;
   if (number < MEDICAL_CERTIFICATE_START_NUMBER) return null;
   return number <= MEDICAL_CERTIFICATE_MAX_NUMBER ? number : null;
+}
+
+export function withMedicalCertificateCounts(testCounts, certificateRows) {
+  const certificateCounts = new Map();
+  const seenNumbers = new Set();
+  for (const row of (certificateRows || []).slice(1)) {
+    const number = String(row?.[0] || '').trim();
+    const discordId = String(row?.[1] || '').trim();
+    if (!/^\d+$/.test(number) || !discordId || seenNumbers.has(number)) continue;
+    seenNumbers.add(number);
+    const count = certificateCounts.get(discordId) || {
+      discordId,
+      callsign: '',
+      testName: 'Adeverință medicală',
+      count: 0
+    };
+    count.count += 1;
+    certificateCounts.set(discordId, count);
+  }
+  return [
+    ...(testCounts || []).filter(item => item.testName !== 'Adeverință medicală'),
+    ...certificateCounts.values()
+  ];
 }
 
 export function createMedicalCertificateComponents(details, number, testerDiscordId) {
