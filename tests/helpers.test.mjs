@@ -746,7 +746,7 @@ test('bonus periods follow two-week cycles and include September 21 through Octo
 test('bonus history attributes specialty results to the tester', () => {
   const testerNames = new Map([['tester-discord', 'Tester Name']]);
   assert.deepEqual(bonusEntryFromRow(['tester-discord', '001', 'Test ALS', 'Admis', '2026-10-02T09:00:00.000Z', '210', 'Elena Stan'], testerNames), {
-    discordId: 'tester-discord', callsign: '001', testerName: 'Tester Name', testName: 'Test ALS', result: 'Admis', createdAt: '2026-10-02T09:00:00.000Z'
+    callsign: '001', testerName: 'Tester Name', testName: 'Test ALS', result: 'Admis', createdAt: '2026-10-02T09:00:00.000Z'
   });
   const legacy = bonusEntryFromRow(['tester-discord', '105', 'Test ALS', 'Admis', '2026-10-02T09:00:00.000Z'], testerNames);
   assert.equal(legacy.callsign, '105');

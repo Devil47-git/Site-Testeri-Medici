@@ -706,7 +706,7 @@ async function resetAllTestCounts() {
   const button = document.querySelector('#admin-reset-tests');
   const status = document.querySelector('#admin-reset-status');
   if (!hasLeadershipCallsign(currentUser)) { status.textContent = 'Doar conducerea cu callsign 001–020 poate reseta testele.'; return; }
-  if (!await openSiteDialog({ title: 'RESETARE TESTE', message: 'Resetezi numărul testelor susținute pentru toți membrii? Această acțiune nu poate fi anulată.', confirmText: 'Resetează', destructive: true })) return;
+  if (!window.confirm('Resetezi numărul testelor susținute pentru toți membrii? Această acțiune nu poate fi anulată.')) return;
   button.disabled = true;
   status.textContent = 'Se resetează…';
   try {
@@ -1805,34 +1805,6 @@ function refreshActiveAttendanceView() {
   viewContent.innerHTML = renderActiveAttendanceView();
   wireActiveAttendanceEvents();
 }
-function openSiteDialog({ title, message, confirmText = 'Confirmă', cancelText = 'Renunță', destructive = false, alertOnly = false }) {
-  return new Promise(resolve => {
-    document.querySelector('#site-confirm-dialog')?.remove();
-    const dialog = document.createElement('dialog');
-    dialog.id = 'site-confirm-dialog';
-    dialog.className = 'attendance-edit-dialog site-confirm-dialog';
-    dialog.innerHTML = `<form class="attendance-edit-form" novalidate><p class="eyebrow">${escapeHtml(title)}</p><h3>${escapeHtml(message)}</h3><div class="attendance-edit-actions">${alertOnly ? '' : `<button type="button" class="outline" data-site-dialog-cancel>${escapeHtml(cancelText)}</button>`}<button type="button" class="${destructive ? 'danger-button' : 'primary'}" data-site-dialog-confirm>${escapeHtml(confirmText)}</button></div></form>`;
-    document.body.append(dialog);
-    let settled = false;
-    const finish = value => {
-      if (settled) return;
-      settled = true;
-      dialog.close();
-      dialog.remove();
-      resolve(value);
-    };
-    dialog.querySelector('[data-site-dialog-confirm]').addEventListener('click', () => finish(true));
-    dialog.querySelector('[data-site-dialog-cancel]')?.addEventListener('click', () => finish(false));
-    dialog.addEventListener('close', () => {
-      dialog.remove();
-      if (!settled) {
-        settled = true;
-        resolve(false);
-      }
-    });
-    dialog.showModal();
-  });
-}
 function openAttendanceCancellationDialog({ description, requireReason }) {
   return new Promise(resolve => {
     document.querySelector('#attendance-cancel-dialog')?.remove();
@@ -2677,7 +2649,7 @@ function wireAdventPreviewEvents() {
     clearTimeout(lookupTimer);
     const payload = await lookupMember();
     if (!payload) return;
-    if (!await openSiteDialog({ title: 'ANUNȚ ADVENT', message: `Trimiți mesajul test pentru ${payload.winner.callsign} · ${payload.winner.name}, cu premiul „${payload.prize}”, în chatul spitalului? Va fi menționat rolul Advent și membrul.`, confirmText: 'Trimite', destructive: false })) return;
+    if (!window.confirm(`Trimiți mesajul test pentru ${payload.winner.callsign} · ${payload.winner.name}, cu premiul „${payload.prize}”, în chatul spitalului? Va fi menționat rolul Advent și membrul.`)) return;
     button.disabled = true;
     const originalText = button.textContent;
     button.textContent = 'Se trimite testul...';
@@ -3687,8 +3659,8 @@ function wireTestEvents(testName, definition) {
     if (window.history.state?.view === 'test') window.history.back();
     else navigateTo('overview');
   };
-  document.querySelector('#cancel-test').onclick = async () => {
-    if (!await openSiteDialog({ title: 'ANULARE TEST', message: 'Renunți la acest test? Progresul curent va fi șters și vei reveni la începutul testului.', confirmText: 'Renunță la test', destructive: true })) return;
+  document.querySelector('#cancel-test').onclick = () => {
+    if (!window.confirm('Renunți la acest test? Progresul curent va fi șters și vei reveni la începutul testului.')) return;
     clearTestProgress(testName);
     openTest(testName);
   };
@@ -4475,8 +4447,8 @@ function wireTestEvents(testName, definition) {
 }
 renderRows();
 const modal = document.querySelector('#modal'); const callsignInput=document.querySelector('#callsign'); const memberResult=document.querySelector('#member-result'); const grantChecks=document.querySelector('#grant-checks');
-async function openAddModal(member) {
-  if (!hasLeadershipCallsign(currentUser)) { await openSiteDialog({ title: 'ACCES RESTRICT', message: 'Doar callsign-urile 001–020 pot acorda acces.', confirmText: 'OK', alertOnly: true }); return; }
+function openAddModal(member) {
+  if (!hasLeadershipCallsign(currentUser)) { alert('Doar callsign-urile 001–020 pot acorda acces.'); return; }
   modal.classList.add('open');
   callsignInput.value = member ? normalizeCallsign(member.callsign) : '';
   grantChecks.innerHTML = '';
@@ -4510,8 +4482,8 @@ function renderRemoveTestChecks() {
     : `${testerOption}${testOptions}` || '<p class="muted">Acest tester nu are teste alocate.</p>';
   removeResult.textContent = member ? `Teste active: ${granted.length}` : '';
 }
-async function openRemoveModal() {
-  if (!hasLeadershipCallsign(currentUser)) { await openSiteDialog({ title: 'ACCES RESTRICT', message: 'Doar callsign-urile 001–020 pot retrage accesul.', confirmText: 'OK', alertOnly: true }); return; }
+function openRemoveModal() {
+  if (!hasLeadershipCallsign(currentUser)) { alert('Doar callsign-urile 001–020 pot retrage accesul.'); return; }
   if (!removeModal) return;
   removeMemberSelect.innerHTML = testers.map(member => `<option value="${escapeHtml(normalizeCallsign(member.callsign))}">${escapeHtml(memberNameFor(member))} · ${escapeHtml(normalizeCallsign(member.callsign))}</option>`).join('');
   removeTestChecks.innerHTML = '';
@@ -5045,8 +5017,8 @@ function signOutOfSite() {
 }
 const logoutButton = document.querySelector('#logout-button');
 if (logoutButton) {
-  logoutButton.onclick = async () => {
-    if (await openSiteDialog({ title: 'DECONECTARE', message: 'Te deconectezi de pe site?', confirmText: 'Deconectează-mă', destructive: true })) signOutOfSite();
+  logoutButton.onclick = () => {
+    if (window.confirm('Te deconectezi de pe site?')) signOutOfSite();
   };
 }
 

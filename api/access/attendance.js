@@ -126,41 +126,24 @@ async function sendBonusPeriodSummary(index) {
   const claimed = await attendanceRedis.command('SET', lockKey, 'sending', 'NX', 'EX', '120');
   if (claimed !== 'OK') return;
   try {
+    const events = await attendanceRedis.command('SMEMBERS', bonusPeriodSyncKey(index));
+    const counts = new Map();
+    for (const value of events) {
+      const event = parseStoredValue(value);
+      if (!event?.discordId) continue;
+      const current = counts.get(event.discordId) || { rank: event.rank, name: event.name, count: 0 };
+      current.count += 1;
+      counts.set(event.discordId, current);
+    }
     const { from, to } = bonusPeriodFor(index);
     const formatDate = dateKey => formatAttendanceDate(dateKey);
-    const members = await readMembers();
-    const overrides = await readFunctionOverrides();
-    const hrRows = [];
-    for (const member of members) {
-      const discordId = String(member[19] || '').trim();
-      const types = attendanceTypesForFunctions(functionsForDepartmentRow(member, overrides));
-      if (!discordId || !types.includes('hr')) continue;
-      const data = await attendanceRedis.getJson(redisKey(discordId));
-      const entries = closeExpiredAttendanceEntries(Array.isArray(data?.entries) ? data.entries : [], Date.parse(`${to}T23:59:59Z`)).entries;
-      const hrEntries = entries.filter(entry =>
-        !entry.canceled &&
-        attendanceTypeForEntry(entry) === 'hr' &&
-        String(attendanceDateKey(entry.start)) >= from &&
-        String(attendanceDateKey(entry.start)) <= to
-      );
-      const workedDays = new Set(hrEntries.map(entry => attendanceDateKey(entry.start)));
-      const minutes = hrEntries.reduce((total, entry) => total + (entry.end == null ? 0 : Math.max(0, Math.floor((entry.end - entry.start) / 60000))), 0);
-      hrRows.push({
-        rank: String(member[4] || '').trim() || 'H.R.',
-        name: String(member[3] || '').trim() || 'Membru H.R.',
-        count: workedDays.size,
-        minutes
-      });
-    }
-    hrRows.sort((first, second) => second.count - first.count || second.minutes - first.minutes || first.name.localeCompare(second.name, 'ro'));
-    const rows = hrRows.map(item =>
-      `👤 ${item.rank}, ${item.name} — ${item.count} ${item.count === 1 ? 'zi' : 'zile'} de pontaj (${item.minutes} min)`
-    );
+    const rows = [...counts.values()]
+      .sort((first, second) => second.count - first.count || first.name.localeCompare(second.name, 'ro'))
+      .map(item => `👤 HR: ${item.rank}, ${item.name} — ${item.count} ${item.count === 1 ? 'sincronizare' : 'sincronizări'}`);
     const content = [
-      '📌 **EVIDENȚA PONTAJELOR H.R. - 2 SĂPTĂMÂNI**',
+      '📌 EVIDENȚA ULTIMELOR 2 SĂPTĂMÂNI',
       `🗓️ Perioada: ${formatDate(from)} – ${formatDate(to)}`,
-      '',
-      ...(rows.length ? rows : ['Nu au fost înregistrate pontaje H.R. în această perioadă.'])
+      ...(rows.length ? rows : ['Nu au fost înregistrate sincronizări în această perioadă.'])
     ].join('\n');
     await postBonusLog(content);
     await attendanceRedis.command('SET', lockKey, 'sent');
