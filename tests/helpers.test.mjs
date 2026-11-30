@@ -549,10 +549,14 @@ test('switching test routes replaces the old guide, resets staged UI, and scroll
 
 test('canceling a test clears saved progress and reopens its initial screen', () => {
   const testEvents = extract('wireTestEvents');
-  const cancelHandler = testEvents.match(/document\.querySelector\('#cancel-test'\)\.onclick = \(\) => \{[\s\S]*?\n  \};/)?.[0] || '';
+  const cancelHandler = testEvents.match(/document\.querySelector\('#cancel-test'\)\.onclick = async \(\) => \{[\s\S]*?\n  \};/)?.[0] || '';
   assert.match(source, /id="cancel-test"[^>]*>Renunță la test/);
-  assert.match(cancelHandler, /window\.confirm\(/);
+  assert.match(indexSource, /<dialog[^>]*id="test-cancel-dialog"[\s\S]*Continuă testul[\s\S]*Renunță la test/);
+  assert.match(source, /function confirmTestCancellation\(\)[\s\S]*dialog\.showModal\(\)/);
+  assert.match(cancelHandler, /await confirmTestCancellation\(\)/);
   assert.ok(cancelHandler.indexOf('clearTestProgress(testName)') < cancelHandler.indexOf('openTest(testName)'));
+  assert.match(styleSource, /body\.eclipse-theme \.test-cancel-dialog/);
+  assert.match(styleSource, /body\.christmas-theme \.test-cancel-dialog/);
 });
 
 test('test progress, admission photos, and cooldown form choices persist without restoring payer callsign', () => {

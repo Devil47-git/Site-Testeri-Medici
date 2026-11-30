@@ -11,7 +11,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261130e">
+    <link rel="stylesheet" href="style.css?v=20261130f">
     <script defer src="/js/speed-insights.js"></script>
 </head>
 
@@ -142,6 +142,20 @@
             <button class="primary full" id="save-member-functions" type="button">Salvează</button>
         </div>
     </div>
+    <dialog class="test-cancel-dialog" id="test-cancel-dialog" aria-labelledby="test-cancel-title" aria-describedby="test-cancel-description">
+        <form class="test-cancel-dialog-form" method="dialog">
+            <div class="test-cancel-dialog-content">
+                <span class="test-cancel-dialog-icon" aria-hidden="true">↶</span>
+                <p class="eyebrow">CONFIRMARE</p>
+                <h2 id="test-cancel-title">Renunți la test?</h2>
+                <p class="test-cancel-description" id="test-cancel-description">Progresul curent va fi șters și vei reveni la începutul testului.</p>
+                <div class="test-cancel-dialog-actions">
+                    <button class="outline" type="submit" value="keep" autofocus>Continuă testul</button>
+                    <button class="test-cancel-confirm" type="submit" value="discard">Renunță la test</button>
+                </div>
+            </div>
+        </form>
+    </dialog>
     <div class="image-viewer" id="image-viewer" hidden>
         <button class="image-viewer-close" id="image-viewer-close" type="button" aria-label="Închide imaginea mărită">&times;</button>
         <img class="image-viewer-image" id="image-viewer-image" alt="Imagine mărită">
@@ -149,7 +163,7 @@
     <div class="christmas-snowfall" id="christmas-snowfall" aria-hidden="true"></div>
     <script src="tests.js"></script>
     <script src="js/storage.js?v=20261005a"></script>
-    <script src="script.js?v=20261130c"></script>
+    <script src="script.js?v=20261130d"></script>
 </body>
 
 </html>
