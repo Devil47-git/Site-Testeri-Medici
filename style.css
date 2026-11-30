@@ -1559,6 +1559,13 @@ body.christmas-theme .topbar .profile-logout-button:hover{border-color:#e45b66;b
 .advent-calendar-register:disabled{opacity:.48;cursor:not-allowed;filter:none;transform:none}
 .advent-calendar-participants,.advent-calendar-winner{min-height:22px;margin:-4px 0 8px;font-size:11px;font-weight:700;color:var(--muted)}
 .advent-calendar-winner{color:#52a577}
+.advent-calendar-roster{margin:-5px 0 8px}
+.advent-calendar-roster-toggle{border:0;background:transparent;color:var(--purple);font:700 11px 'DM Sans';cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.advent-calendar-roster-list{max-height:120px;overflow:auto;margin-top:5px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);text-align:left}
+.advent-calendar-roster-list ul{list-style:none;margin:0;padding:0}
+.advent-calendar-roster-list li{padding:3px 0;font-size:11px;line-height:1.35;border-bottom:1px solid var(--line)}
+.advent-calendar-roster-list li:last-child{border-bottom:0}
+.advent-calendar-roster-list p{margin:0;font-size:11px;color:var(--muted);text-align:center}
 .advent-calendar-timing{min-height:32px;margin:-2px 0 8px;font-size:10px;font-weight:700;line-height:1.35;color:#6d7a70}
 .advent-test-panel{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
 .advent-test-panel h3{margin:0 0 6px}

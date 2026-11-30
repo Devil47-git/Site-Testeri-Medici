@@ -2537,12 +2537,14 @@ function adventDurationText(milliseconds) {
 
 function renderAdventCalendarView() {
   const calendarYear = adventCalendarData?.year || new Date().getFullYear();
+  const canViewParticipants = hasLeadershipCallsign(currentUser);
   const cards = ADVENT_MEDICAL_ITEMS.map(([name, icon], index) => {
     const day = index + 1;
     const data = adventCalendarData?.days?.find(item => item.day === day);
     const registered = Boolean(data?.registered);
     const winner = data?.winner;
     const participantCount = data?.participantCount || 0;
+    const participantNames = Array.isArray(data?.participantNames) ? data.participantNames : [];
     const currentDate = adventCalendarData?.date ? adventCalendarData.date.slice(-2).replace(/^0/, '') : '';
     const isToday = Number(currentDate) === day;
     const isDecember = String(adventCalendarData?.date || '').slice(5, 7) === '12';
@@ -2556,11 +2558,20 @@ function renderAdventCalendarView() {
     const timing = winner
       ? '<div class="advent-calendar-timing">Extragere 21:00 · finalizată</div>'
       : `<div class="advent-calendar-timing">${escapeHtml(adventCountdownForDay(calendarYear, day))}</div>`;
+    const participantList = canViewParticipants
+      ? `<div class="advent-calendar-roster">
+          <button type="button" class="advent-calendar-roster-toggle" data-advent-participants aria-expanded="false" aria-controls="advent-participant-list-${day}">Vezi participanții</button>
+          <div class="advent-calendar-roster-list" id="advent-participant-list-${day}" hidden>
+            ${participantNames.length ? `<ul>${participantNames.map(participantName => `<li>${escapeHtml(participantName)}</li>`).join('')}</ul>` : '<p>Nu există participanți.</p>'}
+          </div>
+        </div>`
+      : '';
     return `<article class="advent-calendar-card">
       <div class="advent-calendar-day" aria-label="Ziua ${day}">${day}</div>
       <div class="advent-calendar-object" role="img" aria-label="${escapeHtml(name)}"><span aria-hidden="true">${icon}</span></div>
       ${meta}
       ${timing}
+      ${participantList}
       <button type="button" class="advent-calendar-register" data-advent-day="${day}" ${canRegister ? '' : 'disabled'}>${registered ? 'Înscris' : winner ? 'Închis' : 'Înscriere'}</button>
     </article>`;
   }).join('');
@@ -2598,6 +2609,16 @@ function renderAdventCalendarView() {
 
 function wireAdventCalendarEvents() {
   const status = document.querySelector('#advent-calendar-status');
+  document.querySelectorAll('[data-advent-participants]').forEach(button => {
+    button.addEventListener('click', () => {
+      const list = button.closest('.advent-calendar-card')?.querySelector('.advent-calendar-roster-list');
+      if (!list) return;
+      const isExpanded = button.getAttribute('aria-expanded') === 'true';
+      list.hidden = isExpanded;
+      button.setAttribute('aria-expanded', String(!isExpanded));
+      button.textContent = isExpanded ? 'Vezi participanții' : 'Ascunde participanții';
+    });
+  });
   document.querySelectorAll('[data-advent-day]').forEach(button => {
     button.addEventListener('click', () => registerForAdventDay(Number(button.dataset.adventDay), status));
   });

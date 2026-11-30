@@ -56,6 +56,11 @@ export const ADVENT_PRIZES = [
   'VIP Diamond'
 ];
 
+export function canViewAdventParticipants(member) {
+  const callsign = callsignNumber(member?.[2]);
+  return callsign >= 1 && callsign <= 20;
+}
+
 function json(res, status, body) { res.status(status).json(body); }
 
 function bucharestDate(now = new Date()) {
@@ -336,6 +341,7 @@ export default async function handler(req, res) {
     const member = await memberForRequester(requesterId);
     if (!member) return json(res, 403, { error: 'Contul nu este membru al departamentului.' });
 
+    const canViewParticipants = canViewAdventParticipants(member);
     const date = bucharestDate();
     const action = req.method === 'POST' ? String(req.body?.action || '') : '';
     if (action === 'preview-winner' || action === 'send-test') {
@@ -405,6 +411,9 @@ export default async function handler(req, res) {
           day,
           registered,
           participantCount: state.participants.length,
+          ...(canViewParticipants ? {
+            participantNames: state.participants.map(participant => String(participant.name || '').trim()).filter(Boolean)
+          } : {}),
           chance,
           winner: state.winner,
           drawnAt: state.drawnAt,

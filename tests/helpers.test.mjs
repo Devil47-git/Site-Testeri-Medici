@@ -7,7 +7,7 @@ import { accessFor, automaticCoreTestsForMember, callsignNumber as accessCallsig
 import { canResetTestCounts, discordTesterMentionPayload, createAdmissionEmbed, createAdmissionTesterComponents, webhookComponentsUrl, webhookIdentity, createAlsResultEmbed, createSpecialtyResultEmbed, specialtyNotificationDetails, createMedicalCertificateComponents, createMedicalCertificateEmbeds, medicalCertificateNumberForRow, withMedicalCertificateCounts, bonusEntryFromRow } from '../api/access/test-results.js';
 import { cooldownPayersFromRows, statusFromRow } from '../api/access/directory.js';
 import { cooldownIsActive, failedTestCooldownExpiry, parseCooldownS } from '../lib/access/cooldowns.js';
-import { adventWinnerWeight, weightedAdventWinner } from '../api/access/advent-calendar.js';
+import { adventWinnerWeight, canViewAdventParticipants, weightedAdventWinner } from '../api/access/advent-calendar.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const scriptSource = readFileSync(join(here, '..', 'script.js'), 'utf8');
@@ -114,6 +114,17 @@ test('Advent Calendar is visible to members and keeps admin and registration res
   assert.match(adventCalendarSource, /nowMs < new Date\(window\.openAt\)\.getTime\(\)/);
   assert.match(adventCalendarSource, /nowMs >= new Date\(window\.closeAt\)\.getTime\(\)/);
   assert.match(adventCalendarSource, /state\.participants\.some\(participant => participant\.discordId === requesterId\)/);
+});
+
+test('only callsigns 001 through 020 receive Advent participant names', () => {
+  assert.equal(canViewAdventParticipants(['', '', '001']), true);
+  assert.equal(canViewAdventParticipants(['', '', '020']), true);
+  assert.equal(canViewAdventParticipants(['', '', '021', '', 'Director']), false);
+  assert.equal(canViewAdventParticipants(['', '', '100', '', 'Director']), false);
+  assert.match(adventCalendarSource, /canViewParticipants \? \{\s*participantNames: state\.participants\.map\(participant => String\(participant\.name \|\| ''\)\.trim\(\)\)\.filter\(Boolean\)/);
+  assert.match(source, /const canViewParticipants = hasLeadershipCallsign\(currentUser\)/);
+  assert.match(source, /data-advent-participants aria-expanded="false"/);
+  assert.match(source, /participantNames\.map\(participantName => `<li>\$\{escapeHtml\(participantName\)\}<\/li>`\)/);
 });
 
 test('Vercel Speed Insights loads from the deployed built-in endpoint', () => {
