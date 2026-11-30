@@ -226,10 +226,11 @@ test('fortnightly HR summary waits until Monday after a complete Sunday-ending f
   assert.equal(bonusWebhookRequests.length, 1);
   await sendBonusHrSyncLog({ requester, dateKey: '2026-11-29', now: Date.parse('2026-11-30T12:00:00+02:00') });
   assert.equal(bonusWebhookRequests.length, 3);
-  assert.match(bonusWebhookRequests[2].content, /EVIDENȚA ULTIMELOR 2 SĂPTĂMÂNI/);
+  assert.match(bonusWebhookRequests[2].content, /EVIDENȚA PONTAJELOR H\.R\. - 2 SĂPTĂMÂNI/);
+  assert.doesNotMatch(bonusWebhookRequests[2].content, /sincronizare|sincronizări/);
 });
 
-test('bonus sync logs show the selected date and summarize each H.R. after a completed two-week period', async () => {
+test('bonus sync logs show the selected date and summarize H.R. attendance after a completed two-week period', async () => {
   const periodKey = 'site-testeri-medici:bonus-hr-sync:period:4';
   const summaryKey = 'site-testeri-medici:bonus-hr-sync:summary:4';
   redisSets.set(periodKey, new Set([
@@ -249,10 +250,10 @@ test('bonus sync logs show the selected date and summarize each H.R. after a com
   assert.equal(bonusWebhookRequests.length, 2);
   assert.equal(bonusWebhookRequests[0].content, '📌 LOG BONUSURI LA HASERIME\n👤 HR: Director Adjunct, Mihail Parvu\n🗓️ Ziua calculată: DUMINICA (29/11/2026)');
   assert.deepEqual(bonusWebhookRequests[0].allowed_mentions, { parse: [] });
-  assert.match(bonusWebhookRequests[1].content, /EVIDENȚA ULTIMELOR 2 SĂPTĂMÂNI/);
+  assert.match(bonusWebhookRequests[1].content, /EVIDENȚA PONTAJELOR H\.R\. - 2 SĂPTĂMÂNI/);
   assert.match(bonusWebhookRequests[1].content, /Perioada: 16\/11\/2026 – 29\/11\/2026/);
-  assert.match(bonusWebhookRequests[1].content, /HR: Director Adjunct, Mihail Parvu — 3 sincronizări/);
-  assert.match(bonusWebhookRequests[1].content, /HR: Director General, Conducere — 1 sincronizare/);
+  assert.doesNotMatch(bonusWebhookRequests[1].content, /sincronizare|sincronizări|Conducere/);
+  assert.doesNotMatch(bonusWebhookRequests[1].content, /3 pontaje|1 pontaj/);
   assert.equal(redisValues.get(summaryKey), 'sent');
 
   await sendBonusHrSyncLog({

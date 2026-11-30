@@ -70,6 +70,7 @@ function departmentDateKey(value) {
 export function bonusEntryFromRow(row, testerNames = new Map()) {
   const discordId = String(row?.[0] || '').trim();
   return {
+    discordId,
     callsign: String(row?.[1] || '').trim(),
     testerName: String(testerNames.get(discordId) || '').trim(),
     testName: String(row?.[2] || '').trim(),
@@ -410,8 +411,23 @@ export default async function handler(req, res) {
       const rows = await ensureResultsHeader(sheets);
       const members = (await readValues(sheets, MEMBER_RANGE)).slice(1);
       const names = new Map(members.map(row => [String(row[19] || '').trim(), String(row[3] || '').trim()]));
+      const currentByDiscordId = new Map(members.map(row => [String(row[19] || '').trim(), {
+        callsign: String(row[2] || '').trim(),
+        testerName: String(row[3] || '').trim()
+      }]));
+      const normalizeName = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLocaleUpperCase('ro-RO');
+      const currentByName = new Map(members.map(row => [normalizeName(row[3]), {
+        callsign: String(row[2] || '').trim(),
+        testerName: String(row[3] || '').trim()
+      }]));
+      const remapBonusEntry = entry => {
+        const discordMember = currentByDiscordId.get(String(entry.discordId || '').trim());
+        const nameMember = currentByName.get(normalizeName(entry.testerName));
+        const current = discordMember || nameMember;
+        return current ? { ...entry, callsign: current.callsign, testerName: current.testerName } : entry;
+      };
       const sheetEntries = rows.slice(1).flatMap(row => {
-        const entry = bonusEntryFromRow(row, names);
+        const entry = remapBonusEntry(bonusEntryFromRow(row, names));
         const date = departmentDateKey(entry.createdAt);
         if (!BONUS_TEST_NAMES.has(entry.testName) || date < from || date > to) return [];
         return [entry];
@@ -419,7 +435,8 @@ export default async function handler(req, res) {
       if (bonusRedis.isConfigured) {
         try {
           await importLegacyBonusEntries(bonusRedis, sheetEntries, from, to);
-          return json(res, 200, { entries: await listBonusEntries(bonusRedis, from, to) });
+          const storedEntries = await listBonusEntries(bonusRedis, from, to);
+          return json(res, 200, { entries: storedEntries.map(remapBonusEntry) });
         } catch (error) {
           console.error('Bonus Redis read failed; using Google Sheets history:', error);
         }
@@ -542,6 +559,7 @@ export default async function handler(req, res) {
       if (bonusRedis.isConfigured && BONUS_TEST_NAMES.has(testName)) {
         try {
           await addBonusEntries(bonusRedis, [{
+            discordId: String(discordId || '').trim(),
             callsign: String(member[2] || '').trim(),
             testerName: String(member[3] || '').trim(),
             testName,
