@@ -1092,7 +1092,7 @@ test('test form ignores concurrent submissions while a result is being saved', (
 
 test('reset clears active counts without erasing lifetime tester counts', () => {
   const resetHandler = testResultsSource.match(/if \(req\.body\?\.action === 'reset-counts'\) \{[\s\S]*?return json\(res, 200, \{ success: true, cleared:/)?.[0] || '';
-  assert.match(resetHandler, /values\.clear\([\s\S]*!A2:H/);
+  assert.match(resetHandler, /values\.clear\([\s\S]*!A2:I/);
   assert.doesNotMatch(resetHandler, /lifetimeTitle|TEST_LIFETIME/);
   assert.match(testResultsSource, /processedCounts: visibleProcessedCounts/);
   const devServerSource = readFileSync(join(here, '..', 'tests', 'dev-server.mjs'), 'utf8');

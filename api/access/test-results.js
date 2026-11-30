@@ -9,15 +9,15 @@ import { cooldownIsActive, failedTestCooldownExpiry, parseCooldownS } from '../.
 import { SupabaseKV } from '../../lib/storage/supabase-kv.js';
 import { functionsForDepartmentRow, readFunctionOverrides } from '../../lib/access/function-overrides.js';
 import { addBonusEntries, BONUS_TEST_NAMES, clearBonusEntries, importLegacyBonusEntries, listBonusEntries } from '../../lib/access/bonus-store.js';
-import { LIFETIME_HISTORY_HEADER, lifetimeRowForNewResult, lifetimeRowsToAppend, lifetimeTestCounts } from '../../lib/access/lifetime-test-history.js';
+import { LIFETIME_HISTORY_HEADER, lifetimeRowForNewResult, lifetimeRowsToAppend, lifetimeTestCounts, specialtyResultWasDelivered } from '../../lib/access/lifetime-test-history.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
 const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:T400';
 const GRANTS_RANGE = process.env.GOOGLE_GRANTS_RANGE || 'GRANTS!A1:F';
-const RESULTS_RANGE = process.env.GOOGLE_TEST_RESULTS_RANGE || 'TEST_HISTORY!A1:H';
-const LIFETIME_RANGE = process.env.GOOGLE_TEST_LIFETIME_RANGE || 'TEST_LIFETIME!A1:H';
+const RESULTS_RANGE = `${(process.env.GOOGLE_TEST_RESULTS_RANGE || 'TEST_HISTORY!A1:I').split('!')[0]}!A1:I`;
+const LIFETIME_RANGE = `${(process.env.GOOGLE_TEST_LIFETIME_RANGE || 'TEST_LIFETIME!A1:I').split('!')[0]}!A1:I`;
 const MEDICAL_CERTIFICATES_RANGE = process.env.GOOGLE_MEDICAL_CERTIFICATES_RANGE || 'MEDICAL_CERTIFICATES!A1:K';
-const RESULTS_HEADER = ['discordId', 'callsign', 'testName', 'result', 'createdAt', 'candidateCallsign', 'candidateName', 'eventId'];
+const RESULTS_HEADER = ['discordId', 'callsign', 'testName', 'result', 'createdAt', 'candidateCallsign', 'candidateName', 'eventId', 'notificationSent'];
 const MEDICAL_CERTIFICATES_HEADER = ['number', 'testerDiscordId', 'testerName', 'candidateId', 'lastName', 'firstName', 'phone', 'hoursAccount', 'hoursCharacter', 'result', 'createdAt'];
 const MEDICAL_CERTIFICATE_START_NUMBER = 7030;
 const MEDICAL_CERTIFICATE_MAX_NUMBER = 30000;
@@ -96,14 +96,19 @@ async function ensureResultsHeader(sheets) {
   await ensureResultsSheet(sheets);
   const rows = await readValues(sheets, RESULTS_RANGE);
   if (!rows.length) {
-    const range = RESULTS_RANGE.split('!')[0] + '!A1:H1';
+    const range = RESULTS_RANGE.split('!')[0] + '!A1:I1';
     await sheets.spreadsheets.values.update({ spreadsheetId: SHEET_ID, range, valueInputOption: 'RAW', requestBody: { values: [RESULTS_HEADER] } });
     return [RESULTS_HEADER];
   }
   if (rows[0]?.[5] !== 'candidateCallsign' || rows[0]?.[6] !== 'candidateName' || rows[0]?.[7] !== 'eventId') {
-    const range = RESULTS_RANGE.split('!')[0] + '!A1:H1';
+    const range = RESULTS_RANGE.split('!')[0] + '!A1:I1';
     await sheets.spreadsheets.values.update({ spreadsheetId: SHEET_ID, range, valueInputOption: 'RAW', requestBody: { values: [RESULTS_HEADER] } });
     rows[0] = RESULTS_HEADER;
+  }
+  if (rows[0]?.[8] !== 'notificationSent') {
+    const range = RESULTS_RANGE.split('!')[0] + '!I1';
+    await sheets.spreadsheets.values.update({ spreadsheetId: SHEET_ID, range, valueInputOption: 'RAW', requestBody: { values: [['notificationSent']] } });
+    rows[0][8] = 'notificationSent';
   }
   let missingEventIds = false;
   rows.slice(1).forEach((row, index) => {
@@ -122,10 +127,14 @@ async function ensureLifetimeHeader(sheets) {
   await ensureSheet(sheets, lifetimeSheetTitle());
   const rows = await readValues(sheets, LIFETIME_RANGE);
   if (!rows.length || rows[0]?.[0] !== 'eventId') {
-    const range = LIFETIME_RANGE.split('!')[0] + '!A1:H1';
+    const range = LIFETIME_RANGE.split('!')[0] + '!A1:I1';
     await sheets.spreadsheets.values.update({ spreadsheetId: SHEET_ID, range, valueInputOption: 'RAW', requestBody: { values: [LIFETIME_HISTORY_HEADER] } });
     if (!rows.length) return [LIFETIME_HISTORY_HEADER];
     rows[0] = LIFETIME_HISTORY_HEADER;
+  } else if (rows[0]?.[8] !== 'notificationSent') {
+    const range = LIFETIME_RANGE.split('!')[0] + '!I1';
+    await sheets.spreadsheets.values.update({ spreadsheetId: SHEET_ID, range, valueInputOption: 'RAW', requestBody: { values: [['notificationSent']] } });
+    rows[0][8] = 'notificationSent';
   }
   return rows;
 }
@@ -133,13 +142,31 @@ async function ensureLifetimeHeader(sheets) {
 async function appendLifetimeRows(sheets, rows) {
   if (!rows.length) return;
   const title = lifetimeSheetTitle().replace(/'/g, "''");
-  await sheets.spreadsheets.values.append({
+  return sheets.spreadsheets.values.append({
     spreadsheetId: SHEET_ID,
-    range: `'${title}'!A1:H`,
+    range: `'${title}'!A1:I`,
     valueInputOption: 'RAW',
     insertDataOption: 'INSERT_ROWS',
     requestBody: { values: rows }
   });
+}
+
+async function updateNotificationStatus(sheets, range, eventId, eventIdColumn, status) {
+  const rows = await readValues(sheets, range);
+  const rowIndex = rows.findIndex((row, index) => index > 0 && String(row?.[eventIdColumn] || '').trim() === eventId);
+  if (rowIndex < 1) throw new Error(`Test result ${eventId} is missing from ${range.split('!')[0]}.`);
+  const title = range.split('!')[0].replace(/^'|'$/g, '').replace(/'/g, "''");
+  await sheets.spreadsheets.values.update({
+    spreadsheetId: SHEET_ID,
+    range: `'${title}'!I${rowIndex + 1}`,
+    valueInputOption: 'RAW',
+    requestBody: { values: [[status]] }
+  });
+}
+
+async function updateSpecialtyDeliveryStatus(sheets, eventId, status) {
+  await updateNotificationStatus(sheets, RESULTS_RANGE, eventId, 7, status);
+  await updateNotificationStatus(sheets, LIFETIME_RANGE, eventId, 0, status);
 }
 
 async function syncLifetimeHistory(sheets, activeRows) {
@@ -463,7 +490,8 @@ export default async function handler(req, res) {
               createdAt,
               '',
               '',
-              randomUUID()
+              randomUUID(),
+              ''
             ]);
           });
         });
@@ -479,7 +507,7 @@ export default async function handler(req, res) {
           const title = sheetTitle().replace(/'/g, "''");
           await sheets.spreadsheets.values.append({
             spreadsheetId: SHEET_ID,
-            range: `'${title}'!A1:H`,
+            range: `'${title}'!A1:I`,
             valueInputOption: 'RAW',
             insertDataOption: 'INSERT_ROWS',
             requestBody: { values: missingRows }
@@ -496,7 +524,7 @@ export default async function handler(req, res) {
         if (bonusRedis.isConfigured) await clearBonusEntries(bonusRedis);
         const rows = await ensureResultsHeader(sheets);
         const title = sheetTitle().replace(/'/g, "''");
-        await sheets.spreadsheets.values.clear({ spreadsheetId: SHEET_ID, range: `'${title}'!A2:H` });
+        await sheets.spreadsheets.values.clear({ spreadsheetId: SHEET_ID, range: `'${title}'!A2:I` });
         return json(res, 200, { success: true, cleared: Math.max(0, rows.length - 1) });
       }
       const testName = String(req.body?.testName || '').trim();
@@ -578,10 +606,11 @@ export default async function handler(req, res) {
       const candidateName = specialtyDetails?.candidateName || String(req.body?.candidateName || '').trim().slice(0, 100);
       const createdAt = new Date().toISOString();
       const recordedResult = String(req.body?.result || '').slice(0, 32);
-      const resultRow = [discordId, testerCallsign, testName, recordedResult, createdAt, candidateCallsign, candidateName, eventId];
+      const notificationStatus = specialtyDetails ? 'pending' : '';
+      const resultRow = [discordId, testerCallsign, testName, recordedResult, createdAt, candidateCallsign, candidateName, eventId, notificationStatus];
       await sheets.spreadsheets.values.append({
         spreadsheetId: SHEET_ID,
-        range: `'${title}'!A1:H`,
+        range: `'${title}'!A1:I`,
         valueInputOption: 'RAW',
         insertDataOption: 'INSERT_ROWS',
         requestBody: { values: [resultRow] }
@@ -595,7 +624,8 @@ export default async function handler(req, res) {
           result: recordedResult,
           createdAt,
           candidateCallsign,
-          candidateName
+          candidateName,
+          notificationSent: notificationStatus
         })]);
       } catch (error) {
         console.error('Lifetime test history write failed; active history remains available for recovery:', error);
@@ -619,6 +649,10 @@ export default async function handler(req, res) {
       const specialtyNotification = specialtyDetails
         ? await sendSpecialtyNotification(testName, { testerDiscordId: discordId, testerName: String(member[3] || '').trim().slice(0, 100), ...specialtyDetails })
         : undefined;
+      if (specialtyDetails && specialtyNotification) {
+        await syncLifetimeHistory(sheets, [resultRow]);
+        await updateSpecialtyDeliveryStatus(sheets, eventId, specialtyNotification.sent ? 'sent' : 'failed');
+      }
       let certificateNumber;
       let certificateNotification;
       if (certificateDetails) {
@@ -639,7 +673,7 @@ export default async function handler(req, res) {
     for (const row of rows.slice(1)) {
       const id = String(row[0] || '').trim();
       const testName = String(row[2] || '').trim();
-      if (!id || !catalog.includes(testName)) continue;
+      if (!id || !catalog.includes(testName) || !specialtyResultWasDelivered(testName, row[8])) continue;
       const key = `${id}\u0000${testName}`;
       const count = counts.get(key) || { discordId: id, callsign: String(row[1] || '').trim(), testName, count: 0 };
       count.count += 1;
