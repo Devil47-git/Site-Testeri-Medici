@@ -400,6 +400,11 @@ test('member cards show status and Docs dates while keeping the identity beside 
   assert.match(styleSource, /\.member-room-card\{grid-template-columns:minmax\(190px,1\.1fr\) minmax\(90px,\.55fr\) minmax\(110px,\.65fr\) minmax\(110px,\.65fr\)/);
 });
 
+test('admin panel does not show the restore test counts action', () => {
+  assert.doesNotMatch(indexSource, /admin-restore-tests|Restaurează Teste/);
+  assert.doesNotMatch(source, /restoreTestCounts|admin-restore-tests/);
+});
+
 test('SMULS, Moto, Pilot, and parachutism test pages show their fixed corner logos', () => {
   assert.match(source, /class="panel view-panel\$\{isSmulsTest \? ' smuls-background-panel' : isAlsTest \? ' als-background-panel' : isAdmissionTest/);
   assert.match(source, /document\.body\.classList\.toggle\('smuls-background-mode', testName === 'Test SMULS'\)/);
