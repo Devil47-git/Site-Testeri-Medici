@@ -2561,35 +2561,12 @@ function renderAdventCalendarView() {
       <button type="button" class="advent-calendar-register" data-advent-day="${day}" ${canRegister ? '' : 'disabled'}>${registered ? 'Înscris' : winner ? 'Închis' : 'Înscriere'}</button>
     </article>`;
   }).join('');
-  const testPanel = isLeadershipUser(currentUser) ? `
-    <section class="advent-test-panel">
-      <h3>Test mesaj extragere</h3>
-      <p class="muted">Trimite mesajul test în chatul spitalului și va menționa rolul și membrul selectat.</p>
-      <div class="advent-test-controls">
-        <label>Ziua
-          <select id="advent-test-day">${ADVENT_MEDICAL_ITEMS.map((_, index) => `<option value="${index + 1}">Ziua ${index + 1}</option>`).join('')}</select>
-        </label>
-        <label>Premiu fictiv (doar pentru test)
-          <input id="advent-test-prize" type="text" maxlength="120" value="Premiu fictiv de test 🎁" autocomplete="off">
-        </label>
-        <label>Callsign câștigător
-          <input id="advent-test-callsign" type="text" inputmode="numeric" placeholder="M-001" autocomplete="off">
-        </label>
-        <label>Nume membru
-          <input id="advent-test-name" type="text" readonly placeholder="Se completează după callsign">
-        </label>
-        <button class="outline" id="advent-test-preview" type="button">Trimite mesaj test în chat</button>
-      </div>
-      <p id="advent-test-status" class="muted" role="status" aria-live="polite"></p>
-      <pre id="advent-test-message" class="advent-test-message" hidden></pre>
-    </section>` : '';
   return `<section class="panel advent-calendar-panel">
     <div class="panel-head advent-calendar-head">
       <div><p class="eyebrow">CALENDAR DE CRĂCIUN</p><h2>Advent Calendar</h2><p class="muted">1-24 decembrie · extragere la 21:00</p></div>
       <span class="advent-calendar-status" id="advent-calendar-status" role="status" aria-live="polite"></span>
     </div>
     <div class="advent-calendar-grid">${cards}</div>
-    ${testPanel}
   </section>`;
 }
 
@@ -2609,80 +2586,6 @@ function wireAdventCalendarEvents() {
   });
   document.querySelectorAll('[data-advent-day]').forEach(button => {
     button.addEventListener('click', () => registerForAdventDay(Number(button.dataset.adventDay), status, button));
-  });
-  wireAdventPreviewEvents();
-}
-
-function wireAdventPreviewEvents() {
-  const callsignInput = document.querySelector('#advent-test-callsign');
-  const nameInput = document.querySelector('#advent-test-name');
-  const prizeInput = document.querySelector('#advent-test-prize');
-  const status = document.querySelector('#advent-test-status');
-  const preview = document.querySelector('#advent-test-message');
-  const button = document.querySelector('#advent-test-preview');
-  if (!callsignInput || !nameInput || !prizeInput || !status || !preview || !button) return;
-  let lookupTimer;
-  const lookupMember = async () => {
-    const callsign = callsignInput.value.trim();
-    nameInput.value = '';
-    preview.hidden = true;
-    if (!callsign) { status.textContent = ''; return null; }
-    const testPrize = prizeInput.value.trim();
-    if (!testPrize) { status.textContent = 'Introdu premiul fictiv pentru test.'; return null; }
-    status.textContent = 'Se caută membrul...';
-    try {
-      const response = await fetch('/api/access/advent-calendar', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ requesterId: currentUser.discordId, action: 'preview-winner', callsign, day: Number(document.querySelector('#advent-test-day').value), testPrize })
-      });
-      const payload = await parseApiResponse(response);
-      if (!response.ok) throw new Error(payload.error || 'Membrul nu a putut fi găsit.');
-      nameInput.value = payload.winner.name;
-      status.textContent = `Membru găsit: ${payload.winner.callsign} · ${payload.winner.name}`;
-      return payload;
-    } catch (error) {
-      status.textContent = error.message || 'Membrul nu a putut fi găsit.';
-      return null;
-    }
-  };
-  callsignInput.addEventListener('input', () => {
-    clearTimeout(lookupTimer);
-    lookupTimer = setTimeout(lookupMember, 350);
-  });
-  button.addEventListener('click', async () => {
-    clearTimeout(lookupTimer);
-    const payload = await lookupMember();
-    if (!payload) return;
-    if (!window.confirm(`Trimiți mesajul test pentru ${payload.winner.callsign} · ${payload.winner.name}, cu premiul „${payload.prize}”, în chatul spitalului? Va fi menționat rolul Advent și membrul.`)) return;
-    button.disabled = true;
-    const originalText = button.textContent;
-    button.textContent = 'Se trimite testul...';
-    try {
-      const response = await fetch('/api/access/advent-calendar', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          requesterId: currentUser.discordId,
-          action: 'send-test',
-          callsign: callsignInput.value.trim(),
-          day: Number(document.querySelector('#advent-test-day').value),
-          testPrize: prizeInput.value.trim()
-        })
-      });
-      const result = await parseApiResponse(response);
-      if (!response.ok) throw new Error(result.error || 'Mesajul test nu a putut fi trimis.');
-      preview.textContent = result.preview;
-      preview.hidden = false;
-      status.textContent = 'Mesajul test a fost trimis în chatul spitalului.';
-    } catch (error) {
-      status.textContent = error.message || 'Previzualizarea nu a putut fi generată.';
-    } finally {
-      button.disabled = false;
-      button.textContent = originalText;
-    }
   });
 }
 

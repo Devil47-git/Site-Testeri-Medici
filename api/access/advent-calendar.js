@@ -4,7 +4,7 @@ import path from 'node:path';
 import { requireRequester } from '../../lib/request-auth.js';
 import { sameOrigin } from '../../lib/http.js';
 import { SupabaseKV } from '../../lib/storage/supabase-kv.js';
-import { callsignNumber, isLeadershipRow } from '../../lib/access/shared.js';
+import { callsignNumber } from '../../lib/access/shared.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
 const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:T400';
@@ -314,10 +314,8 @@ async function sendAdventWinnerWebhook(state) {
   return true;
 }
 
-export function adventWinnerMessage(day, winner, prizeOverride) {
-  const prize = typeof prizeOverride === 'string' && prizeOverride.trim()
-    ? prizeOverride.trim()
-    : ADVENT_PRIZES[day - 1];
+export function adventWinnerMessage(day, winner) {
+  const prize = ADVENT_PRIZES[day - 1];
   return (
     `<@&${ADVENT_ROLE_ID}>\n\n` +
     `✨🎄 **ADVENT CALENDAR · ZIUA ${day}.12** 🎄✨\n` +
@@ -413,48 +411,6 @@ export default async function handler(req, res) {
 
     const canViewParticipants = canViewAdventParticipants(member);
     const date = bucharestDate();
-    const action = req.method === 'POST' ? String(req.body?.action || '') : '';
-    if (action === 'preview-winner' || action === 'send-test') {
-      if (!isLeadershipRow(member)) return json(res, 403, { error: 'Doar conducerea poate testa mesajul Advent Calendar.' });
-      const day = Number(req.body?.day);
-      const callsign = callsignNumber(req.body?.callsign);
-      const testPrize = String(req.body?.testPrize || '').trim();
-      if (!Number.isInteger(day) || day < 1 || day > ADVENT_PRIZES.length) return json(res, 400, { error: 'Alege o zi validă.' });
-      if (!callsign) return json(res, 400, { error: 'Introdu un callsign valid.' });
-      if (!testPrize) return json(res, 400, { error: 'Introdu un premiu fictiv pentru mesajul de test.' });
-      if (testPrize.length > 120) return json(res, 400, { error: 'Premiul fictiv nu poate depăși 120 de caractere.' });
-      const matchingMembers = (await readMembers()).filter(row => callsignNumber(row[2]) === callsign);
-      if (!matchingMembers.length) return json(res, 404, { error: `Nu am găsit membrul cu callsign M-${String(callsign).padStart(3, '0')}.` });
-      if (matchingMembers.length > 1) return json(res, 409, { error: 'Callsign-ul apare de mai multe ori în lista membrilor.' });
-      const [winnerRow] = matchingMembers;
-      const winner = {
-        discordId: String(winnerRow[19] || '').trim(),
-        callsign: String(winnerRow[2] || '').trim(),
-        name: String(winnerRow[3] || '').trim()
-      };
-      const preview = adventWinnerMessage(day, winner, testPrize);
-      if (action === 'send-test') {
-        if (!winner.discordId) return json(res, 400, { error: 'Membrul nu are un Discord ID asociat, deci nu poate fi menționat în mesaj.' });
-        const webhookUrl = hospitalChatWebhookUrl();
-        if (!webhookUrl) return json(res, 503, { error: 'Webhook-ul chatului spitalului nu este configurat.' });
-        const response = await fetch(webhookUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            username: 'Advent Calendar — TEST',
-            content: preview,
-            allowed_mentions: { parse: [], users: [winner.discordId], roles: [ADVENT_ROLE_ID] }
-          })
-        });
-        if (!response.ok) {
-          console.error('Advent Calendar test webhook failed:', response.status);
-          return json(res, 502, { error: 'Mesajul test nu a putut fi trimis în chatul spitalului.' });
-        }
-        return json(res, 200, { success: true, sent: true, preview, winner, day, prize: testPrize });
-      }
-      return json(res, 200, { preview, winner, day, prize: testPrize });
-    }
-
     if (req.method === 'GET' && req.query?.view === 'participants') {
       if (!canViewParticipants) return json(res, 403, { error: 'Doar callsign-urile 001–020 pot vedea participanții.' });
       const states = await readAdventStates(date.year);

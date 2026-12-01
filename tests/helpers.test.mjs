@@ -106,7 +106,7 @@ test('Vercel bundles guide files and schedules the two-week summary on Mondays',
   ));
 });
 
-test('Advent Calendar is visible to members and keeps admin and registration restrictions', () => {
+test('Advent Calendar is visible to members and keeps registration restrictions', () => {
   assert.match(indexSource, /id="advent-calendar-nav"[\s\S]*hidden/);
   const permissionsSource = extract('renderAvailableTestsSubmenu');
   const navigationSource = source.match(/function navigateTo\(view, \{ push = true \} = \{\}\) \{[\s\S]*?^\}/m)?.[0] || '';
@@ -115,9 +115,9 @@ test('Advent Calendar is visible to members and keeps admin and registration res
   assert.doesNotMatch(permissionsSource, /adventCalendarNav\.hidden = !hasLeadershipCallsign/);
   assert.match(navigationSource, /view === 'advent-calendar' && !currentUser\?\.discordId/);
   assert.doesNotMatch(navigationSource, /view === 'advent-calendar' && !hasLeadershipCallsign/);
-  assert.match(adventViewSource, /const testPanel = isLeadershipUser\(currentUser\) \?/);
+  assert.doesNotMatch(adventViewSource, /Test mesaj extragere|advent-test-panel/);
   assert.match(adventCalendarSource, /if \(!member\) return json\(res, 403/);
-  assert.match(adventCalendarSource, /if \(action === 'preview-winner' \|\| action === 'send-test'\) \{\s*if \(!isLeadershipRow\(member\)\)/);
+  assert.doesNotMatch(adventCalendarSource, /preview-winner|send-test/);
   assert.match(adventCalendarSource, /nowMs < new Date\(window\.openAt\)\.getTime\(\)/);
   assert.match(adventCalendarSource, /nowMs >= new Date\(window\.closeAt\)\.getTime\(\)/);
   assert.match(adventCalendarSource, /state\.participants\.some\(participant => participant\.discordId === requesterId\)/);
