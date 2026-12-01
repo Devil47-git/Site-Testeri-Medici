@@ -389,7 +389,7 @@ async function serveStatic(req, res, url) {
   // NOTE: js/ holds browser bundles and must stay reachable.
   const parts = path.relative(ROOT, file).split(path.sep);
   const BLOCKED = /^(?:\.env.*|\.git.*|node_modules|package(-lock)?\.json|server\.js|tools|api|lib|tests|tests\.js|test-definitions-bundle\.js)$/;
-  if (parts.some(part => BLOCKED.test(part)) || /\.(?:mjs|cjs|map)$/i.test(file)) return json(res, 404, { error: 'Not found' });
+  if (parts.some(part => BLOCKED.test(part)) || parts.join('/').toLowerCase() === 'assets/guide/index.html' || /\.(?:mjs|cjs|map)$/i.test(file)) return json(res, 404, { error: 'Not found' });
   try {
     const data = await fs.readFile(file);
     const etag = `"${crypto.createHash('sha1').update(data).digest('hex')}"`;
@@ -419,7 +419,10 @@ async function route(req, res) {
     return (await import('./api/access/requester.js')).default(req, res);
   }
   if (url.pathname === '/api/test-definitions') return handleTestDefinitions(req, res);
-  if (url.pathname === '/api/guide') return handleGuide(req, res);
+  if (url.pathname === '/api/guide') {
+    req.query = Object.fromEntries(url.searchParams);
+    return handleGuide(req, res);
+  }
   if (url.pathname === '/api/github/bugfix') return handleBugFix(req, res, url);
   if (url.pathname === '/api/identity-ocr') return handleIdentityOcr(req, res);
   if (url.pathname.startsWith('/api/access/')) return handleAccess(req, res, url);

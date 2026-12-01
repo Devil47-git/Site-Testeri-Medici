@@ -65,6 +65,9 @@ let guideContentPromise = null;
 let guideSections = [];
 let guideLoadError = '';
 let guideLoadWarning = '';
+let certificateTrusaContent = null;
+let certificateTrusaPromise = null;
+let certificateTrusaError = '';
 const GUIDE_SECTIONS = [
   ['introducere', 'Introducere'],
   ['regulament', 'Regulament Intern'],
@@ -84,39 +87,6 @@ const GUIDE_SECTIONS = [
   ['cert-pilot', 'Certificat Pilot'],
   ['isuls', 'I.S.U.L.S.']
 ];
-const GUIDE_CONTENT = {
-  introducere: {
-    intro: 'Spitalul Județean Eclipse Medical Tower',
-    sections: [
-      ['Informații esențiale pentru cadrele medicale', ['Medicii au obligația să trateze pe toată lumea.', 'Seriozitate și respect în orice situație.', 'Fii pregătit mereu cu bandaje, trusă de prim-ajutor, combustibil și truse de reparații.', 'Păstrează un ton calm și profesional, atât IC cât și OOC.', 'Ajută-ți colegii și cere ajutor când ai nevoie.', 'Dacă ești atacat, anunță poliția și nu interveni singur.', 'Respectă regulamentul; comportamentul toxic sau abuzul se sancționează.']],
-      ['Uniforme & roluri', ['Uniforma de Asistent este destinată asistenților medicali de gardă.', 'Uniforma S.M.U.L.S. este folosită de Medicii Stagiari la autospeciale și descarcerare.', 'Halatul este destinat gradelor MR / MS / MP la operații sau ghișeu.', 'Personalul MR+ folosește halatul la operații.']],
-      ['Extra', ['Verifică DUTY-ul din MDT, tasta DEL.', 'Este interzisă fentarea pontajului.', 'ON-DUTY se folosește doar când ești în spital.']]
-    ]
-  },
-  regulament: {
-    intro: 'Regulamentul intern al Spitalului Județean de Urgență Eclipse Medical Tower.',
-    sections: [
-      ['Regulament general', ['Comportamentul trebuie să fie adecvat meseriei.', 'Respectă indicațiile conducerii și ale cadrelor medicale superioare.', 'Nu modifica vizual autospecialele în afara modelului aprobat.', 'Între 21:00 și 04:00 sunt necesare minimum 3 cadre medicale cu Asistent Medical+ și certificate RADIO, BLS și ALS.', 'Nu folosi dispecerul OFF-DUTY.', 'Nu conduce autospeciale fără gradul aferent.', 'Nu vorbi peste gradele superioare pe stație.', 'Tatuajele și machiajele faciale nu sunt permise.']],
-      ['Pontaj și sancțiuni', ['Pontajul minim este de 30 de minute.', 'Pontajele se deschid și se închid cu maximum +/- 10 minute.', 'Închide pontajul când iei pauză și treci pe camera de spital AFK.', 'Nu șterge pontajele anulate.', 'Două săptămâni consecutive cu pontaj pe roșu pot duce la DEMIS / DOWN.']]
-    ]
-  },
-  'certifica-trusa': {
-    intro: 'Acordarea primului ajutor în diferite situații de urgență',
-    sections: [
-      ['Acordarea primului ajutor este foarte importantă în situațiile de urgență', ['Acordarea primului ajutor este foarte importantă în situațiile de urgență, deoarece intervenția rapidă și corectă poate salva viața unei persoane. Un paramedic trebuie să își păstreze calmul, să analizeze situația și să acorde îngrijirile necesare în funcție de starea pacientului.']],
-      ['1. Primirea pacientului la fața locului', ['Atunci când ajungem la locul unui incident, primul lucru pe care trebuie să îl facem este să ne asigurăm că zona este sigură atât pentru noi, cât și pentru victimă. Ulterior, ne apropiem de pacient, îl examinăm și verificăm dacă este conștient. Urmărim respirația prin metoda P.A.S. (Privește, Ascultă, Simte), observăm eventualele răni și evaluăm starea generală. Dacă pacientul prezintă o stare stabilă, îl putem așeza într-o poziție de siguranță și așteptăm intervenția sau transportul medical.']],
-      ['2. Accidentări la nivelul mâinilor și picioarelor', ['În cazul unei persoane care a suferit o accidentare la nivelul mâinii sau piciorului, trebuie să examinăm zona afectată pentru a identifica eventuale fracturi, luxații sau răni. Dacă observăm că membrul este luxat sau există suspiciunea unei fracturi, acesta trebuie imobilizat pentru a preveni agravarea leziunii. Putem folosi atele și bandaje pentru susținerea membrului afectat. Pacientul trebuie ajutat să se deplaseze sau să fie transportat pe targă, fără a pune presiune pe zona accidentată.']],
-      ['3. Accidente de mașină sau motocicletă', ['În cazul unui accident rutier, paramedicul trebuie să verifice mai întâi starea pacientului. Se examinează conștiența, respirația, pulsul și eventualele răni vizibile. Dacă pacientul este conștient și respiră normal, se verifică existența unor traumatisme și se acordă primul ajutor în funcție de leziuni. Dacă există suspiciunea unei leziuni la nivelul coloanei cervicale, capul și gâtul trebuie menținute în poziție neutră, evitând mișcările inutile.', 'Dacă pacientul nu prezintă puls și nu respiră normal, situația devine extrem de gravă, fiind necesară începerea resuscitării cardio-respiratorii. Se efectuează compresii toracice și ventilații, dacă salvatorul este instruit, și se utilizează defibrilatorul automat extern cât mai repede. Pacientul trebuie transportat la spital de către personalul medical.']],
-      ['4. Explozie la o benzinărie sau la o mașină', ['În urma unei explozii, victimele pot suferi arsuri de diferite grade. Primul pas este evaluarea pacientului și identificarea zonelor afectate. În cazul arsurilor, zona trebuie răcită cu apă curentă timp de aproximativ 20 de minute, dacă acest lucru este posibil și sigur. Ulterior, arsura se acoperă cu un pansament steril, neaderent. Nu se aplică creme, uleiuri sau alte substanțe pe arsură. În cazul unor arsuri extinse sau grave, pacientul trebuie transportat urgent la spital.']],
-      ['5. Căi respiratorii blocate', ['Blocarea căilor respiratorii reprezintă o urgență medicală, deoarece pacientul nu mai poate respira corespunzător. Această situație poate fi provocată de un obiect străin care blochează căile respiratorii. Dacă persoana poate tuși, trebuie încurajată să continue să tușească. Dacă nu poate respira, vorbi sau tuși eficient, se aplică manevrele de dezobstrucție corespunzătoare. Dacă pacientul își pierde cunoștința și nu respiră normal, se începe resuscitarea cardio-respiratorie și se solicită ajutor medical de urgență.']],
-      ['6. Șocul anafilactic', ['Șocul anafilactic este o reacție alergică foarte gravă, care poate apărea după contactul cu anumite alimente, medicamente sau înțepături de insecte. Pacientul poate prezenta umflarea feței sau a gâtului, dificultăți de respirație, amețeli și scăderea tensiunii arteriale. În această situație trebuie solicitat imediat ajutorul medical. Tratamentul de primă linie este administrarea adrenalinei intramuscular, conform protocolului medical. Pacientul trebuie monitorizat permanent până la sosirea echipajului specializat.']],
-      ['7. Dureri insuportabile după un accident', ['După un accident, pacientul poate prezenta dureri foarte puternice, mai ales dacă există o fractură sau o altă leziune gravă. Paramedicul trebuie să examineze zona afectată, să identifice eventualele deformări și să evalueze intensitatea durerii. Membrul accidentat trebuie imobilizat, iar pacientul trebuie supravegheat și transportat la spital. Medicamentele pentru calmarea durerii se administrează numai de personal medical autorizat, în funcție de starea pacientului și de protocol.']],
-      ['8. Pacient înecat', ['În cazul unei persoane care s-a înecat, este important ca salvatorul să nu se pună în pericol. După scoaterea victimei din apă, se verifică dacă este conștientă și dacă respiră normal. Dacă nu respiră normal, se solicită ajutor de urgență și se începe resuscitarea cardio-respiratorie, conform pregătirii salvatorului. În cazul înecului, ventilațiile au o importanță deosebită. Pacientul trebuie evaluat și transportat la spital chiar dacă își revine.']],
-      ['9. Medicamente și materiale medicale', ['Un paramedic trebuie să cunoască principalele medicamente și materialele medicale utilizate în intervențiile de urgență. Printre acestea se numără analgezicele pentru calmarea durerii, medicamentele pentru alergii, adrenalina pentru reacțiile anafilactice, medicamentele utilizate în stopul cardio-respirator și soluțiile pentru îngrijirea rănilor. De asemenea, echipamentul medical poate include seringi sterile, ace, comprese, bandaje, folii pentru arsuri, defibrilator și aparatură pentru monitorizarea pacientului.', 'Este important ca medicamentele să fie administrate numai de personal calificat, în dozele și condițiile prevăzute de protocoalele medicale.']],
-      ['Întrebări pe baza textului', ['1. Care sunt primii pași pe care trebuie să îi urmeze un paramedic atunci când ajunge la locul unui accident?', '2. Ce trebuie să facem atunci când întâlnim un pacient care prezintă o posibilă fractură sau luxație la nivelul mâinii ori piciorului?', '3. Care sunt principalele manevre necesare atunci când un pacient se află în stop cardio-respirator?', '4. Ce simptome poate prezenta o persoană care suferă un șoc anafilactic și care este tratamentul de primă linie?', '5. De ce este importantă verificarea respirației și a stării de conștiență în cazul unui pacient înecat?']]
-    ]
-  }
-};
 function saveTesters() { localStorage.setItem(GRANTS_KEY, JSON.stringify(testers)); }
 /** Single post-refresh render pipeline shared by every loader. */
 function renderAll() {
@@ -819,10 +789,31 @@ function renderGuideView() {
   return `<section class="panel guide-panel guide-theme-${theme}">${warning}<div class="panel-head"><div class="guide-heading"><p class="eyebrow"><span aria-hidden="true">✚</span> GHID SPITAL · SECȚIUNE INTERNĂ</p><h2>${escapeHtml(title)}</h2><p class="muted">Informațiile și imaginile ghidului spitalului sunt integrate aici în Panel Medici.</p></div>${editor}</div><article class="guide-official-content" data-guide-section-content="${section}"><div class="section active" id="${section}">${content}</div></article></section>`;
 }
 function renderCertificaTrusaView() {
-  const content = GUIDE_CONTENT['certifica-trusa'];
-  const sections = content.sections.map(([title, paragraphs]) => `<section class="content-card"><h3>${escapeHtml(title)}</h3>${paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>`).join('');
   const theme = document.body.classList.contains('christmas-theme') ? 'christmas' : document.body.classList.contains('eclipse-theme') ? 'eclipse' : 'standard';
-  return `<section class="panel guide-panel guide-theme-${theme} certifica-trusa-panel"><div class="panel-head"><div><p class="eyebrow">MATERIAL DE STUDIU</p><h2>Certificat Trusa</h2><p class="muted">${escapeHtml(content.intro)}</p></div></div><article class="guide-official-content certifica-trusa-content">${sections}</article></section>`;
+  const content = certificateTrusaContent;
+  const body = content
+    ? `<article class="guide-official-content certifica-trusa-content">${content.sections.map(([title, paragraphs]) => `<section class="content-card"><h3>${escapeHtml(title)}</h3>${paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>`).join('')}</article>`
+    : `<p class="muted" role="status">${certificateTrusaError ? `Materialul nu s-a putut încărca: ${escapeHtml(certificateTrusaError)} <button type="button" class="outline" data-certifica-trusa-retry>Încearcă din nou</button>` : 'Se încarcă materialul…'}</p>`;
+  return `<section class="panel guide-panel guide-theme-${theme} certifica-trusa-panel"><div class="panel-head"><div><p class="eyebrow">MATERIAL DE STUDIU</p><h2>Certificat Trusa</h2>${content ? `<p class="muted">${escapeHtml(content.intro)}</p>` : ''}</div></div>${body}</section>`;
+}
+async function loadCertificaTrusaContent() {
+  if (certificateTrusaPromise) return certificateTrusaPromise;
+  certificateTrusaError = '';
+  certificateTrusaPromise = (async () => {
+    try {
+      const response = await fetch('/api/guide?section=certifica-trusa', { credentials: 'same-origin' });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(payload?.error || `HTTP ${response.status}`);
+      if (!payload?.content || !Array.isArray(payload.content.sections)) throw new Error('Răspunsul serverului nu conține materialul așteptat.');
+      certificateTrusaContent = payload.content;
+    } catch (error) {
+      console.error('Certificat Trusa content load failed:', error);
+      certificateTrusaError = error.message || 'Materialul nu a putut fi încărcat.';
+      certificateTrusaPromise = null;
+    }
+    if (window.history.state?.view === 'certifica-trusa') viewContent.innerHTML = renderCertificaTrusaView();
+  })();
+  return certificateTrusaPromise;
 }
 function openGuideSectionFromContent(sectionId) {
   const sections = guideSections.length ? guideSections : GUIDE_SECTIONS;
@@ -944,13 +935,6 @@ async function loadGuideContent() {
   guideLoadWarning = '';
   guideContentPromise = fetch('/api/guide').then(async response => {
     if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
-    return response;
-  }).catch(async apiError => {
-    const response = await fetch('/assets/guide/index.html');
-    if (!response.ok) throw new Error(`${apiError.message}; copia locală a răspuns cu HTTP ${response.status}`);
-    guideLoadWarning = 'Serverul ghidului a răspuns cu o eroare. Îți afișăm copia ghidului inclusă în site ca să poți citi informațiile; editările salvate recent online pot lipsi, iar salvarea modificărilor va funcționa din nou când serviciul își revine.';
-    return response;
-  }).then(async response => {
     if (response.headers.get('X-Guide-Overrides-Status') === 'unavailable') {
       guideLoadWarning = 'Ghidul este disponibil, dar modificările salvate nu pot fi citite momentan.';
     }
@@ -2880,7 +2864,7 @@ function renderView(view) {
   else if (view === 'attendance') { attendanceAllowedTypes = ['regular']; attendancePermissionsError = ''; attendanceRecordsLoaded = false; viewContent.innerHTML = renderAttendanceView(); wireAttendanceEvents(); loadAttendanceRecords(false); loadAttendancePermissions(); }
   else if (view === 'active-attendance') { activeAttendanceMessage = ''; viewContent.innerHTML = renderActiveAttendanceView(); wireActiveAttendanceEvents(); loadAttendanceRecords(true, { view: 'active', dateKey: activeAttendanceDate }); }
   else if (view === 'activity') { viewContent.innerHTML = renderActivityView(); loadActivityEntries(); }
-  else if (view === 'certifica-trusa') viewContent.innerHTML = renderCertificaTrusaView();
+  else if (view === 'certifica-trusa') { viewContent.innerHTML = renderCertificaTrusaView(); loadCertificaTrusaContent(); }
   else if (view === 'guide') { viewContent.innerHTML = renderGuideView(); wireGuideContentEvents(); renderGuideSubmenu(); }
   else if (view === 'cooldowns') { viewContent.innerHTML = renderCooldownPaymentsView(); wireCooldownPaymentsEvents(); }
   else if (view === 'bugfix') { viewContent.innerHTML = renderBugFixView(); wireBugFixView(); }
@@ -4906,6 +4890,13 @@ document.querySelector('#guide-submenu')?.addEventListener('click', event => {
   }
 });
 viewContent.addEventListener('click', event => {
+  if (event.target.closest('[data-certifica-trusa-retry]')) {
+    certificateTrusaPromise = null;
+    certificateTrusaError = '';
+    viewContent.innerHTML = renderCertificaTrusaView();
+    loadCertificaTrusaContent();
+    return;
+  }
   const retryButton = event.target.closest('[data-guide-retry]');
   if (!retryButton) return;
   guideContentPromise = null;

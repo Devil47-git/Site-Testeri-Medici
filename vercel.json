@@ -2,7 +2,7 @@
     "functions":  {
                       "api/**/*.js":  {
                                           "maxDuration":  30,
-                                          "includeFiles":  "assets/guide/**,lib/test-definitions-bundle.js"
+                                          "includeFiles":  "assets/guide/**,lib/guide-index.html,lib/test-definitions-bundle.js"
                                       }
                   },
     "crons":  [
@@ -51,6 +51,9 @@
                     }
                 ],
     "rewrites": [
+        { "source": "/assets/guide", "destination": "/404.html" },
+        { "source": "/assets/guide/", "destination": "/404.html" },
+        { "source": "/assets/guide/index.html", "destination": "/404.html" },
         { "source": "/tests.js", "destination": "/404.html" },
         { "source": "/lib/:path*", "destination": "/404.html" },
         { "source": "/server.js", "destination": "/404.html" }

@@ -228,6 +228,7 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ counts, processedCounts, ...(req.method === 'POST' ? { success: true, ...(cleared === null ? { discordNotificationsSent: false, discordNotificationError: 'Serverul demo local nu trimite notificari Discord.' } : { cleared }) } : {}) })); return;
   }
   if (url.pathname === '/api/guide') {
+    req.query = Object.fromEntries(url.searchParams);
     const apiGuide = (await import('../api/guide.js')).default;
     res.setHeader('Cache-Control', 'no-store');
     res.status = code => {
@@ -249,6 +250,8 @@ http.createServer(async (req, res) => {
   catch { res.writeHead(400); res.end('bad path'); return; }
   const file = path.resolve(ROOT, pathname === '/' ? 'index.html' : '.' + pathname);
   if (file !== ROOT && !file.startsWith(ROOT + path.sep)) { res.writeHead(404); res.end('nf'); return; }
+  const relativePath = path.relative(ROOT, file).split(path.sep).join('/').toLowerCase();
+  if (relativePath === 'assets/guide/index.html' || relativePath === 'lib/guide-index.html') { res.writeHead(404); res.end('nf'); return; }
   try { const data = await fs.readFile(file); res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); res.end(data); }
   catch { res.writeHead(404); res.end('nf'); }
 }).listen(4321, () => console.log('stub 4321'));

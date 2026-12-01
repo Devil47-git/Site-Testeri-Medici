@@ -6,6 +6,7 @@ import { callsignNumber, LEADERSHIP_MAX } from '../lib/access/shared.js';
 import { SupabaseKV } from '../lib/storage/supabase-kv.js';
 import { authenticatedDiscordId } from '../lib/auth-session.js';
 import { sameOrigin } from '../lib/http.js';
+import { CERTIFICATE_TRUSA_CONTENT } from '../lib/medical-materials.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
 const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:T400';
@@ -54,7 +55,7 @@ function guideSectionIds(html) {
   return ids;
 }
 async function readGuideSource() {
-  const sourcePath = fileURLToPath(new URL('../assets/guide/index.html', import.meta.url));
+  const sourcePath = fileURLToPath(new URL('../lib/guide-index.html', import.meta.url));
   return fs.readFile(sourcePath, 'utf8');
 }
 function removeRepartitionSystem(html) {
@@ -109,6 +110,12 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const access = await authorizedDepartmentMember(req);
       if (access.errorStatus) return json(res, access.errorStatus, { error: access.error });
+      if (req.query?.section === 'certifica-trusa') {
+        if (callsignNumber(access.member[2]) > LEADERSHIP_MAX) {
+          return json(res, 403, { error: 'Doar conducerea poate accesa materialul Certificat Trusa.' });
+        }
+        return json(res, 200, { content: CERTIFICATE_TRUSA_CONTENT });
+      }
       let overrides = {};
       try {
         overrides = await readGuideOverrides();

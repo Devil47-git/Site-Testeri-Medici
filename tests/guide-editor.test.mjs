@@ -91,6 +91,26 @@ test('guide API requires a department membership session before serving the guid
   }
 });
 
+test('Certificat Trusa content is returned only to leadership', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async url => String(url).startsWith('https://sheets.googleapis.com/')
+    ? new Response(JSON.stringify({ values: departmentRows() }), { status: 200 })
+    : new Response(JSON.stringify([]), { status: 200 });
+  try {
+    const member = createResponse();
+    await handler({ method: 'GET', headers: authHeaders('member-id'), query: { section: 'certifica-trusa' } }, member);
+    assert.equal(member.statusCode, 403);
+
+    const leader = createResponse();
+    await handler({ method: 'GET', headers: authHeaders('leader-id'), query: { section: 'certifica-trusa' } }, leader);
+    assert.equal(leader.statusCode, 200);
+    assert.match(leader.body.content.intro, /Acordarea primului ajutor/);
+    assert.ok(leader.body.content.sections.length > 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test('guide API serves the bundled guide when saved overrides cannot be read', async () => {
   redisReadFailure = true;
   const originalFetch = globalThis.fetch;

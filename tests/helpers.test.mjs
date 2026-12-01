@@ -75,18 +75,24 @@ const attendanceDisplay = new Function(
   `${extract('escapeHtml')}\n${extract('attendanceLeaveCode')}\n${extract('activityWeekMetrics')}\n${extract('activityWeekCell')}\n${extract('attendanceChartScale')}\nreturn { attendanceLeaveCode, activityWeekMetrics, activityWeekCell, attendanceChartScale };`,
 )();
 
-test('guide loads from the bundled asset route with local media and an authorized submenu', () => {
+test('guide loads through the authenticated API with local media and an authorized submenu', () => {
   assert.match(source, /fetch\('\/api\/guide'\)/);
   assert.match(source, /guideDocumentUrl = new URL\('\/assets\/guide\/index\.html', window\.location\.origin\)/);
   assert.match(source, /localGuideAsset = value => \{[\s\S]*resolved\.origin !== window\.location\.origin[\s\S]*resolved\.pathname\.startsWith\('\/assets\/guide\/'\)/);
+  assert.doesNotMatch(source, /fetch\(['"]\/assets\/guide\/index\.html/);
+  assert.doesNotMatch(source, /GUIDE_CONTENT|Acordarea primului ajutor este foarte importantă/);
   assert.match(source, /guideSections = sectionLabels\.length \? sectionLabels : GUIDE_SECTIONS\.filter/);
   assert.match(source, /submenu\.hidden = window\.history\.state\?\.view !== 'guide'/);
   assert.doesNotMatch(source.match(/document\.querySelector\('#guide-submenu'\)\?\.addEventListener\('click',[\s\S]*?\n\}\);/)?.[0] || '', /hasLeadershipCallsign\(currentUser\)/);
   assert.match(source, /guideLoadError = error\.message/);
+  assert.match(serverSource, /assets\/guide\/index\.html/);
+  assert.ok(vercelConfig.rewrites.some(rewrite => rewrite.source === '/assets/guide/index.html' && rewrite.destination === '/404.html'));
 
   assert.match(serverSource, /import\('\.\/api\/guide\.js'\)/);
   const guideApiSource = readFileSync(join(here, '..', 'api', 'guide.js'), 'utf8');
-  assert.match(guideApiSource, /fileURLToPath\(new URL\('\.\.\/assets\/guide\/index\.html', import\.meta\.url\)\)/);
+  assert.match(guideApiSource, /fileURLToPath\(new URL\('\.\.\/lib\/guide-index\.html', import\.meta\.url\)\)/);
+  assert.ok(vercelConfig.functions['api/**/*.js'].includeFiles.includes('lib/guide-index.html'));
+  assert.match(guideApiSource, /CERTIFICATE_TRUSA_CONTENT/);
   const demoServer = readFileSync(join(here, '..', 'tests', 'dev-server.mjs'), 'utf8');
   assert.match(demoServer, /url\.pathname === '\/api\/guide'/);
   assert.match(demoServer, /import\('\.\.\/api\/guide\.js'\)/);
@@ -519,6 +525,7 @@ test('Certifica Trusa is listed and accessible only for callsigns 001 through 02
   assert.match(submenuSource, /if \(hasLeadershipCallsign\(currentUser\)\)[\s\S]*data-certifica-trusa/);
   assert.match(navigationSource, /view === 'certifica-trusa' && !hasLeadershipCallsign\(currentUser\)/);
   assert.match(source, /function renderCertificaTrusaView\(\)/);
+  assert.match(source, /fetch\('\/api\/guide\?section=certifica-trusa'/);
   assert.match(source, /if \(event\.target\.closest\('\[data-certifica-trusa\]'\)\) return navigateTo\('certifica-trusa'\)/);
 });
 test('attendance rooms are available to all department members but review actions stay restricted', () => {
