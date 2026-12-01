@@ -25,7 +25,7 @@ const grantsSource = readFileSync(join(here, '..', 'api', 'access', 'grants.js')
 const testResultsSource = readFileSync(join(here, '..', 'api', 'access', 'test-results.js'), 'utf8');
 const serverSource = readFileSync(join(here, '..', 'server.js'), 'utf8');
 const authSessionSource = readFileSync(join(here, '..', 'lib', 'auth-session.js'), 'utf8');
-const testCatalogSource = readFileSync(join(here, '..', 'tests.js'), 'utf8');
+const testCatalogSource = readFileSync(join(here, '..', 'lib', 'test-definitions-bundle.js'), 'utf8');
 const discordAuthSource = readFileSync(join(here, '..', 'api', 'auth', 'discord.js'), 'utf8');
 
 /** Extracts a top-level function declaration by name from the app bundle. */
@@ -93,7 +93,8 @@ test('guide loads from the bundled asset route with local media and an authorize
 });
 
 test('Vercel bundles guide files and schedules the two-week summary on Mondays', () => {
-  assert.equal(vercelConfig.functions['api/guide.js'].includeFiles, 'assets/guide/**');
+  assert.ok(vercelConfig.functions['api/**/*.js'].includeFiles.includes('assets/guide/**'));
+  assert.ok(vercelConfig.functions['api/**/*.js'].includeFiles.includes('lib/test-definitions-bundle.js'));
   assert.ok(vercelConfig.crons.some(cron =>
     cron.path === '/api/access/attendance?task=send-bonus-summary' && cron.schedule === '0 20 * * 1'
   ));
@@ -1575,7 +1576,7 @@ test('a configured test title overrides its default display title', () => {
 });
 
 test('SMULS guide includes the supplied route image as an inline preview', () => {
-  const testDefinitions = readFileSync(join(here, '..', 'tests.js'), 'utf8');
+  const testDefinitions = readFileSync(join(here, '..', 'lib', 'test-definitions-bundle.js'), 'utf8');
   assert.match(testDefinitions, /"Test SMULS"[\s\S]*?"label": "Hartă traseu S\.M\.U\.L\.S\.",\s*"url": "\/assets\/image\.png",\s*"inline": true/);
 });
 

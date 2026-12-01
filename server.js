@@ -302,7 +302,11 @@ async function handleTestDefinitions(req, res) {
     if (req.method === 'GET') {
       const definitions = await readTestDefinitions();
       if (!definitions) return json(res, 500, { error: 'Nu am putut citi definițiile testelor' });
-      return json(res, 200, { definitions });
+      const allowed = user.isLeadership
+        ? Object.keys(definitions)
+        : [...new Set([...(user.allowedTests || []), ...(user.eligibleSpecializations || []), ...(user.grantedTests || [])])];
+      const filtered = Object.fromEntries(Object.entries(definitions).filter(([name]) => allowed.includes(name)));
+      return json(res, 200, { definitions: filtered });
     }
     if (req.method === 'PUT') {
       if (!sameOrigin(req)) return json(res, 403, { error: 'Cerere respinsă' });
@@ -384,7 +388,7 @@ async function serveStatic(req, res, url) {
   // Never serve server-side sources, secrets or VCS data over HTTP.
   // NOTE: js/ holds browser bundles and must stay reachable.
   const parts = path.relative(ROOT, file).split(path.sep);
-  const BLOCKED = /^(?:\.env.*|\.git.*|node_modules|package(-lock)?\.json|server\.js|tools|api|lib|tests)$/;
+  const BLOCKED = /^(?:\.env.*|\.git.*|node_modules|package(-lock)?\.json|server\.js|tools|api|lib|tests|tests\.js|test-definitions-bundle\.js)$/;
   if (parts.some(part => BLOCKED.test(part)) || /\.(?:mjs|cjs|map)$/i.test(file)) return json(res, 404, { error: 'Not found' });
   try {
     const data = await fs.readFile(file);

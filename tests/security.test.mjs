@@ -69,10 +69,12 @@ try {
     const r = await fetch(base + p);
     check(`blocked ${p}`, r.status === 404, `got ${r.status}`);
   }
-  for (const p of ['/script.js', '/js/storage.js', '/js/speed-insights.js', '/tests.js', '/style.css']) {
+  for (const p of ['/script.js', '/js/storage.js', '/js/speed-insights.js', '/style.css']) {
     const r = await fetch(base + p);
     check(`serves ${p}`, r.status === 200, `got ${r.status}`);
   }
+  const publicTestBundle = await fetch(`${base}/tests.js`);
+  check('blocks public test bundle', publicTestBundle.status === 404, `got ${publicTestBundle.status}`);
 
   // 3. session endpoint works unauthenticated
   const sess = await fetch(`${base}/api/session`);

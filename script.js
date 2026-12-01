@@ -4428,7 +4428,7 @@ function wireTestEvents(testName, definition) {
         form.hidden = true;
         form.closest('.view-panel')?.classList.add('pilot-stage-active');
         const theoryResult = event.submitter.dataset.pilotTheoryResult;
-        const stages = window.MEDICAL_TESTS?.['Test PILOT']?.evaluationStages || definition.evaluationStages || [];
+        const stages = definition.evaluationStages || [];
         const renderPilotStage = stageIndex => {
           const isFinalStage = stageIndex === stages.length - 1;
           const stage = stages[stageIndex];
@@ -4527,7 +4527,7 @@ function wireTestEvents(testName, definition) {
     if (progress.stage === 'pilot-stage') {
       const form = document.querySelector('#test-form');
       const stageFlow = document.querySelector('#evaluation-stage-flow');
-      const stages = window.MEDICAL_TESTS?.['Test PILOT']?.evaluationStages || definition.evaluationStages || [];
+      const stages = definition.evaluationStages || [];
       if (form && stageFlow && stages.length) {
         form.hidden = true;
         form.querySelectorAll('input,button').forEach(input => { input.disabled = true; });

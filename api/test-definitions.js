@@ -33,7 +33,11 @@ export default async function handler(req, res) {
   if (req.method === 'GET') {
     const definitions = await readTestDefinitions();
     if (!definitions) return json(res, 500, { error: 'Nu am putut citi definițiile testelor' });
-    return json(res, 200, { definitions });
+    const allowed = user.isLeadership
+      ? Object.keys(definitions)
+      : [...new Set([...(user.allowedTests || []), ...(user.eligibleSpecializations || []), ...(user.grantedTests || [])])];
+    const filtered = Object.fromEntries(Object.entries(definitions).filter(([name]) => allowed.includes(name)));
+    return json(res, 200, { definitions: filtered });
   }
 
   if (!sameOrigin(req)) return json(res, 403, { error: 'Cerere respinsă' });

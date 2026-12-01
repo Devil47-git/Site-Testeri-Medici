@@ -253,7 +253,7 @@ function mergeTestDefinitions(defaults, stored) {
   }));
 }
 /** @type {Record<string, TestDefinition>} */
-const defaultTestDefinitions = window.MEDICAL_TESTS || Object.fromEntries(catalog.map(name => [name, { name, description: `Acces disponibil pentru ${name}.`, questions: [] }]));
+const defaultTestDefinitions = Object.fromEntries(catalog.map(name => [name, { name, description: `Acces disponibil pentru ${name}.`, questions: [] }]));
 let testDefinitions = mergeTestDefinitions(defaultTestDefinitions, readStored(TEST_CATALOG_KEY, {}));
 function saveTestDefinitions() { localStorage.setItem(TEST_CATALOG_KEY, JSON.stringify(testDefinitions)); }
 async function fetchGlobalTestDefinitions() {
