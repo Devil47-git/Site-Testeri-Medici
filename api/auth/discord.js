@@ -1,5 +1,5 @@
 import '../../lib/config.js';
-import { setAuthCookie } from '../../lib/auth-session.js';
+import { clearOAuthStateCookie, oauthStateFromRequest, setAuthCookie } from '../../lib/auth-session.js';
 import { accessFor, effectiveTestsForMember, normalizeTests } from '../../lib/access/shared.js';
 import { storeDiscordAvatarHash } from '../../lib/access/avatar-store.js';
 import { functionsForDepartmentRow, readFunctionOverrides } from '../../lib/access/function-overrides.js';
@@ -20,15 +20,21 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method === 'GET') {
     const code = typeof req.query?.code === 'string' ? req.query.code.trim() : '';
+    const state = typeof req.query?.state === 'string' ? req.query.state.trim() : '';
     const error = typeof req.query?.error === 'string' ? req.query.error : '';
     if (error) return res.redirect(`/?error=${encodeURIComponent(error)}`);
     if (!code) return res.status(400).json({ error: 'No code provided' });
-    return res.redirect(`/?code=${encodeURIComponent(code)}`);
+    const expectedState = oauthStateFromRequest(req);
+    if (!expectedState || state !== expectedState) return res.status(400).json({ error: 'Invalid OAuth state' });
+    return res.redirect(`/?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`);
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { code } = req.body && typeof req.body === 'object' ? req.body : {};
+  const { code, state } = req.body && typeof req.body === 'object' ? req.body : {};
   if (typeof code !== 'string' || !code.trim()) return res.status(400).json({ error: 'No code provided' });
+  const expectedState = oauthStateFromRequest(req);
+  if (!expectedState || typeof state !== 'string' || state !== expectedState) return res.status(400).json({ error: 'Invalid OAuth state' });
+  clearOAuthStateCookie(res);
   const { DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI, GOOGLE_API_KEY } = process.env;
   if (!DISCORD_CLIENT_ID || !DISCORD_CLIENT_SECRET || !DISCORD_REDIRECT_URI || !GOOGLE_API_KEY) {
     return res.status(500).json({ error: 'Missing OAuth or Google API environment variables' });

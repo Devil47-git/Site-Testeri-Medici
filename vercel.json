@@ -8,19 +8,11 @@
     "crons":  [
                   {
                       "path":  "/api/access/attendance?task=close-expired",
-                      "schedule":  "0 21 * * *"
-                  },
-                  {
-                      "path":  "/api/access/attendance?task=close-expired",
                       "schedule":  "0 22 * * *"
                   },
                   {
                       "path":  "/api/access/attendance?task=send-bonus-summary",
                       "schedule":  "0 20 * * 1"
-                  },
-                  {
-                      "path": "/api/access/advent-calendar?cron=draw",
-                      "schedule": "0 19 * * *"
                   },
                   {
                       "path": "/api/access/advent-calendar?cron=draw",
@@ -45,6 +37,22 @@
                                             "value":  "no-cache"
                                         }
                                     ]
+                    },
+                    {
+                        "source": "/(.*)",
+                        "headers": [
+                            { "key": "X-Content-Type-Options", "value": "nosniff" },
+                            { "key": "X-Frame-Options", "value": "DENY" },
+                            { "key": "Referrer-Policy", "value": "no-referrer" },
+                            { "key": "Permissions-Policy", "value": "geolocation=(), microphone=(), camera=()" },
+                            { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
+                            { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://cdn.discordapp.com https://ghidul-departamentului-medical-eight.vercel.app data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" }
+                        ]
                     }
-                ]
+                ],
+    "rewrites": [
+        { "source": "/tests.js", "destination": "/404.html" },
+        { "source": "/lib/:path*", "destination": "/404.html" },
+        { "source": "/server.js", "destination": "/404.html" }
+    ]
 }

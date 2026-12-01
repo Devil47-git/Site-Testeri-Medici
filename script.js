@@ -5084,9 +5084,10 @@ if (accessError === 'denied') showAuthError('Contul Discord nu există în lista
 if (accessError === 'error') showAuthError('Autentificarea Discord nu a putut fi finalizată.');
 async function exchangeCallbackCode(){
   const params=new URLSearchParams(window.location.search); const code=params.get('code');
+  const state=params.get('state');
   if(params.get('error')) throw new Error('Autentificarea Discord a fost anulată.');
   if(!code) return null;
-  const response=await fetch(AUTH_API_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
+  const response=await fetch(AUTH_API_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,state})});
   const payload=await response.json(); if(!response.ok||!payload.success||!payload.user) throw new Error(payload.error==='not_found'?'Discord ID-ul nu există în lista departamentului.':'Verificarea autentificării a eșuat.');
   const stored={version:AUTH_SCHEMA_VERSION,user:payload.user,expiresAt:Date.now()+AUTH_TTL}; localStorage.setItem(AUTH_STORAGE_KEY,JSON.stringify(stored));
   window.history.replaceState({},document.title,window.location.pathname); return payload.user;

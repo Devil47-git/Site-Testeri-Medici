@@ -386,6 +386,9 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'GET' && req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
   if (req.method === 'POST' && !sameOrigin(req)) return json(res, 403, { error: 'Cerere respinsă' });
+  if (process.env.VERCEL && !adventRedis.isConfigured) {
+    return json(res, 503, { error: 'Stocarea Advent Calendar nu este configurată pe server.' });
+  }
 
   if (req.method === 'GET' && req.query?.cron === 'draw') {
     const cronSecret = String(process.env.CRON_SECRET || '').trim();

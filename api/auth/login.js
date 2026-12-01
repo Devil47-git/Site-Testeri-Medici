@@ -1,4 +1,6 @@
 import '../../lib/config.js';
+import crypto from 'node:crypto';
+import { setOAuthStateCookie } from '../../lib/auth-session.js';
 export default function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).send('Method not allowed');
   const { DISCORD_CLIENT_ID, DISCORD_REDIRECT_URI } = process.env;
@@ -13,6 +15,8 @@ export default function handler(req, res) {
       hint: 'Adaugă variabilele în Vercel pentru Production și fă Redeploy după salvare.'
     });
   }
-  const params = new URLSearchParams({ client_id: DISCORD_CLIENT_ID.trim(), response_type: 'code', redirect_uri: DISCORD_REDIRECT_URI.trim(), scope: 'identify' });
+  const state = crypto.randomBytes(32).toString('base64url');
+  setOAuthStateCookie(res, state);
+  const params = new URLSearchParams({ client_id: DISCORD_CLIENT_ID.trim(), response_type: 'code', redirect_uri: DISCORD_REDIRECT_URI.trim(), scope: 'identify', state });
   return res.redirect(`https://discord.com/oauth2/authorize?${params.toString()}`);
 }
