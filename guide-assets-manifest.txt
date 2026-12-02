@@ -111,8 +111,6 @@
 .kilo\worktrees\deeply-maple\sigla_spital_noua.png`t368208
 .kilo\worktrees\deeply-maple\Smuls_sigla.png`t95281
 .kilo\worktrees\deeply-maple\viceroy.png`t94393
-.kilo\worktrees\deeply-maple\zone-reg.jpg`t120731
-.kilo\worktrees\deeply-maple\zone-reg2.png`t1229983
 assets\site.css`t404
 jaf poze\depozit reprezentare.png`t1010371
 jaf poze\docs banca dusty.jpg`t1178499
@@ -226,5 +224,3 @@ sigla_isuls.png`t82072
 sigla_spital_noua.png`t368208
 Smuls_sigla.png`t95281
 viceroy.png`t94393
-zone-reg.jpg`t120731
-zone-reg2.png`t1229983

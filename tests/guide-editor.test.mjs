@@ -105,6 +105,19 @@ test('guide API reports a missing Google Sheets key as unavailable configuration
   }
 });
 
+test('guide API reports Google Sheets network failures as an upstream error', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error('upstream unavailable'); };
+  try {
+    const response = createResponse();
+    await handler({ method: 'GET', headers: authHeaders('member-id'), query: {} }, response);
+    assert.equal(response.statusCode, 502);
+    assert.equal(response.body.error, 'Lista membrilor nu a putut fi accesată momentan.');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test('Certificat Trusa content is returned only to leadership', async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async url => String(url).startsWith('https://sheets.googleapis.com/')

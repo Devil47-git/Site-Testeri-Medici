@@ -42,6 +42,15 @@ try {
   assert.equal(image.status, 200);
   const css = await fetch(`http://127.0.0.1:${port}/assets/guide/assets/site.css`, { headers: { cookie: authCookie } });
   assert.equal(css.status, 200);
+  const localMedia = new Set([...html.matchAll(/(?:src|poster)="(\/assets\/guide\/[^"]+)"/g)].map(match => match[1]));
+  assert.ok(localMedia.has('/assets/guide/img_repartizare_noua.png'));
+  for (const asset of localMedia) {
+    const response = await fetch(`http://127.0.0.1:${port}${asset}`, { headers: { cookie: authCookie } });
+    assert.equal(response.status, 200, `Guide media is missing: ${asset}`);
+  }
+  assert.doesNotMatch(html, /<script\b/i);
+  assert.doesNotMatch(html, /<[^>]+\bid=["'](?:rpLoginDiscord|rpDashboard|rpZonesGrid|rpAdminPanel|rpMapModal)["']/i);
+  assert.doesNotMatch(html, /zone-reg(?:2)?\.(?:jpg|png)|repartizare-module/i);
   console.log('Guide endpoint and local image/style checks passed.');
 } finally {
   server.close();

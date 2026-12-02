@@ -790,7 +790,8 @@ body.dark-mode .nav-item.active{box-shadow:inset 2px 0 var(--purple)}
 .guide-note{display:flex;gap:10px;margin-top:18px;padding:13px 15px;border-left:3px solid var(--purple);border-radius:5px;background:rgba(205,54,60,.08);color:var(--surface-text);font-size:11px;line-height:1.5}
 .guide-note strong{color:var(--ink)}
 .guide-loading{margin:18px 0 0;text-align:center}
-.guide-official-content{width:100%;max-width:none;min-width:0;height:auto;min-height:0;max-height:75vh;overflow:auto;margin:0 auto;padding:28px 32px;border:1px solid #315987;border-radius:20px;background:linear-gradient(145deg,#081936 0%,#0d2448 52%,#101b3b 100%);color:#eaf2ff;box-shadow:0 12px 34px rgba(2,10,28,.48);user-select:none;-webkit-user-select:none}
+.guide-official-content{width:100%;max-width:none;min-width:0;height:auto;min-height:0;max-height:75vh;overflow:auto;margin:0 auto;padding:28px 32px;border:1px solid #315987;border-radius:20px;background:linear-gradient(145deg,#081936 0%,#0d2448 52%,#101b3b 100%);color:#eaf2ff;box-shadow:0 12px 34px rgba(2,10,28,.48);user-select:text;-webkit-user-select:text}
+.guide-official-content.guide-copy-protected{user-select:none;-webkit-user-select:none}
 .guide-official-content.guide-editing{outline:2px solid #398df0;outline-offset:3px;user-select:text;-webkit-user-select:text}
 .guide-official-content.certifica-trusa-content h3{margin:0 0 16px;color:#fff!important;font-size:20px;font-weight:700;line-height:1.4}
 .guide-official-content.certifica-trusa-content p{margin:0 0 14px;color:#fff!important;font-size:16px;font-weight:700;line-height:1.65}
@@ -1813,3 +1814,45 @@ body:not(.dark-mode):not(.eclipse-theme):not(.christmas-theme) .certifica-trusa-
 body:not(.dark-mode):not(.eclipse-theme):not(.christmas-theme) .certifica-trusa-panel .certifica-trusa-content .content-card p{
   color:#3d4b60!important;
 }
+
+.guide-panel.guide-theme-source{
+  --surface-alt:#2b2b2b;
+  --surface-border:#414141;
+  --surface-text:#e0e0e0;
+  border-color:#373737;
+  background:linear-gradient(145deg,#1c1c1c,#202020);
+  color:#e0e0e0;
+}
+.guide-theme-source>.panel-head h2{color:#f0f0f0}
+.guide-theme-source>.panel-head .muted,.guide-theme-source .guide-editor-status{color:#bdbdbd}
+.guide-theme-source .guide-heading .eyebrow{color:#78a6e8}
+.guide-theme-source .guide-official-content{
+  border-color:#414141;
+  border-radius:18px;
+  background:#232323;
+  color:#f0f0f0;
+  font-family:'Segoe UI',Arial,sans-serif;
+  box-shadow:0 4px 20px rgba(0,0,0,.24);
+  scrollbar-color:#555 transparent;
+}
+.guide-theme-source .guide-official-content h1,
+.guide-theme-source .guide-official-content h2,
+.guide-theme-source .guide-official-content h3,
+.guide-theme-source .guide-official-content h4{color:#78a6e8!important;font-family:'Segoe UI',Arial,sans-serif}
+.guide-theme-source .guide-official-content p,
+.guide-theme-source .guide-official-content li,
+.guide-theme-source .guide-official-content span,
+.guide-theme-source .guide-official-content td{font-size:14px;line-height:1.7;color:#e0e0e0}
+.guide-theme-source .guide-official-content strong,
+.guide-theme-source .guide-official-content b{color:#a9c8f5}
+.guide-theme-source .guide-official-content .card,
+.guide-theme-source .guide-official-content .info-card,
+.guide-theme-source .guide-official-content .content-card,
+.guide-theme-source .guide-official-content table{border-color:#414141;border-radius:16px;background:#2b2b2b;box-shadow:0 3px 14px rgba(0,0,0,.18)}
+.guide-theme-source .guide-official-content th{background:#333;color:#f0f0f0}
+.guide-theme-source .guide-official-content .jaf-btn{border-color:#245ab1;border-radius:14px;background:#333;color:#f0f0f0!important}
+.guide-theme-source .guide-official-content .jaf-btn:hover,
+.guide-theme-source .guide-official-content .jaf-btn:focus-visible,
+.guide-theme-source .guide-official-content .jaf-btn.active{border-color:#4f85d6;background:#245ab1;color:#fff!important}
+.certifica-trusa-panel .certifica-trusa-content .content-card h3{color:#78a6e8!important}
+.certifica-trusa-panel .certifica-trusa-content .content-card p{color:#e0e0e0!important;font-size:15px;font-weight:400}

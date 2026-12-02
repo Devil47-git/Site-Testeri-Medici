@@ -64,6 +64,11 @@ function removeRepartitionSystem(html) {
     '<div id="repartizare-zone" class="section">\n<div style="max-width:1100px;margin:0 auto;padding:24px;border-radius:24px;background:#f3f7ff"><h2 style="margin:0 0 16px;text-align:center;color:#245ab1">Repartizare Zone</h2><img src="img_repartizare_noua.png" alt="Harta de repartizare a zonelor medicale" style="display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;margin:0 auto;border-radius:16px"></div>\n</div>\n                '
   );
 }
+function googleSheetsLookupError(cause) {
+  const error = new Error('Google Sheets member lookup failed', { cause });
+  error.statusCode = 502;
+  return error;
+}
 async function readPublicMembers() {
   const key = process.env.GOOGLE_API_KEY;
   if (!key) {
@@ -71,12 +76,20 @@ async function readPublicMembers() {
     error.statusCode = 503;
     throw error;
   }
-  const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(MEMBER_RANGE)}?key=${encodeURIComponent(key)}`);
-  const data = await response.json();
+  let response;
+  try {
+    response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(MEMBER_RANGE)}?key=${encodeURIComponent(key)}`);
+  } catch (error) {
+    throw googleSheetsLookupError(error);
+  }
+  let data;
+  try {
+    data = await response.json();
+  } catch (error) {
+    throw googleSheetsLookupError(error);
+  }
   if (!response.ok || !Array.isArray(data.values)) {
-    const error = new Error('Google Sheets member lookup failed');
-    error.statusCode = 502;
-    throw error;
+    throw googleSheetsLookupError();
   }
   return data.values.slice(1).filter(Array.isArray);
 }

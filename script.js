@@ -87,6 +87,14 @@ const GUIDE_SECTIONS = [
   ['cert-pilot', 'Certificat Pilot'],
   ['isuls', 'I.S.U.L.S.']
 ];
+const GUIDE_COPY_PROTECTED_SECTIONS = new Set([
+  'rp-smuls',
+  'rp-teren',
+  'rp-cert-moto',
+  'cert-pilot',
+  'cert-parasutism',
+  'rezidentiat'
+]);
 function saveTesters() { localStorage.setItem(GRANTS_KEY, JSON.stringify(testers)); }
 /** Single post-refresh render pipeline shared by every loader. */
 function renderAll() {
@@ -785,16 +793,14 @@ function renderGuideView() {
   const warning = guideLoadWarning
     ? `<p class="guide-load-warning" role="status"><span class="guide-load-warning-icon" aria-hidden="true">ⓘ</span><span>${escapeHtml(guideLoadWarning)}</span></p>`
     : '';
-  const theme = document.body.classList.contains('christmas-theme') ? 'christmas' : document.body.classList.contains('eclipse-theme') ? 'eclipse' : 'standard';
-  return `<section class="panel guide-panel guide-theme-${theme}">${warning}<div class="panel-head"><div class="guide-heading"><p class="eyebrow"><span aria-hidden="true">✚</span> GHID SPITAL · SECȚIUNE INTERNĂ</p><h2>${escapeHtml(title)}</h2><p class="muted">Informațiile și imaginile ghidului spitalului sunt integrate aici în Panel Medici.</p></div>${editor}</div><article class="guide-official-content" data-guide-section-content="${section}"><div class="section active" id="${section}">${content}</div></article></section>`;
+  return `<section class="panel guide-panel guide-theme-source">${warning}<div class="panel-head"><div class="guide-heading"><p class="eyebrow"><span aria-hidden="true">✚</span> GHID SPITAL · SECȚIUNE INTERNĂ</p><h2>${escapeHtml(title)}</h2><p class="muted">Informațiile și imaginile ghidului spitalului sunt integrate aici în Panel Medici.</p></div>${editor}</div><article class="guide-official-content" data-guide-section-content="${section}"><div class="section active" id="${section}">${content}</div></article></section>`;
 }
 function renderCertificaTrusaView() {
-  const theme = document.body.classList.contains('christmas-theme') ? 'christmas' : document.body.classList.contains('eclipse-theme') ? 'eclipse' : 'standard';
   const content = certificateTrusaContent;
   const body = content
     ? `<article class="guide-official-content certifica-trusa-content">${content.sections.map(([title, paragraphs]) => `<section class="content-card"><h3>${escapeHtml(title)}</h3>${paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>`).join('')}</article>`
     : `<p class="muted" role="status">${certificateTrusaError ? `Materialul nu s-a putut încărca: ${escapeHtml(certificateTrusaError)} <button type="button" class="outline" data-certifica-trusa-retry>Încearcă din nou</button>` : 'Se încarcă materialul…'}</p>`;
-  return `<section class="panel guide-panel guide-theme-${theme} certifica-trusa-panel"><div class="panel-head"><div><p class="eyebrow">MATERIAL DE STUDIU</p><h2>Certificat Trusa</h2>${content ? `<p class="muted">${escapeHtml(content.intro)}</p>` : ''}</div></div>${body}</section>`;
+  return `<section class="panel guide-panel guide-theme-source certifica-trusa-panel"><div class="panel-head"><div><p class="eyebrow">MATERIAL DE STUDIU</p><h2>Certificat Trusa</h2>${content ? `<p class="muted">${escapeHtml(content.intro)}</p>` : ''}</div></div>${body}</section>`;
 }
 async function loadCertificaTrusaContent() {
   if (certificateTrusaPromise) return certificateTrusaPromise;
@@ -828,7 +834,9 @@ function openGuideSectionFromContent(sectionId) {
 function wireGuideContentEvents() {
   const host = viewContent.querySelector('.guide-official-content');
   if (!host) return;
-  if (!host.dataset.guideCopyGuardWired) {
+  const protectsCopy = GUIDE_COPY_PROTECTED_SECTIONS.has(host.dataset.guideSectionContent);
+  host.classList.toggle('guide-copy-protected', protectsCopy);
+  if (protectsCopy && !host.dataset.guideCopyGuardWired) {
     host.dataset.guideCopyGuardWired = 'true';
     host.addEventListener('copy', event => { if (!host.isContentEditable) event.preventDefault(); });
     host.addEventListener('cut', event => { if (!host.isContentEditable) event.preventDefault(); });
@@ -893,14 +901,6 @@ function wireGuideContentEvents() {
       tab?.click();
       return;
     }
-    const mapAction = event.target.closest('[data-guide-map-action]');
-    if (mapAction && activeHost.contains(mapAction)) {
-      const mapModal = activeHost.querySelector('#rpMapModal');
-      if (mapModal) mapModal.style.display = mapAction.dataset.guideMapAction === 'open' ? 'flex' : 'none';
-      return;
-    }
-    const mapModal = event.target.closest('#rpMapModal');
-    if (mapModal && event.target === mapModal) mapModal.style.display = 'none';
   });
 }
 async function saveGuideSection() {
@@ -942,10 +942,6 @@ async function loadGuideContent() {
     const document = new DOMParser().parseFromString(source, 'text/html');
     const sections = [...document.querySelectorAll('.section[id]')];
     const sectionIds = new Set(sections.map(section => section.id));
-    const repartitionSection = document.querySelector('#repartizare-zone.section');
-    if (repartitionSection) {
-      repartitionSection.innerHTML = '<div style="max-width:1100px;margin:0 auto;padding:24px;border-radius:24px;background:#f3f7ff"><h2 style="margin:0 0 16px;text-align:center;color:#245ab1">Repartizare Zone</h2><img src="img_repartizare_noua.png" alt="Harta de repartizare a zonelor medicale" style="display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;margin:0 auto;border-radius:16px"></div>';
-    }
     const guideDocumentUrl = new URL('/assets/guide/index.html', window.location.origin);
     const localGuideAsset = value => {
       const resolved = new URL(value, guideDocumentUrl);
@@ -956,11 +952,6 @@ async function loadGuideContent() {
       const key = button.getAttribute('onclick').match(/showSection\(['"]([^'"]+)/)?.[1];
       return key && sectionIds.has(key) ? [key, button.textContent.trim().split(/\s+/).join(' ')] : null;
     }).filter(Boolean);
-    document.querySelectorAll('[onclick*="rpOpenMapModal("], [onclick*="rpCloseMapModal("]').forEach(element => {
-      const action = element.getAttribute('onclick') || '';
-      if (action.includes('rpOpenMapModal(')) element.dataset.guideMapAction = 'open';
-      else if (action.includes('rpCloseMapModal(')) element.dataset.guideMapAction = 'close';
-    });
     document.querySelectorAll('link[rel="stylesheet"]').forEach(link => {
       const href = link.getAttribute('href') || '';
       const localUrl = localGuideAsset(href);
@@ -4789,6 +4780,7 @@ document.querySelector('#guide-submenu')?.addEventListener('click', event => {
   if (window.history.state?.view !== 'guide') navigateTo('guide');
   else {
     viewContent.innerHTML = renderGuideView();
+    wireGuideContentEvents();
     renderGuideSubmenu();
   }
 });
