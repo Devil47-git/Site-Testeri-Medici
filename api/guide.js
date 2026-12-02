@@ -66,10 +66,18 @@ function removeRepartitionSystem(html) {
 }
 async function readPublicMembers() {
   const key = process.env.GOOGLE_API_KEY;
-  if (!key) throw new Error('GOOGLE_API_KEY is not configured');
+  if (!key) {
+    const error = new Error('Google Sheets member lookup is not configured');
+    error.statusCode = 503;
+    throw error;
+  }
   const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(MEMBER_RANGE)}?key=${encodeURIComponent(key)}`);
   const data = await response.json();
-  if (!response.ok || !Array.isArray(data.values)) throw new Error('Google Sheets member lookup failed');
+  if (!response.ok || !Array.isArray(data.values)) {
+    const error = new Error('Google Sheets member lookup failed');
+    error.statusCode = 502;
+    throw error;
+  }
   return data.values.slice(1).filter(Array.isArray);
 }
 async function authorizedDepartmentMember(req) {
@@ -152,6 +160,13 @@ export default async function handler(req, res) {
     return json(res, 200, { success: true, section, content: sanitizedContent, savedAt: new Date().toISOString() });
   } catch (error) {
     console.error('Guide request failed:', error);
-    return json(res, 500, { error: 'The hospital guide could not be loaded or saved.' });
+    const status = Number.isInteger(error?.statusCode) ? error.statusCode : 500;
+    return json(res, status, {
+      error: status === 503
+        ? 'Lista membrilor nu este configurată pe server.'
+        : status === 502
+          ? 'Lista membrilor nu a putut fi accesată momentan.'
+          : 'The hospital guide could not be loaded or saved.'
+    });
   }
 }

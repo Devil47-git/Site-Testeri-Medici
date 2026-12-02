@@ -16,6 +16,10 @@ The hospital guide can be edited in place by leadership callsigns 001–020. Edi
 
 Member functions from Docs are the default. When leadership saves a member's function assignments in the Members page, that assignment is stored separately in Supabase and takes precedence over later Docs changes; the tester roster and access list refresh immediately. Members with callsigns 100–299 automatically receive the Tester bundle (admission, transfer, and medical certificate), except leadership. Use **Revino la funcțiile din Docs** in the editor to remove the override for that member. Saving guide edits and member-function overrides requires configured Supabase server credentials.
 
+## Advent calendar
+
+Members with callsigns 001–020, including the leadership members Marius Mark, Antonio Shades, Xender NDC, Mihail Parvu, Erwin Moretti, Vlad Samson, and AlMajdi Tariq, can register for Advent Calendar days but are excluded from every prize draw. The calendar uses `GOOGLE_API_KEY` to verify department membership and Supabase storage for shared registrations and draws.
+
 ## Supabase storage and migration
 
 The application stores its Redis-compatible records in the private `public.app_kv` table. Before deploying the Supabase-backed code, run [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL Editor. The table has RLS enabled, no client policies, and server RPC access restricted to `service_role`.

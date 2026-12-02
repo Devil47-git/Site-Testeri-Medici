@@ -7,7 +7,7 @@ import { accessFor, automaticCoreTestsForMember, callsignNumber as accessCallsig
 import { canResetTestCounts, discordTesterMentionPayload, createAdmissionEmbed, createAdmissionTesterComponents, webhookComponentsUrl, webhookIdentity, createAlsResultEmbed, createSpecialtyResultEmbed, specialtyNotificationDetails, createMedicalCertificateComponents, createMedicalCertificateEmbeds, medicalCertificateNumberForRow, withMedicalCertificateCounts, bonusEntryFromRow } from '../api/access/test-results.js';
 import { cooldownPayersFromRows, statusFromRow } from '../api/access/directory.js';
 import { cooldownIsActive, failedTestCooldownExpiry, parseCooldownS } from '../lib/access/cooldowns.js';
-import { adventWinnerWeight, canViewAdventParticipants, weightedAdventWinner } from '../api/access/advent-calendar.js';
+import { adventWinnerWeight, canViewAdventParticipants, isAdventWinnerEligible, weightedAdventWinner } from '../api/access/advent-calendar.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const scriptSource = readFileSync(join(here, '..', 'script.js'), 'utf8');
@@ -459,6 +459,20 @@ test('Advent repeat winners receive 10% less draw weight per win', () => {
   );
   assert.equal(selected.discordId, 'new-participant');
   assert.match(adventCalendarSource, /weightedAdventWinner\(eligibleParticipants, previousWinsByKey\)/);
+});
+
+test('Advent leadership may register but is ineligible to win on every day', () => {
+  for (let callsign = 1; callsign <= 20; callsign++) {
+    const participant = { callsign: String(callsign).padStart(3, '0'), name: `Leader ${callsign}` };
+    for (let day = 1; day <= 24; day++) assert.equal(isAdventWinnerEligible(participant, day), false);
+  }
+
+  for (const name of ['Marius Mark', 'Antonio Shades', 'Xender NDC', 'Mihail Parvu', 'Erwin Moretti', 'Vlad Samson', 'AlMajdi Tariq']) {
+    for (let day = 1; day <= 24; day++) assert.equal(isAdventWinnerEligible({ name }, day), false);
+  }
+
+  assert.equal(isAdventWinnerEligible({ callsign: '021', name: 'Medic' }, 2), true);
+  assert.equal(isAdventWinnerEligible({ callsign: '400', name: 'Medic' }, 1), false);
 });
 
 test('SMULS, Moto, Pilot, and parachutism test pages show their fixed corner logos', () => {

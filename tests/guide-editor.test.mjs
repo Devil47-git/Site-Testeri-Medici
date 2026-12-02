@@ -91,6 +91,20 @@ test('guide API requires a department membership session before serving the guid
   }
 });
 
+test('guide API reports a missing Google Sheets key as unavailable configuration', async () => {
+  const originalApiKey = process.env.GOOGLE_API_KEY;
+  delete process.env.GOOGLE_API_KEY;
+  try {
+    const response = createResponse();
+    await handler({ method: 'GET', headers: authHeaders('member-id'), query: {} }, response);
+    assert.equal(response.statusCode, 503);
+    assert.equal(response.body.error, 'Lista membrilor nu este configurată pe server.');
+  } finally {
+    if (originalApiKey === undefined) delete process.env.GOOGLE_API_KEY;
+    else process.env.GOOGLE_API_KEY = originalApiKey;
+  }
+});
+
 test('Certificat Trusa content is returned only to leadership', async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async url => String(url).startsWith('https://sheets.googleapis.com/')

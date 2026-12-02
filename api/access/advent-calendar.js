@@ -14,6 +14,15 @@ let localCache = null;
 let localReady = false;
 const localRegistrationLocks = new Map();
 const ADVENT_ROLE_ID = '804382163536576616';
+const LEADERSHIP_EXCLUDED_NAMES = [
+  'MARIUS MARK',
+  'ANTONIO SHADES',
+  'XENDER NDC',
+  'MIHAIL PARVU',
+  'ERWIN MORETTI',
+  'VLAD SAMSON',
+  'ALMAJDI TARIQ'
+];
 const DAY_ONE_EXCLUDED_NAMES = [
   'LEA SHADES',
   'STEFANO RAVIOLI',
@@ -153,6 +162,13 @@ function isDayOneExcludedParticipant(participant) {
   const rank = normalizeAdventName(participant?.rank);
   if (/(^|[^0-9])(400|500|600)([^0-9]|$)/.test(rank)) return true;
   return false;
+}
+
+export function isAdventWinnerEligible(participant, day) {
+  const callsign = callsignNumber(participant?.callsign);
+  const name = normalizeAdventName(participant?.name);
+  if ((callsign >= 1 && callsign <= 20) || LEADERSHIP_EXCLUDED_NAMES.includes(name)) return false;
+  return day !== 1 || !isDayOneExcludedParticipant(participant);
 }
 
 const ONE_WIN_ONLY_DAYS = new Set([9, 18, 24]);
@@ -337,16 +353,12 @@ export async function sweepAdventDraws(now = new Date()) {
   const previousWinsByKey = new Map();
   for (let day = 1; day <= date.day; day++) {
     const state = await readState(date.year, day);
-    let eligibleParticipants = state.participants;
-    if (day === 1) {
-      eligibleParticipants = eligibleParticipants.filter(participant => !isDayOneExcludedParticipant(participant));
-    } else if (ONE_WIN_ONLY_DAYS.has(day)) {
-      eligibleParticipants = eligibleParticipants.filter(participant =>
-        !repeatWinnerKeys.has(adventWinnerKey(participant))
-      );
-    }
+    const eligibleParticipants = state.participants.filter(participant =>
+      isAdventWinnerEligible(participant, day)
+      && (!ONE_WIN_ONLY_DAYS.has(day) || !repeatWinnerKeys.has(adventWinnerKey(participant)))
+    );
     const currentWinnerInvalid =
-      (day === 1 && state.winner && isDayOneExcludedParticipant(state.winner))
+      (state.winner && !isAdventWinnerEligible(state.winner, day))
       || (ONE_WIN_ONLY_DAYS.has(day) && state.winner && repeatWinnerKeys.has(adventWinnerKey(state.winner)));
     if ((!state.winner || currentWinnerInvalid) && eligibleParticipants.length) {
       const winner = weightedAdventWinner(eligibleParticipants, previousWinsByKey);
@@ -434,14 +446,10 @@ export default async function handler(req, res) {
       for (let day = 1; day <= 24; day++) {
         const state = await readState(date.year, day);
         const registered = state.participants.some(participant => participant.discordId === requesterId);
-        let eligibleParticipants = state.participants;
-        if (day === 1) {
-          eligibleParticipants = eligibleParticipants.filter(participant => !isDayOneExcludedParticipant(participant));
-        } else if (ONE_WIN_ONLY_DAYS.has(day)) {
-          eligibleParticipants = eligibleParticipants.filter(participant =>
-            !repeatWinnerKeys.has(adventWinnerKey(participant))
-          );
-        }
+        const eligibleParticipants = state.participants.filter(participant =>
+          isAdventWinnerEligible(participant, day)
+          && (!ONE_WIN_ONLY_DAYS.has(day) || !repeatWinnerKeys.has(adventWinnerKey(participant)))
+        );
         const totalWeight = eligibleParticipants.reduce((total, participant) =>
           total + adventWinnerWeight(previousWinsByKey.get(adventWinnerKey(participant)) || 0), 0);
         const requester = eligibleParticipants.find(participant => participant.discordId === requesterId);
