@@ -14,7 +14,7 @@ import { LIFETIME_HISTORY_HEADER, isOnOrAfterTestCountReset, lifetimeRowForNewRe
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
 const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:T400';
 const GRANTS_RANGE = process.env.GOOGLE_GRANTS_RANGE || 'GRANTS!A1:F';
-const RESULTS_RANGE = `${(process.env.GOOGLE_TEST_RESULTS_RANGE || 'TEST_HISTORY!A1:I').split('!')[0]}!A1:I`;
+const LIFETIME_RANGE = `${(process.env.GOOGLE_TEST_LIFETIME_RANGE || 'TEST_LIFETIME!A1:I').split('!')[0]}!A1:I`;
 const MEDICAL_CERTIFICATES_RANGE = process.env.GOOGLE_MEDICAL_CERTIFICATES_RANGE || 'MEDICAL_CERTIFICATES!A1:K';
 const TEST_COUNT_STATE_SHEET = 'TEST_COUNT_STATE';
 const RESULTS_HEADER = ['discordId', 'callsign', 'testName', 'result', 'createdAt', 'candidateCallsign', 'candidateName', 'eventId', 'notificationSent'];
