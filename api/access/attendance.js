@@ -168,22 +168,20 @@ export async function sendBonusHrSyncLog({ requester, dateKey, now = Date.now() 
   const completedPeriodIndex = latestCompleteBonusPeriodIndex(now);
   if (completedPeriodIndex >= 0) await sendBonusPeriodSummary(completedPeriodIndex);
 }
-export async function sendAttendanceReviewWebhook({ status, reviewerId, reviewer, targetId, target, entry, dateKey, minutes }) {
-  const url = status === 'canceled' ? requiredHospitalChatWebhookUrl() : requiredReviewWebhookUrl();
-  const origin = String(process.env.APP_ORIGIN || 'https://site-wheat-zeta-76.vercel.app').trim().replace(/\/+$/, '');
+function discordUserMention(id) {
+  return `<@${id}>`;
+}
+
+function buildAttendanceReviewEmbed({ status, reviewerId, targetId, dateKey, entry, minutes, origin }) {
   const validated = status === 'validated';
   const [year, month, day] = String(dateKey).split('-');
-  const person = id => `<@${id}>`;
-  const content = status === 'canceled'
-    ? `${person(targetId)}, pontajul din data ${day}.${month}.${year} (de la ora ${reviewTime(entry.start)} până la ora ${entry.end == null ? 'În desfășurare' : reviewTime(entry.end)}) ți-a fost anulat de către ${person(reviewerId)}, motiv: ${String(entry.cancelReason || '').slice(0, 500)}`
-    : undefined;
-  const embed = {
+  return {
     title: validated ? '✅ Pontaj validat' : '❌ Pontaj anulat',
     color: validated ? 0x39a578 : 0xe35662,
     thumbnail: { url: `${origin}/assets/hr-team.png` },
     fields: [
-      { name: validated ? 'Validat de' : 'Anulat de', value: person(reviewerId), inline: true },
-      { name: 'Pontajul lui', value: person(targetId), inline: true },
+      { name: validated ? 'Validat de' : 'Anulat de', value: discordUserMention(reviewerId), inline: true },
+      { name: 'Pontajul lui', value: discordUserMention(targetId), inline: true },
       { name: 'Data', value: `${day}.${month}.${year}`, inline: true },
       { name: 'Clock-IN', value: reviewTime(entry.start), inline: true },
       { name: 'Clock-OUT', value: entry.end == null ? 'În desfășurare' : reviewTime(entry.end), inline: true },
@@ -192,6 +190,20 @@ export async function sendAttendanceReviewWebhook({ status, reviewerId, reviewer
     ],
     timestamp: new Date().toISOString()
   };
+}
+
+function buildAttendanceCancellationMessage({ reviewerId, targetId, dateKey, entry }) {
+  const [year, month, day] = String(dateKey).split('-');
+  return `${discordUserMention(targetId)}, pontajul din data ${day}.${month}.${year} (de la ora ${reviewTime(entry.start)} până la ora ${entry.end == null ? 'În desfășurare' : reviewTime(entry.end)}) ți-a fost anulat de către ${discordUserMention(reviewerId)}, motiv: ${String(entry.cancelReason || '').slice(0, 500)}`;
+}
+
+export async function sendAttendanceReviewWebhook({ status, reviewerId, reviewer, targetId, target, entry, dateKey, minutes }) {
+  const url = status === 'canceled' ? requiredHospitalChatWebhookUrl() : requiredReviewWebhookUrl();
+  const origin = String(process.env.APP_ORIGIN || 'https://site-wheat-zeta-76.vercel.app').trim().replace(/\/+$/, '');
+  const content = status === 'canceled'
+    ? buildAttendanceCancellationMessage({ reviewerId, targetId, dateKey, entry })
+    : undefined;
+  const embed = buildAttendanceReviewEmbed({ status, reviewerId, targetId, dateKey, entry, minutes, origin });
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

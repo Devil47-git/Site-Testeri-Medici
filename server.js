@@ -9,8 +9,8 @@ import { google } from 'googleapis';
 import { isLeadership, gradeGroupFor, catalog, automaticCoreTestsForMember, accessFor } from './lib/access/shared.js';
 import { readTestDefinitions, writeTestDefinitions } from './lib/test-definitions-store.js';
 import { authenticatedDiscordId, setAuthCookie as setSignedAuthCookie, clearAuthCookie } from './lib/auth-session.js';
-import { publicUserForDiscordId } from './lib/public-user.js';
-import { wrapExpressResponse } from './lib/http.js';
+import { publicUserForDiscordId, mapDepartmentRowToUser } from './lib/public-user.js';
+import { wrapExpressResponse, sameOrigin, applyRateLimit, sweepRateBuckets } from './lib/http.js';
 
 const PORT = Number(process.env.PORT || 3000);
 const ROOT = process.cwd();
@@ -42,40 +42,9 @@ function applySecurityHeaders(res) {
     "object-src 'none'"
   ].join('; '));
 }
-// Simple sliding-window rate limiter, keyed per client+action.
-const rateBuckets = new Map();
-function rateLimit(key, limit, windowMs) {
-  const now = Date.now();
-  const bucket = (rateBuckets.get(key) || []).filter(ts => ts > now - windowMs);
-  if (bucket.length >= limit) return false;
-  bucket.push(now);
-  rateBuckets.set(key, bucket);
-  return true;
-}
-function clientIp(req) {
-  return String(req.socket?.remoteAddress || 'unknown');
-}
-// Blocks cross-site form posts: a CSRF-safe fetch sends Sec-Fetch-Site,
-// and a same-origin navigation carries a matching Host.
-function sameOrigin(req) {
-  const site = req.headers['sec-fetch-site'];
-  if (site) return site === 'same-origin' || site === 'none';
-  const origin = req.headers.origin;
-  if (origin) { try { return new URL(origin).host === req.headers.host; } catch { return false; } }
-  return true;
-}
 function tooManyRequests(res, retrySeconds) {
   res.setHeader('Retry-After', String(retrySeconds));
   return json(res, 429, { error: 'Prea multe cereri. Încearcă din nou în curând.' });
-}
-function applyRateLimit(req, res, action, limit, windowMs) {
-  const retrySeconds = Math.ceil(windowMs / 1000);
-  const allowed = rateLimit(`${action}:${clientIp(req)}`, limit, windowMs);
-  if (!allowed) {
-    tooManyRequests(res, retrySeconds);
-    return false;
-  }
-  return true;
 }
 async function readRawBody(req, limit = MAX_BODY_BYTES) {
   return new Promise((resolve, reject) => {
@@ -150,12 +119,9 @@ async function sheetMember(discordId) {
   const auth = new google.auth.GoogleAuth({ scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'] });
   const sheets = google.sheets({ version: 'v4', auth });
   const result = await sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: SHEET_RANGE });
-  const row = (result.data.values || []).slice(1).find(values => String(values[19] || '').trim() === String(discordId).trim());
+  const row = (result.data.values || []).slice(1).find(values => String(values?.[19] || '').trim() === String(discordId).trim());
   if (!row) return null;
-  const callsign = String(row[2] || '').trim(); const functions = row[10] || ''; const rank = row[4] || ''; const dept = row[5] || '';
-  const csNum = Number(callsign.replace(/\D/g, '')) || 0;
-  const access = accessFor(csNum, functions, rank, dept);
-  return { discordId, callsign, callSign: callsign, csNum, name: row[3] || '', functions, rank, dept, allowedTests: access.allowedTests, eligibleSpecializations: [], ...access };
+  return mapDepartmentRowToUser(row);
 }
 const DISCORD_API_BASE = process.env.DISCORD_API_BASE || 'https://discord.com/api';
 async function exchangeDiscord(code) {
@@ -199,7 +165,9 @@ async function handleOAuthLogin(req, res) {
     if (expires < now) oauthState.delete(key);
   }
   while (oauthState.size >= 500) {
-    oauthState.delete(oauthState.keys().next().value);
+    const oldestKey = oauthState.keys().next().value;
+    if (oldestKey === undefined) break;
+    oauthState.delete(oldestKey);
   }
   const state = crypto.randomBytes(24).toString('hex');
   oauthState.set(state, now + 300000);
@@ -432,7 +400,7 @@ async function route(req, res) {
 const sweepTimer = setInterval(() => {
   const now = Date.now();
   for (const [key, expires] of oauthState) if (expires < now) oauthState.delete(key);
-  for (const [key, stamps] of rateBuckets) if (!stamps.some(ts => ts > now - 24 * 60 * 60 * 1000)) rateBuckets.delete(key);
+  sweepRateBuckets();
 }, 10 * 60 * 1000);
 sweepTimer.unref?.();
 
