@@ -1,7 +1,12 @@
 import '../lib/config.js';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs/promises';
-import sanitizeHtml from 'sanitize-html';
+let sanitizeHtml = null;
+try {
+  sanitizeHtml = (await import('sanitize-html')).default;
+} catch (error) {
+  console.error('Guide sanitizer could not be loaded:', error);
+}
 import { callsignNumber, LEADERSHIP_MAX } from '../lib/access/shared.js';
 import { SupabaseKV } from '../lib/storage/supabase-kv.js';
 import { authenticatedDiscordId } from '../lib/auth-session.js';
@@ -42,7 +47,16 @@ const guideSanitizerOptions = {
 
 function json(res, status, body) { return res.status(status).json(body); }
 export function sanitizeGuideSection(content) {
-  return sanitizeHtml(String(content || ''), guideSanitizerOptions);
+  const source = String(content || '');
+  if (!sanitizeHtml) {
+    return source
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '')
+      .replace(/\s(?:on[a-z]+)\s*=\s*(["']).*?\1/gi, '')
+      .replace(/\b(?:href|src)\s*=\s*(["']?)\s*(?:javascript|data):[^"'\s>]*\1/gi, '')
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, '')
+      .replace(/\sstyle\s*=\s*(["']).*?\1/gi, '');
+  }
+  return sanitizeHtml(source, guideSanitizerOptions);
 }
 function guideSectionIds(html) {
   const ids = new Set();

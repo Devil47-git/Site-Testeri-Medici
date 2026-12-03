@@ -384,6 +384,7 @@ async function route(req, res) {
   if (url.pathname === '/api/auth/session' || url.pathname === '/api/session') return handleSession(req, res);
   if (url.pathname === '/api/access/requester') {
     req.query = Object.fromEntries(url.searchParams);
+    wrapExpressResponse(res);
     return (await import('./api/access/requester.js')).default(req, res);
   }
   if (url.pathname === '/api/test-definitions') return handleTestDefinitions(req, res);
