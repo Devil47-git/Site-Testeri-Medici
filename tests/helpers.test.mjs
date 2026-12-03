@@ -91,19 +91,28 @@ test('guide loads through the authenticated API with local media and an authoriz
   assert.match(serverSource, /import\('\.\/api\/guide\.js'\)/);
   const guideApiSource = readFileSync(join(here, '..', 'api', 'guide.js'), 'utf8');
   assert.match(guideApiSource, /fileURLToPath\(new URL\('\.\.\/lib\/guide-index\.html', import\.meta\.url\)\)/);
-  assert.ok(vercelConfig.functions['api/**/*.js'].includeFiles.includes('lib/guide-index.html'));
+  assert.equal(vercelConfig.functions['api/**/*.js'].includeFiles, '{lib/guide-index.html,lib/test-definitions-bundle.js}');
   assert.match(guideApiSource, /CERTIFICATE_TRUSA_CONTENT/);
   const demoServer = readFileSync(join(here, '..', 'tests', 'dev-server.mjs'), 'utf8');
   assert.match(demoServer, /url\.pathname === '\/api\/guide'/);
   assert.match(demoServer, /import\('\.\.\/api\/guide\.js'\)/);
 });
 
-test('Vercel bundles guide files and schedules the two-week summary on Mondays', () => {
-  assert.ok(vercelConfig.functions['api/**/*.js'].includeFiles.includes('assets/guide/**'));
+test('Vercel bundles guide sources and schedules the two-week summary on Mondays', () => {
+  assert.ok(vercelConfig.functions['api/**/*.js'].includeFiles.includes('lib/guide-index.html'));
   assert.ok(vercelConfig.functions['api/**/*.js'].includeFiles.includes('lib/test-definitions-bundle.js'));
   assert.ok(vercelConfig.crons.some(cron =>
     cron.path === '/api/access/attendance?task=send-bonus-summary' && cron.schedule === '0 20 * * 1'
   ));
+});
+
+test('guide navigation handlers are mapped before unsafe inline handlers are removed', () => {
+  const cleanup = source.indexOf("document.querySelectorAll('[onclick], [onerror], [onload], [onchange], [oninput], [onmouseover]')");
+  for (const action of ['showSection(', 'setJafTab(', 'openJafTab(']) {
+    const mapping = source.indexOf(`document.querySelectorAll('[onclick*="${action}"]')`);
+    assert.ok(mapping >= 0 && mapping < cleanup, `${action} must be mapped before cleanup`);
+  }
+  assert.match(source, /event\.target\.closest\('\[data-guide-target\]'\)/);
 });
 
 test('Advent Calendar is visible to members and keeps registration restrictions', () => {

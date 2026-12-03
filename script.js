@@ -971,9 +971,6 @@ async function loadGuideContent() {
       });
     });
     document.querySelectorAll('script').forEach(script => script.remove());
-    document.querySelectorAll('[onclick], [onerror], [onload], [onchange], [oninput], [onmouseover]').forEach(element => {
-      ['onclick', 'onerror', 'onload', 'onchange', 'oninput', 'onmouseover'].forEach(attribute => element.removeAttribute(attribute));
-    });
     document.querySelectorAll('img[src], source[src], video[src], audio[src], a[href]').forEach(element => {
       const attribute = element.hasAttribute('src') ? 'src' : 'href';
       const originalUrl = element.getAttribute(attribute);
@@ -981,21 +978,24 @@ async function loadGuideContent() {
       const localUrl = localGuideAsset(originalUrl);
       if (localUrl !== originalUrl) element.setAttribute(attribute, localUrl);
     });
-    document.querySelectorAll('button[onclick*="showSection("]').forEach(button => {
-      const target = button.getAttribute('onclick').match(/showSection\(['"]([^'"]+)/)?.[1];
-      if (target && sectionIds.has(target)) button.dataset.guideTarget = target;
-      button.removeAttribute('onclick');
+    document.querySelectorAll('[onclick*="showSection("]').forEach(element => {
+      const target = element.getAttribute('onclick').match(/showSection\(['"]([^'"]+)/)?.[1];
+      if (target && sectionIds.has(target)) element.dataset.guideTarget = target;
+      element.removeAttribute('onclick');
     });
-    document.querySelectorAll('button[onclick*="setJafTab("]').forEach(button => {
-      const target = button.getAttribute('onclick').match(/setJafTab\(['"]([^'"]+)/)?.[1];
-      if (target) button.dataset.guideJafTab = target;
-      button.removeAttribute('onclick');
+    document.querySelectorAll('[onclick*="setJafTab("]').forEach(element => {
+      const target = element.getAttribute('onclick').match(/setJafTab\(['"]([^'"]+)/)?.[1];
+      if (target) element.dataset.guideJafTab = target;
+      element.removeAttribute('onclick');
     });
     document.querySelectorAll('.jaf-btn[data-jaf]').forEach(button => { button.dataset.guideJafTab = button.dataset.jaf; });
     document.querySelectorAll('[onclick*="openJafTab("]').forEach(button => {
       const target = button.getAttribute('onclick').match(/openJafTab\(['"]([^'"]+)/)?.[1];
       if (target) button.dataset.guideJafOpen = target;
       button.removeAttribute('onclick');
+    });
+    document.querySelectorAll('[onclick], [onerror], [onload], [onchange], [oninput], [onmouseover]').forEach(element => {
+      ['onclick', 'onerror', 'onload', 'onchange', 'oninput', 'onmouseover'].forEach(attribute => element.removeAttribute(attribute));
     });
     const originalSections = Object.fromEntries(sections.map(section => [section.id, section.innerHTML]));
     document.querySelectorAll('template[data-guide-override]').forEach(template => {
