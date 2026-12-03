@@ -91,17 +91,16 @@ test('guide loads through the authenticated API with local media and an authoriz
   assert.match(serverSource, /import\('\.\/api\/guide\.js'\)/);
   const guideApiSource = readFileSync(join(here, '..', 'api', 'guide.js'), 'utf8');
   assert.match(guideApiSource, /fileURLToPath\(new URL\('\.\.\/lib\/guide-index\.html', import\.meta\.url\)\)/);
-  assert.equal(vercelConfig.functions['api/**/*.js'].includeFiles, '{lib/guide-index.html,lib/test-definitions-bundle.js,node_modules/gaxios/**}');
+  assert.equal(vercelConfig.functions['api/**/*.js'].includeFiles, '{lib/guide-index.html,lib/test-definitions-bundle.js}');
   assert.match(guideApiSource, /CERTIFICATE_TRUSA_CONTENT/);
   const demoServer = readFileSync(join(here, '..', 'tests', 'dev-server.mjs'), 'utf8');
   assert.match(demoServer, /url\.pathname === '\/api\/guide'/);
   assert.match(demoServer, /import\('\.\.\/api\/guide\.js'\)/);
 });
 
-test('Vercel bundles guide and Google dependencies and schedules the two-week summary', () => {
+test('Vercel bundles guide assets and schedules the two-week summary', () => {
   assert.ok(vercelConfig.functions['api/**/*.js'].includeFiles.includes('lib/guide-index.html'));
   assert.ok(vercelConfig.functions['api/**/*.js'].includeFiles.includes('lib/test-definitions-bundle.js'));
-  assert.ok(vercelConfig.functions['api/**/*.js'].includeFiles.includes('node_modules/gaxios/**'));
   assert.ok(vercelConfig.crons.some(cron =>
     cron.path === '/api/access/attendance?task=send-bonus-summary' && cron.schedule === '0 20 * * 1'
   ));

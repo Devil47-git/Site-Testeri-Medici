@@ -4,15 +4,14 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": "24.x"
+    "node": "22.x"
   },
   "scripts": {
     "test": "node --test --experimental-modules",
     "start": "node --env-file-if-exists=.env server.js"
   },
   "dependencies": {
-    "gaxios": "8.3.3",
-    "googleapis": "^190.0.0",
+    "googleapis": "^144.0.0",
     "sanitize-html": "2.18.2"
   }
 }
