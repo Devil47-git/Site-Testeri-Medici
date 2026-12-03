@@ -1,7 +1,7 @@
-import '../../../lib/config.js';
-import { requireRequester } from '../../../lib/request-auth.js';
-import { sameOrigin } from '../../../lib/http.js';
-import { SupabaseKV } from '../../../lib/storage/supabase-kv.js';
+import '../../lib/config.js';
+import { requireRequester } from '../../lib/request-auth.js';
+import { sameOrigin } from '../../lib/http.js';
+import { SupabaseKV } from '../../lib/storage/supabase-kv.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
 const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:U1000';
