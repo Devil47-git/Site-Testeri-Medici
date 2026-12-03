@@ -443,22 +443,26 @@ test('activity table refreshes preserve page and table scroll positions', () => 
   assert.equal(pageScrollY, 480);
 });
 
-test('member cards center the identity and show rank above the member name', () => {
+test('member cards group by rank and stack callsign above the name', () => {
   assert.match(directorySource, /joinedAt: String\(row\[9\] \|\| ''\)\.trim\(\)/);
   assert.match(directorySource, /lastUp: String\(row\[8\] \|\| ''\)\.trim\(\)/);
   const memberCard = extract('memberCardHtml');
-  assert.match(memberCard, /class="member-room-rank">\$\{escapeHtml\(rank\)\}<\/span>[\s\S]*?<strong>\$\{escapeHtml\(memberNameFor\(member\)\)\}<\/strong>/);
-  assert.match(styleSource, /\.member-room-identity\{display:flex;flex-direction:column;align-items:center/);
-  assert.match(styleSource, /\.member-room-name-line\{display:grid;justify-items:center/);
+  assert.match(memberCard, /<span class="member-room-callsign">[\s\S]*?<strong>\$\{escapeHtml\(memberNameFor\(member\)\)\}<\/strong>/);
+  assert.doesNotMatch(memberCard, /member-room-rank/);
+  assert.match(source, /<header class="member-grade-heading"><span>\$\{escapeHtml\(group\.label\)\}<\/span><span class="member-grade-count">\$\{group\.members\.length\}<\/span>/);
+  assert.match(styleSource, /\.member-room-identity\{display:flex;align-items:center;justify-content:center/);
+  assert.match(styleSource, /\.member-room-name-line\{display:flex;flex-direction:column/);
+  assert.match(styleSource, /\.member-grade-heading\{display:flex;align-items:center;justify-content:flex-start/);
   assert.match(memberCard, /memberStatusHtml\(member\)[\s\S]*ULTIMUL UP[\s\S]*DATA INTRARE/);
   assert.match(memberCard, /member-room-detail/);
   assert.match(source, /member-room-function-content"><div class="member-function-badges">/);
   assert.doesNotMatch(source, /<span>FUNCȚII<\/span>|Caută după nume, callsign sau funcție|Atribuie funcții|Nicio funcție atribuită/);
   assert.match(source, /<small><b class="activity-callsign">[\s\S]*?<\/b><\/small><strong>\$\{escapeHtml\(member\.name\)\}<\/strong>/);
   assert.doesNotMatch(source, /class="activity-rank"/);
-  assert.match(styleSource, /\.activity-panel \.activity-member-link>span\{display:flex;flex-direction:column;justify-content:center/);
+  assert.match(styleSource, /\.activity-panel \.activity-member-link>span\{display:flex;flex-direction:column;align-items:center;justify-content:center/);
   assert.match(styleSource, /\.activity-panel \.activity-member-link\{justify-content:center\}/);
-  assert.match(styleSource, /\.member-room-name-line\{display:grid;justify-items:center/);
+  assert.match(styleSource, /\.activity-panel \.activity-table \.activity-group-row th\{position:static;text-align:center/);
+  assert.match(styleSource, /\.member-room-name-line\{display:flex;flex-direction:column/);
   assert.match(styleSource, /\.member-room-card\{grid-template-columns:minmax\(190px,1\.1fr\) minmax\(90px,\.55fr\) minmax\(110px,\.65fr\) minmax\(110px,\.65fr\)/);
 });
 

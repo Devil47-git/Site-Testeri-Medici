@@ -710,16 +710,15 @@ body.dark-mode .nav-item.active{box-shadow:inset 2px 0 var(--purple)}
 .member-room-search input{width:100%;padding:11px 12px;border:1px solid var(--surface-border);border-radius:7px;background:var(--surface-alt);color:var(--ink);font:13px 'DM Sans'}
 .member-room-cards{display:grid;gap:22px}
 .member-grade-group{min-width:0}
-.member-grade-heading{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 9px;padding:10px 13px;border-left:3px solid #6f9cff;border-bottom:1px solid var(--surface-border);border-radius:4px 7px 0 0;background:linear-gradient(90deg,rgba(72,121,207,.14),transparent);color:var(--ink);font:700 12px 'Space Grotesk';letter-spacing:.5px;text-align:center}
+.member-grade-heading{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin:0 0 9px;padding:8px 11px;border-left:3px solid #6f9cff;border-bottom:1px solid var(--surface-border);border-radius:4px 7px 0 0;background:linear-gradient(90deg,rgba(72,121,207,.14),transparent);color:#7eb3ff;font:700 12px 'Space Grotesk';letter-spacing:.5px;text-align:left}
 .member-grade-count{display:grid;place-items:center;min-width:25px;height:25px;padding:0 7px;border:1px solid var(--surface-border);border-radius:14px;background:var(--surface);color:var(--muted);font:700 10px 'DM Sans'}
 .member-grade-list{display:grid;gap:7px}
 .member-room-card{display:grid;grid-template-columns:minmax(185px,.85fr) minmax(110px,.45fr) minmax(240px,1.5fr) auto;align-items:center;gap:16px;padding:12px 15px;border:1px solid var(--surface-border);border-radius:8px;background:linear-gradient(110deg,var(--surface),var(--surface-alt));box-shadow:0 4px 12px rgba(0,0,0,.09);transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
 .member-room-card:hover{transform:translateY(-1px);border-color:rgba(99,145,255,.55);box-shadow:0 7px 18px rgba(0,0,0,.16)}
-.member-room-identity{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;text-align:center}
-.member-room-name-line{display:grid;justify-items:center;gap:3px;min-width:0;width:100%;text-align:center}
-.member-room-rank{color:#8ab6ff!important;font-size:11px!important;font-weight:800;letter-spacing:.35px;text-transform:uppercase}
-.member-room-callsign{color:#8ab6ff!important;font-size:11px!important;font-weight:800;white-space:nowrap}
-.member-room-identity strong{overflow-wrap:anywhere;color:var(--ink);font:700 14px 'Space Grotesk'}
+.member-room-identity{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;text-align:left}
+.member-room-name-line{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.member-room-callsign{display:inline-flex;align-items:center;padding:2px 7px;border-radius:6px;background:#173653;color:#8ab6ff!important;font-size:11px!important;font-weight:800;white-space:nowrap}
+.member-room-identity strong{overflow-wrap:anywhere;color:var(--ink);font:700 12px 'Space Grotesk'}
 .member-room-identity span{color:var(--muted);font-size:11px}
 .member-room-detail,.member-room-functions{display:grid;align-content:start;gap:7px;min-width:0}
 .member-room-detail>span,.member-room-functions>span{color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.8px}
@@ -747,8 +746,8 @@ body.dark-mode .nav-item.active{box-shadow:inset 2px 0 var(--purple)}
 .member-grade-list{gap:6px}
 .member-room-card{grid-template-columns:minmax(190px,1.1fr) minmax(90px,.55fr) minmax(110px,.65fr) minmax(110px,.65fr) minmax(220px,1.5fr) auto;gap:12px;padding:10px 12px}
 .member-room-identity{gap:9px}
-.member-room-name-line{gap:8px}
-.member-room-callsign{font-size:13px!important}
+.member-room-name-line{gap:3px}
+.member-room-callsign{font-size:11px!important}
 .member-room-identity strong,.member-room-detail strong{font-size:13px}
 .member-room-detail,.member-room-functions{gap:5px}
 .member-room-functions{align-content:center}
@@ -1301,14 +1300,14 @@ body.dark-mode .brand-with-logo small::before{width:15px;height:1px;background:l
 .activity-panel .activity-table .activity-day-value.is-leave,.activity-panel .activity-table .activity-history-value.is-leave{background:rgba(43,140,255,.18);color:#80baff}
 .activity-panel .activity-table .activity-day-value.is-leave strong,.activity-panel .activity-table .activity-history-value.is-leave strong{color:#80baff}
 
-.activity-panel .activity-table .activity-group-row th{position:static;text-align:left;padding:14px 12px 6px;background:transparent;border:0;border-bottom:2px solid rgba(43,140,255,.45);color:#8fc1ff;font:700 13px 'Space Grotesk';letter-spacing:.8px;text-transform:uppercase}
+.activity-panel .activity-table .activity-group-row th{position:static;text-align:center;padding:14px 12px 6px;background:transparent;border:0;border-bottom:2px solid rgba(43,140,255,.45);color:#8fc1ff;font:700 13px 'Space Grotesk';letter-spacing:.8px;text-transform:uppercase}
 .activity-panel .activity-group-row th span{margin-left:8px;padding:2px 9px;border-radius:99px;background:rgba(43,140,255,.2);color:#fff;font-size:10px}
 
 .activity-panel .activity-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 
 .activity-panel .activity-member-link{gap:12px}
 .activity-panel .activity-member-link{justify-content:center}
-.activity-panel .activity-member-link>span{display:flex;flex-direction:column;justify-content:center;min-height:38px;min-width:0}
+.activity-panel .activity-member-link>span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:38px;min-width:0;text-align:center}
 .activity-panel .activity-member-link strong{margin-top:3px;font:700 13px 'Space Grotesk';color:#fff;letter-spacing:.2px}
 .activity-panel .activity-member-link small{display:flex;align-items:center;gap:8px;margin:0}
 .activity-panel .activity-callsign{padding:2px 8px;border-radius:6px;background:rgba(43,140,255,.18);color:#7db8ff;font:700 10px 'Space Grotesk';letter-spacing:.6px}
