@@ -715,8 +715,9 @@ body.dark-mode .nav-item.active{box-shadow:inset 2px 0 var(--purple)}
 .member-grade-list{display:grid;gap:7px}
 .member-room-card{display:grid;grid-template-columns:minmax(185px,.85fr) minmax(110px,.45fr) minmax(240px,1.5fr) auto;align-items:center;gap:16px;padding:12px 15px;border:1px solid var(--surface-border);border-radius:8px;background:linear-gradient(110deg,var(--surface),var(--surface-alt));box-shadow:0 4px 12px rgba(0,0,0,.09);transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
 .member-room-card:hover{transform:translateY(-1px);border-color:rgba(99,145,255,.55);box-shadow:0 7px 18px rgba(0,0,0,.16)}
-.member-room-identity{display:flex;align-items:center;gap:11px;min-width:0}
-.member-room-name-line{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+.member-room-identity{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;text-align:center}
+.member-room-name-line{display:grid;justify-items:center;gap:3px;min-width:0;width:100%;text-align:center}
+.member-room-rank{color:#8ab6ff!important;font-size:11px!important;font-weight:800;letter-spacing:.35px;text-transform:uppercase}
 .member-room-callsign{color:#8ab6ff!important;font-size:11px!important;font-weight:800;white-space:nowrap}
 .member-room-identity strong{overflow-wrap:anywhere;color:var(--ink);font:700 14px 'Space Grotesk'}
 .member-room-identity span{color:var(--muted);font-size:11px}
