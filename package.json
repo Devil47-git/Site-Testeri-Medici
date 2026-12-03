@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": "22.x"
+    "node": "26.x"
   },
   "scripts": {
     "test": "node --test --experimental-modules",
@@ -13,5 +13,8 @@
   "dependencies": {
     "googleapis": "^144.0.0",
     "sanitize-html": "2.18.2"
+  },
+  "overrides": {
+    "object-inspect": "1.13.4"
   }
 }

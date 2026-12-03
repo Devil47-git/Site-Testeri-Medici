@@ -18,6 +18,8 @@ const source = scriptSource;
 const styleSource = readFileSync(join(here, '..', 'style.css'), 'utf8');
 const indexSource = readFileSync(join(here, '..', 'index.html'), 'utf8');
 const speedInsightsSource = readFileSync(join(here, '..', 'js', 'speed-insights.js'), 'utf8');
+const packageConfig = JSON.parse(readFileSync(join(here, '..', 'package.json'), 'utf8'));
+const packageLock = JSON.parse(readFileSync(join(here, '..', 'package-lock.json'), 'utf8'));
 const vercelConfig = JSON.parse(readFileSync(join(here, '..', 'vercel.json'), 'utf8').replace(/^\uFEFF/, ''));
 const directorySource = readFileSync(join(here, '..', 'api', 'access', 'directory.js'), 'utf8');
 const adventCalendarSource = readFileSync(join(here, '..', 'api', 'access', 'advent-calendar.js'), 'utf8');
@@ -104,6 +106,16 @@ test('Vercel bundles guide assets and schedules the two-week summary', () => {
   assert.ok(vercelConfig.crons.some(cron =>
     cron.path === '/api/access/attendance?task=send-bonus-summary' && cron.schedule === '0 20 * * 1'
   ));
+});
+
+test('Vercel uses Node 26 and pins object-inspect away from its missing stringWidth helper', () => {
+  assert.equal(packageConfig.engines.node, '26.x');
+  assert.equal(packageConfig.overrides['object-inspect'], '1.13.4');
+  const lockedObjectInspectVersions = Object.entries(packageLock.packages)
+    .filter(([path]) => path.endsWith('/object-inspect'))
+    .map(([, packageInfo]) => packageInfo.version);
+  assert.ok(lockedObjectInspectVersions.length > 0);
+  assert.deepEqual([...new Set(lockedObjectInspectVersions)], ['1.13.4']);
 });
 
 test('guide navigation handlers are mapped before unsafe inline handlers are removed', () => {
