@@ -15,6 +15,7 @@
     "sanitize-html": "2.18.2"
   },
   "overrides": {
-    "object-inspect": "1.13.4"
+    "object-inspect": "1.13.4",
+    "htmlparser2": "10.0.0"
   }
 }
