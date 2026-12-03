@@ -722,7 +722,11 @@ export default async function handler(req, res) {
         certificateDetails = details;
       }
       const currentRows = await ensureResultsHeader(sheets);
-      await syncLifetimeHistory(sheets, currentRows.slice(1));
+      try {
+        await syncLifetimeHistory(sheets, currentRows.slice(1));
+      } catch (error) {
+        console.error('Lifetime test history sync failed; active history remains available for recovery:', error);
+      }
       const title = sheetTitle().replace(/'/g, "''");
       const eventId = randomUUID();
       const testerCallsign = String(member[2] || '').trim();
@@ -792,7 +796,13 @@ export default async function handler(req, res) {
     }
 
     const rows = await ensureResultsHeader(sheets);
-    const lifetimeRows = await syncLifetimeHistory(sheets, rows.slice(1));
+    let lifetimeRows;
+    try {
+      lifetimeRows = await syncLifetimeHistory(sheets, rows.slice(1));
+    } catch (error) {
+      console.error('Lifetime test history sync failed; using active history for counts:', error);
+      lifetimeRows = [LIFETIME_HISTORY_HEADER, ...lifetimeRowsToAppend([LIFETIME_HISTORY_HEADER], rows.slice(1))];
+    }
     const memberRows = (await readValues(sheets, MEMBER_RANGE)).slice(1);
     const currentMemberIds = new Set(memberRows
       .filter(row => /^\d+$/.test(String(row?.[19] || '').trim()) && callsignNumber(row?.[2]) > 0)

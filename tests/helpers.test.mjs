@@ -699,6 +699,13 @@ test('test history counts are available for all members to leadership', () => {
   assert.match(testResultsSource, /const visibleProcessedCounts = canViewAllCounts/);
 });
 
+test('lifetime history sync failures do not block active test recording or counts', () => {
+  assert.match(testResultsSource, /const currentRows = await ensureResultsHeader\(sheets\);\s*try \{\s*await syncLifetimeHistory\(sheets, currentRows\.slice\(1\)\);\s*\} catch \(error\) \{\s*console\.error\(/);
+  const countSync = testResultsSource.match(/let lifetimeRows;([\s\S]*?)const memberRows = /);
+  assert.ok(countSync);
+  assert.match(countSync[1], /try \{\s*lifetimeRows = await syncLifetimeHistory\(sheets, rows\.slice\(1\)\);\s*\} catch \(error\) \{\s*console\.error\([\s\S]*?lifetimeRows = \[LIFETIME_HISTORY_HEADER, \.\.\.lifetimeRowsToAppend\(\[LIFETIME_HISTORY_HEADER\], rows\.slice\(1\)\)\];/);
+});
+
 test('cooldown payment model calculates daily rates and formats a Discord mention', () => {
   const member = { callsign: 'M-507', discordId: '123456789', name: 'Cartier Mohammed', rank: 'Brancardier' };
   assert.equal(cooldownPaymentAmount('ALS', 3), 90000);
