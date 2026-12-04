@@ -2298,12 +2298,20 @@ function renderActivityView() {
     if (!rankGroups.has(key)) rankGroups.set(key, { rank, members: [] });
     rankGroups.get(key).members.push(member);
   });
+  const rankGroupsSorted = [...rankGroups.values()].sort((first, second) => {
+    const firstIndex = MEMBER_GRADE_ORDER.findIndex(grade => grade.toLocaleLowerCase('ro') === first.rank.toLocaleLowerCase('ro'));
+    const secondIndex = MEMBER_GRADE_ORDER.findIndex(grade => grade.toLocaleLowerCase('ro') === second.rank.toLocaleLowerCase('ro'));
+    if (firstIndex >= 0 || secondIndex >= 0) {
+      return (firstIndex < 0 ? MEMBER_GRADE_ORDER.length : firstIndex) - (secondIndex < 0 ? MEMBER_GRADE_ORDER.length : secondIndex);
+    }
+    return first.rank.localeCompare(second.rank, 'ro');
+  });
   const visibleWeeks = activityShowWeeks ? weeks : [];
   const columnCount = visibleWeeks.length + 9;
   const dayColumnWidth = visibleWeeks.length ? 6 : 75 / ATTENDANCE_DAYS.length;
   const weekColumnWidth = visibleWeeks.length ? 33 / visibleWeeks.length : 0;
   const tableColumns = `<colgroup><col style="width:19%"><col style="width:6%">${ATTENDANCE_DAYS.map(() => `<col style="width:${dayColumnWidth}%">`).join('')}${visibleWeeks.map(() => `<col style="width:${weekColumnWidth}%">`).join('')}</colgroup>`;
-  const rows = [...rankGroups.values()].map(group => `<tr class="activity-group-row"><th colspan="${columnCount}">${escapeHtml(group.rank)} <span>${group.members.length}</span></th></tr>` + group.members.map(member => {
+  const rows = rankGroupsSorted.map(group => `<tr class="activity-group-row"><th colspan="${columnCount}">${escapeHtml(group.rank)} <span>${group.members.length}</span></th></tr>` + group.members.map(member => {
     const values = activityWeeksFor(member);
     const target = Number(member.attendanceMinimumMinutes) || 0;
     const exemptFromAttendance = isLeadershipAttendanceExempt(member);

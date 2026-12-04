@@ -670,7 +670,8 @@ body.dark-mode .nav-item.active{box-shadow:inset 2px 0 var(--purple)}
 .activity-table .activity-day-value.below-minimum strong{color:#e35662}
 .activity-table .activity-minimum{font-weight:800;white-space:nowrap}
 .attendance-cancel-button{min-width:88px;border-color:#d75b65;color:#c23d49}
-.activity-member-link{display:flex;align-items:center;gap:8px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.activity-member-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:center;cursor:pointer}
+.activity-member-link>span{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 .activity-member-link:hover strong,.activity-member-link:focus-visible strong{text-decoration:underline}
 .activity-member-link:focus-visible{outline:2px solid #5c9dff;outline-offset:3px;border-radius:4px}
 .activity-member-panel{max-width:none;width:100%;margin:0 auto;padding:24px}
@@ -710,13 +711,13 @@ body.dark-mode .nav-item.active{box-shadow:inset 2px 0 var(--purple)}
 .member-room-search input{width:100%;padding:11px 12px;border:1px solid var(--surface-border);border-radius:7px;background:var(--surface-alt);color:var(--ink);font:13px 'DM Sans'}
 .member-room-cards{display:grid;gap:22px}
 .member-grade-group{min-width:0}
-.member-grade-heading{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin:0 0 9px;padding:8px 11px;border-left:3px solid #6f9cff;border-bottom:1px solid var(--surface-border);border-radius:4px 7px 0 0;background:linear-gradient(90deg,rgba(72,121,207,.14),transparent);color:#7eb3ff;font:700 12px 'Space Grotesk';letter-spacing:.5px;text-align:left}
+.member-grade-heading{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 9px;padding:8px 11px;border-left:3px solid #6f9cff;border-bottom:1px solid var(--surface-border);border-radius:4px 7px 0 0;background:linear-gradient(90deg,rgba(72,121,207,.14),rgba(72,121,207,.14));color:#7eb3ff;font:700 12px 'Space Grotesk';letter-spacing:.5px;text-align:center}
 .member-grade-count{display:grid;place-items:center;min-width:25px;height:25px;padding:0 7px;border:1px solid var(--surface-border);border-radius:14px;background:var(--surface);color:var(--muted);font:700 10px 'DM Sans'}
 .member-grade-list{display:grid;gap:7px}
 .member-room-card{display:grid;grid-template-columns:minmax(185px,.85fr) minmax(110px,.45fr) minmax(240px,1.5fr) auto;align-items:center;gap:16px;padding:12px 15px;border:1px solid var(--surface-border);border-radius:8px;background:linear-gradient(110deg,var(--surface),var(--surface-alt));box-shadow:0 4px 12px rgba(0,0,0,.09);transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
 .member-room-card:hover{transform:translateY(-1px);border-color:rgba(99,145,255,.55);box-shadow:0 7px 18px rgba(0,0,0,.16)}
-.member-room-identity{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;text-align:left}
-.member-room-name-line{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.member-room-identity{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;text-align:center}
+.member-room-name-line{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;text-align:center}
 .member-room-callsign{display:inline-flex;align-items:center;padding:2px 7px;border-radius:6px;background:#173653;color:#8ab6ff!important;font-size:11px!important;font-weight:800;white-space:nowrap}
 .member-room-identity strong{overflow-wrap:anywhere;color:var(--ink);font:700 12px 'Space Grotesk'}
 .member-room-identity span{color:var(--muted);font-size:11px}
