@@ -450,19 +450,21 @@ test('member cards group by rank and stack callsign above the name', () => {
   assert.match(memberCard, /<span class="member-room-callsign">[\s\S]*?<strong>\$\{escapeHtml\(memberNameFor\(member\)\)\}<\/strong>/);
   assert.doesNotMatch(memberCard, /member-room-rank/);
   assert.match(source, /<header class="member-grade-heading"><span>\$\{escapeHtml\(group\.label\)\}<\/span><span class="member-grade-count">\$\{group\.members\.length\}<\/span>/);
-  assert.match(styleSource, /\.member-room-identity\{display:flex;align-items:center;justify-content:center/);
-  assert.match(styleSource, /\.member-room-name-line\{display:flex;flex-direction:column/);
-  assert.match(styleSource, /\.member-grade-heading\{display:flex;align-items:center;justify-content:flex-start/);
+  assert.match(source, /viewContent\.innerHTML = renderMembersView\(\);\s*renderMemberCards\(\);\s*wireMembersView\(\);/);
+  assert.match(styleSource, /\.member-room-identity\{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:138px;max-width:100%;justify-self:center/);
+  assert.match(styleSource, /\.member-room-name-line\{display:flex;flex-direction:column;align-items:flex-start/);
+  assert.match(styleSource, /\.member-grade-heading\{display:flex;align-items:center;justify-content:center/);
   assert.match(memberCard, /memberStatusHtml\(member\)[\s\S]*ULTIMUL UP[\s\S]*DATA INTRARE/);
   assert.match(memberCard, /member-room-detail/);
   assert.match(source, /member-room-function-content"><div class="member-function-badges">/);
   assert.doesNotMatch(source, /<span>FUNCȚII<\/span>|Caută după nume, callsign sau funcție|Atribuie funcții|Nicio funcție atribuită/);
   assert.match(source, /<small><b class="activity-callsign">[\s\S]*?<\/b><\/small><strong>\$\{escapeHtml\(member\.name\)\}<\/strong>/);
   assert.doesNotMatch(source, /class="activity-rank"/);
-  assert.match(styleSource, /\.activity-panel \.activity-member-link>span\{display:flex;flex-direction:column;align-items:center;justify-content:center/);
-  assert.match(styleSource, /\.activity-panel \.activity-member-link\{justify-content:center\}/);
+  assert.match(styleSource, /\.activity-panel \.activity-member-link>span\{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:38px;min-width:0;text-align:left/);
+  assert.match(styleSource, /\.activity-panel \.activity-member-link\{gap:12px;width:138px;max-width:100%;margin:0 auto;justify-content:flex-start\}/);
+  assert.match(styleSource, /@media\(max-width:760px\)\{\.activity-wide \.activity-panel \.activity-table-wrap\{overflow-x:auto\}\.activity-wide \.activity-panel \.activity-table\{min-width:1120px\}\}/);
   assert.match(styleSource, /\.activity-panel \.activity-table \.activity-group-row th\{position:static;text-align:center/);
-  assert.match(styleSource, /\.member-room-name-line\{display:flex;flex-direction:column/);
+  assert.match(styleSource, /\.member-room-name-line\{display:flex;flex-direction:column;align-items:flex-start/);
   assert.match(styleSource, /\.member-room-card\{grid-template-columns:minmax\(190px,1\.1fr\) minmax\(90px,\.55fr\) minmax\(110px,\.65fr\) minmax\(110px,\.65fr\)/);
 });
 

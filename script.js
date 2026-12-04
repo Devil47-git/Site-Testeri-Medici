@@ -1144,6 +1144,7 @@ async function loadMembersRoom({ force = false } = {}) {
       if (window.history.state?.view === 'members') {
         viewContent.innerHTML = renderMembersView();
         renderMemberCards();
+        wireMembersView();
       }
     }
   })();
