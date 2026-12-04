@@ -670,8 +670,8 @@ body.dark-mode .nav-item.active{box-shadow:inset 2px 0 var(--purple)}
 .activity-table .activity-day-value.below-minimum strong{color:#e35662}
 .activity-table .activity-minimum{font-weight:800;white-space:nowrap}
 .attendance-cancel-button{min-width:88px;border-color:#d75b65;color:#c23d49}
-.activity-member-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:center;cursor:pointer}
-.activity-member-link>span{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.activity-member-link{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.activity-member-link>span{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;text-align:left}
 .activity-member-link:hover strong,.activity-member-link:focus-visible strong{text-decoration:underline}
 .activity-member-link:focus-visible{outline:2px solid #5c9dff;outline-offset:3px;border-radius:4px}
 .activity-member-panel{max-width:none;width:100%;margin:0 auto;padding:24px}
@@ -1308,7 +1308,7 @@ body.dark-mode .brand-with-logo small::before{width:15px;height:1px;background:l
 
 .activity-panel .activity-member-link{gap:12px}
 .activity-panel .activity-member-link{justify-content:center}
-.activity-panel .activity-member-link>span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:38px;min-width:0;text-align:center}
+.activity-panel .activity-member-link>span{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:38px;min-width:0;text-align:left}
 .activity-panel .activity-member-link strong{margin-top:3px;font:700 13px 'Space Grotesk';color:#fff;letter-spacing:.2px}
 .activity-panel .activity-member-link small{display:flex;align-items:center;gap:8px;margin:0}
 .activity-panel .activity-callsign{padding:2px 8px;border-radius:6px;background:rgba(43,140,255,.18);color:#7db8ff;font:700 10px 'Space Grotesk';letter-spacing:.6px}
