@@ -1547,11 +1547,15 @@ function attendanceWeekDates(dateKey = activeAttendanceDate) {
 }
 function attendanceMinutes(entry, now = Date.now()) {
   if (entry.canceled) return 0;
-  const end = entry.end == null ? now : Number(entry.end);
-  return Math.max(0, (end - Number(entry.start)) / 60000);
+  const end = attendanceRoundedTimestamp(entry.end == null ? now : entry.end);
+  const start = attendanceRoundedTimestamp(entry.start);
+  return Math.max(0, (end - start) / 60000);
 }
 function roundAttendanceMinutes(value) {
   return Math.max(0, Math.round(Number(value) / 5) * 5);
+}
+function attendanceRoundedTimestamp(value) {
+  return Math.round(Number(value) / 300000) * 300000;
 }
 function attendanceTypeForEntry(entry) {
   return entry?.type === 'hr' || entry?.type === 'pr' ? entry.type : 'regular';
@@ -1567,7 +1571,7 @@ function attendanceStartAllowed(timestamp = Date.now()) {
 }
 function attendanceTime(value, roundToFiveMinutes = true) {
   const timestamp = Number(value);
-  const displayTimestamp = roundToFiveMinutes ? Math.round(timestamp / 300000) * 300000 : timestamp;
+  const displayTimestamp = roundToFiveMinutes ? attendanceRoundedTimestamp(timestamp) : timestamp;
   return new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(displayTimestamp));
 }
 function bucharestDayStart(dateKey) {
@@ -1587,8 +1591,8 @@ function attendanceWeekData(dateKey, entries = attendanceEntries(), now = Date.n
   const counts = Array(7).fill(0);
   entries.forEach(entry => {
     if (entry.canceled) return;
-    let cursor = Number(entry.start);
-    const end = entry.end == null ? now : Number(entry.end);
+    let cursor = attendanceRoundedTimestamp(entry.start);
+    const end = attendanceRoundedTimestamp(entry.end == null ? now : entry.end);
     if (!Number.isFinite(cursor) || !Number.isFinite(end) || end <= cursor) return;
     while (cursor < end) {
       const entryDate = attendanceDateKey(cursor);
@@ -1749,18 +1753,18 @@ function attendanceMinutesForDateClient(entries, dateKey, now = Date.now()) {
   const endOfDay = bucharestDayStart(attendanceAddDays(dateKey, 1));
   return entries.reduce((total, entry) => {
     if (entry.canceled) return total;
-    const start = Math.max(Number(entry.start), startOfDay);
-    const end = Math.min(entry.end == null ? now : Number(entry.end), endOfDay);
-    return end > start ? total + roundAttendanceMinutes((end - start) / 60000) : total;
+    const start = Math.max(attendanceRoundedTimestamp(entry.start), startOfDay);
+    const end = Math.min(attendanceRoundedTimestamp(entry.end == null ? now : entry.end), endOfDay);
+    return end > start ? total + (end - start) / 60000 : total;
   }, 0);
 }
 function attendanceEntryMinutesForDate(entry, dateKey, now = Date.now()) {
   if (entry.canceled) return 0;
   const startOfDay = bucharestDayStart(dateKey);
   const endOfDay = bucharestDayStart(attendanceAddDays(dateKey, 1));
-  const start = Math.max(Number(entry.start), startOfDay);
-  const end = Math.min(entry.end == null ? now : Number(entry.end), endOfDay);
-  return end > start ? roundAttendanceMinutes((end - start) / 60000) : 0;
+  const start = Math.max(attendanceRoundedTimestamp(entry.start), startOfDay);
+  const end = Math.min(attendanceRoundedTimestamp(entry.end == null ? now : entry.end), endOfDay);
+  return end > start ? (end - start) / 60000 : 0;
 }
 function renderActiveAttendanceView() {
   if (!canViewAttendanceRooms(currentUser)) return '<section class="panel view-panel"><p class="empty-state">Camera este disponibilă membrilor cu callsign 001–650.</p></section>';

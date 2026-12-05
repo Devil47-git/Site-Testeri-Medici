@@ -77,7 +77,7 @@ const attendanceDisplay = new Function(
   `${extract('escapeHtml')}\n${extract('attendanceLeaveCode')}\n${extract('activityWeekMetrics')}\n${extract('activityWeekCell')}\n${extract('attendanceChartScale')}\nreturn { attendanceLeaveCode, activityWeekMetrics, activityWeekCell, attendanceChartScale };`,
 )();
 const attendanceTimeDisplay = new Function(
-  `${extract('attendanceMinutes')}\n${extract('roundAttendanceMinutes')}\n${extract('attendanceFormatMinutes')}\n${extract('attendanceTime')}\nreturn { attendanceMinutes, attendanceFormatMinutes, attendanceTime };`,
+  `${extract('attendanceRoundedTimestamp')}\n${extract('attendanceMinutes')}\n${extract('roundAttendanceMinutes')}\n${extract('attendanceFormatMinutes')}\n${extract('attendanceTime')}\nreturn { attendanceMinutes, attendanceFormatMinutes, attendanceTime };`,
 )();
 const idleTesterRowsRenderer = new Function(
   'rows',
@@ -310,6 +310,11 @@ test('attendance duration and clock labels round to five minutes', () => {
   assert.equal(attendanceTime(Date.parse('2026-01-03T22:02:00Z')), '00:00');
   assert.equal(attendanceTime(Date.parse('2026-01-03T22:03:00Z')), '00:05');
   assert.equal(attendanceTime(end, false), '01:17');
+  const screenshotStart = Date.parse('2026-01-03T22:03:00Z');
+  const screenshotEnd = Date.parse('2026-01-03T22:47:00Z');
+  assert.equal(attendanceTime(screenshotStart), '00:05');
+  assert.equal(attendanceTime(screenshotEnd), '00:45');
+  assert.equal(attendanceFormatMinutes(attendanceMinutes({ start: screenshotStart, end: screenshotEnd })), '40 min');
 });
 
 test('tester directory polling avoids filtering when legacy result containers are absent', () => {
