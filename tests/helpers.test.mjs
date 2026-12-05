@@ -76,6 +76,16 @@ const { callsignNumber, bonusTesterCallsign, bonusClipboardValues, bonusRowGroup
 const attendanceDisplay = new Function(
   `${extract('escapeHtml')}\n${extract('attendanceLeaveCode')}\n${extract('activityWeekMetrics')}\n${extract('activityWeekCell')}\n${extract('attendanceChartScale')}\nreturn { attendanceLeaveCode, activityWeekMetrics, activityWeekCell, attendanceChartScale };`,
 )();
+const attendanceTimeDisplay = new Function(
+  `${extract('attendanceMinutes')}\n${extract('roundAttendanceMinutes')}\n${extract('attendanceFormatMinutes')}\n${extract('attendanceTime')}\nreturn { attendanceMinutes, attendanceFormatMinutes, attendanceTime };`,
+)();
+const idleTesterRowsRenderer = new Function(
+  'rows',
+  'testerGroups',
+  'currentFilteredTesters',
+  'document',
+  `${extract('renderRows')}\nreturn renderRows;`,
+)(null, null, () => { throw new Error('Unrendered tester containers must not filter the directory.'); }, { querySelector: () => null });
 
 test('guide loads through the authenticated API with local media and an authorized submenu', () => {
   assert.match(source, /fetch\('\/api\/guide'\)/);
@@ -290,6 +300,28 @@ test('CVV keeps its label while using the same weekly calculation as CO', () => 
   assert.match(activityWeekCell('CVV', 80), />CVV<\/strong>/);
 });
 
+test('attendance duration rounds the exact elapsed time and clock labels do not round to five minutes', () => {
+  const { attendanceMinutes, attendanceFormatMinutes, attendanceTime } = attendanceTimeDisplay;
+  const start = Date.parse('2026-01-03T22:50:00Z');
+  const end = Date.parse('2026-01-03T23:17:45Z');
+  assert.equal(attendanceFormatMinutes(attendanceMinutes({ start, end })), '30 min');
+  assert.equal(attendanceTime(start), '00:50');
+  assert.equal(attendanceTime(end), '01:17');
+});
+
+test('tester directory polling avoids filtering when legacy result containers are absent', () => {
+  idleTesterRowsRenderer([]);
+  assert.match(source, /window\.setInterval\(markPresence, 30000\)/);
+});
+
+test('radio code columns stay wide enough for their codes in dark mode', () => {
+  const guide = readFileSync(join(here, '..', 'lib', 'guide-index.html'), 'utf8');
+  assert.match(guide, /<table class="radio-communication-table"/);
+  assert.match(guide, /<table class="radio-assistance-table"/);
+  assert.match(guide, /radio-communication-table th:last-child,[\s\S]*?width: 82px !important;[\s\S]*?white-space: nowrap !important/);
+  assert.match(guide, /radio-assistance-table th:first-child,[\s\S]*?width: 68px !important;[\s\S]*?white-space: nowrap !important/);
+});
+
 test('historical weekly attendance values are treated as already calculated averages', () => {
   const { activityWeekMetrics, activityWeekCell } = attendanceDisplay;
   assert.deepEqual(activityWeekMetrics('131', 80), { leaveDays: 0, average: 131, percentage: 163.75 });
@@ -447,24 +479,26 @@ test('member cards group by rank and stack callsign above the name', () => {
   assert.match(directorySource, /joinedAt: String\(row\[9\] \|\| ''\)\.trim\(\)/);
   assert.match(directorySource, /lastUp: String\(row\[8\] \|\| ''\)\.trim\(\)/);
   const memberCard = extract('memberCardHtml');
-  assert.match(memberCard, /<span class="member-room-callsign">[\s\S]*?<strong>\$\{escapeHtml\(memberNameFor\(member\)\)\}<\/strong>/);
+  assert.match(memberCard, /<span class="member-room-callsign">[\s\S]*?<strong title="\$\{escapeHtml\(memberName\)\}">\$\{escapeHtml\(memberName\)\}<\/strong>/);
   assert.doesNotMatch(memberCard, /member-room-rank/);
   assert.match(source, /<header class="member-grade-heading"><span>\$\{escapeHtml\(group\.label\)\}<\/span><span class="member-grade-count">\$\{group\.members\.length\}<\/span>/);
   assert.match(source, /viewContent\.innerHTML = renderMembersView\(\);\s*renderMemberCards\(\);\s*wireMembersView\(\);/);
-  assert.match(styleSource, /\.member-room-identity\{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:138px;max-width:100%;justify-self:center/);
-  assert.match(styleSource, /\.member-room-name-line\{display:flex;flex-direction:column;align-items:flex-start/);
+  assert.match(styleSource, /\.member-room-identity\{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:190px;max-width:100%;justify-self:center/);
+  assert.match(styleSource, /\.member-room-identity strong\{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap/);
+  assert.match(styleSource, /\.member-room-name-line\{display:flex;flex:1;flex-direction:column;align-items:flex-start/);
   assert.match(styleSource, /\.member-grade-heading\{display:flex;align-items:center;justify-content:center/);
   assert.match(memberCard, /memberStatusHtml\(member\)[\s\S]*ULTIMUL UP[\s\S]*DATA INTRARE/);
   assert.match(memberCard, /member-room-detail/);
   assert.match(source, /member-room-function-content"><div class="member-function-badges">/);
   assert.doesNotMatch(source, /<span>FUNCȚII<\/span>|Caută după nume, callsign sau funcție|Atribuie funcții|Nicio funcție atribuită/);
-  assert.match(source, /<small><b class="activity-callsign">[\s\S]*?<\/b><\/small><strong>\$\{escapeHtml\(member\.name\)\}<\/strong>/);
+  assert.match(source, /<small><b class="activity-callsign">[\s\S]*?<\/b><\/small><strong title="\$\{escapeHtml\(member\.name\)\}">\$\{escapeHtml\(member\.name\)\}<\/strong>/);
   assert.doesNotMatch(source, /class="activity-rank"/);
-  assert.match(styleSource, /\.activity-panel \.activity-member-link>span\{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:38px;min-width:0;text-align:left/);
-  assert.match(styleSource, /\.activity-panel \.activity-member-link\{gap:12px;width:138px;max-width:100%;margin:0 auto;justify-content:flex-start\}/);
+  assert.match(styleSource, /\.activity-panel \.activity-member-link>span\{display:flex;flex:1;flex-direction:column;align-items:flex-start;justify-content:center;min-height:38px;min-width:0;text-align:left/);
+  assert.match(styleSource, /\.activity-panel \.activity-member-link\{gap:10px;width:190px;max-width:100%;margin:0 auto;justify-content:flex-start\}/);
+  assert.match(styleSource, /\.activity-panel \.activity-member-link strong\{max-width:100%;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap/);
   assert.match(styleSource, /@media\(max-width:760px\)\{\.activity-wide \.activity-panel \.activity-table-wrap\{overflow-x:auto\}\.activity-wide \.activity-panel \.activity-table\{min-width:1120px\}\}/);
   assert.match(styleSource, /\.activity-panel \.activity-table \.activity-group-row th\{position:static;text-align:center/);
-  assert.match(styleSource, /\.member-room-name-line\{display:flex;flex-direction:column;align-items:flex-start/);
+  assert.match(styleSource, /\.member-room-name-line\{display:flex;flex:1;flex-direction:column;align-items:flex-start/);
   assert.match(styleSource, /\.member-room-card\{grid-template-columns:minmax\(190px,1\.1fr\) minmax\(90px,\.55fr\) minmax\(110px,\.65fr\) minmax\(110px,\.65fr\)/);
 });
 
@@ -1423,10 +1457,11 @@ test('evaluation stage cards render three right-side image placeholders when req
   assert.match(styleSource, /\.view-panel\.pilot-background-panel \.evaluation-stage-card \.evaluation-stage-copy\{color:#fff;font-weight:700\}/);
 });
 
-test('dark-mode borders retain the animated red and blue colors', () => {
+test('dark-mode borders retain the neon colors without continuous panel animations', () => {
   assert.match(styleSource, /body\.dark-mode\{[^}]*--neon-red:#ff2d3d;--neon-blue:#2b8cff/);
   assert.match(styleSource, /conic-gradient\(from var\(--guide-border-angle\),var\(--neon-red\),var\(--neon-blue\),var\(--neon-red\),var\(--neon-blue\),var\(--neon-red\)\)/);
   assert.doesNotMatch(styleSource, /--neon-red:var\(--neon-blue\)/);
+  assert.match(styleSource, /body\.dark-mode \.panel,[\s\S]*?body\.dark-mode \.site-guide-frame,[\s\S]*?\.site-guide-frame\{animation:none!important\}/);
 });
 
 test('overview includes a centered animated heartbeat trace', () => {

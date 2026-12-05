@@ -1448,6 +1448,26 @@
             overflow-wrap: anywhere;
             vertical-align: top;
         }
+        body.dark-mode #coduri-radio .radio-communication-table th:last-child,
+        body.dark-mode #coduri-radio .radio-communication-table td:last-child {
+            width: 82px !important;
+            min-width: 82px !important;
+            max-width: 82px !important;
+            text-align: center;
+            white-space: nowrap !important;
+            overflow-wrap: normal !important;
+            word-break: normal !important;
+        }
+        body.dark-mode #coduri-radio .radio-assistance-table th:first-child,
+        body.dark-mode #coduri-radio .radio-assistance-table td:first-child {
+            width: 68px !important;
+            min-width: 68px !important;
+            max-width: 68px !important;
+            text-align: center;
+            white-space: nowrap !important;
+            overflow-wrap: normal !important;
+            word-break: normal !important;
+        }
         body.dark-mode #coduri-radio .scroll-x { max-width: 100%; overflow-x: auto; }
         body.dark-mode #coduri-radio .scroll-x td:first-child { width: 72px; white-space: nowrap !important; }
         body.dark-mode #coduri-radio [style*="background:#e3f2fd"] {
@@ -4716,7 +4736,7 @@
                             <h3 style="color:#245ab1; font-size:1.35rem; font-weight:900; margin-bottom:1em;">
                                 <i class="fa-solid fa-headset"></i> Coduri de Comunicare
                             </h3>
-                            <table
+                            <table class="radio-communication-table"
                                 style="width:100%; border-collapse:separate; border-spacing:0 6px; white-space:nowrap;">
                                 <thead>
                                     <tr style="background:#245ab1; color:#fff;">
@@ -4805,7 +4825,7 @@
                             <h3 style="color:#245ab1; font-size:1.35rem; font-weight:900; margin-bottom:1em;">
                                 <i class="fa-solid fa-truck-medical"></i> Coduri de Asistență
                             </h3>
-                            <table style="width:100%; border-collapse:separate; border-spacing:0 6px;">
+                            <table class="radio-assistance-table" style="width:100%; border-collapse:separate; border-spacing:0 6px;">
                                 <thead>
                                     <tr style="background:#245ab1; color:#fff;">
                                         <th style="padding:10px 8px; border-radius:18px 0 0 18px;">Cod</th>

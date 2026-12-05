@@ -109,34 +109,58 @@ function applyGrantsState() {
 }
 function refreshCurrentView() {
   renderAvailableTestsSubmenu();
-  if (window.history.state?.view === 'test') return;
-  if (window.history.state?.view === 'bugfix') {
+  const active = window.history.state?.view || document.querySelector('.nav-item.active')?.dataset.view || 'overview';
+  if (active === 'test') return;
+  if (active === 'bugfix') {
     if (!hasLeadershipCallsign(currentUser)) navigateTo('overview', { push: false });
     return;
   }
-  if (window.history.state?.view === 'guide' && !canViewGuide(currentUser)) {
+  if (active === 'guide' && !canViewGuide(currentUser)) {
     navigateTo('overview', { push: false });
     return;
   }
-  if (window.history.state?.view === 'cooldowns' && !canAccessCooldowns(currentUser)) {
+  if (active === 'cooldowns' && !canAccessCooldowns(currentUser)) {
     navigateTo('overview', { push: false });
     return;
   }
-  if (window.history.state?.view === 'activity-member') {
+  if ((active === 'bonuses' || active === 'certifica-trusa') && !hasLeadershipCallsign(currentUser)) {
+    navigateTo('overview', { push: false });
+    return;
+  }
+  if (active === 'advent-calendar' && !currentUser?.discordId) {
+    navigateTo('overview', { push: false });
+    return;
+  }
+  if (active === 'attendance' && !currentUser?.discordId) {
+    navigateTo('overview', { push: false });
+    return;
+  }
+  if (['active-attendance', 'activity'].includes(active) && !canViewAttendanceRooms(currentUser)) {
+    navigateTo('overview', { push: false });
+    return;
+  }
+  if (active === 'testers' && !canViewTestersRoom(currentUser)) {
+    navigateTo('overview', { push: false });
+    return;
+  }
+  if (active === 'activity-member') {
     if (!canViewAttendanceRooms(currentUser)) { navigateTo('overview', { push: false }); return; }
     const callsign = window.history.state.callsign;
     const member = directoryMembers.find(item => normalizeCallsign(item.callsign) === callsign);
     if (member) viewContent.innerHTML = renderActivityMemberView(member);
     return;
   }
-  if (window.history.state?.view === 'tester-profile') {
+  if (active === 'tester-profile') {
     const callsign = window.history.state.callsign;
     const member = testers.find(item => normalizeCallsign(item.callsign) === callsign) || directoryMembers.find(item => normalizeCallsign(item.callsign) === callsign);
     if (member) openTesterProfile(member, { push: false });
     return;
   }
-  const active = document.querySelector('.nav-item.active')?.dataset.view || 'overview';
-  renderView(active);
+  if (active === 'testers') {
+    renderView(active);
+    return;
+  }
+  if (active === 'overview') renderProfileData();
 }
 function candidateSummary(member, result = 'Admis') { if (!member) return ''; return `Candidat: @[${normalizeCallsign(member.callsign)}] ${member.name || '—'}\nGrad: ${member.rank || '—'}\nRezultat: ${result}`; }
 async function loadRemoteGrants() {
@@ -422,6 +446,11 @@ const DASHBOARD_GROUPS = [
   { label: 'Medici Rezidenți', members: member => { const cs = callsignNumber(member?.csNum); return cs >= 301 && cs <= 340 && RESIDENT_TESTER_PATTERN.test(normalizeText(member?.functions)); } }
 ];
 function renderRows(list = testers) {
+  const count = document.querySelector('#tester-count');
+  if (count) count.textContent = list.length;
+  const active = document.querySelector('#active-count');
+  if (active) active.textContent = list.length;
+  if (!rows && !testerGroups) return;
   const query = String(document.querySelector('#search')?.value || '').trim();
   const filtered = currentFilteredTesters();
   if (rows) rows.innerHTML = query ? filtered.map((member, index) => testerRowHtml(member, index)).join('') : '';
@@ -432,10 +461,6 @@ function renderRows(list = testers) {
         ? filtered.map(testerSearchResultHtml).join('')
         : '<div class="empty-state">Nu există testeri pentru căutarea și filtrul selectate.</div>';
   }
-  const count = document.querySelector('#tester-count');
-  if (count) count.textContent = list.length;
-  const active = document.querySelector('#active-count');
-  if (active) active.textContent = list.length;
 }
 function testerSearchResultHtml(member) {
   return `<article class="tester-search-result"><div class="search-result-person">${avatarFor(member)}<div><strong>${escapeHtml(memberNameFor(member))}</strong><small>${escapeHtml(normalizeCallsign(member.callsign))} · ${escapeHtml(rankFor(member))}</small></div></div><div class="search-result-tests tags">${testerAccessHtml(member)}</div>${memberStatusHtml(member)}</article>`;
@@ -802,6 +827,15 @@ function renderCertificaTrusaView() {
     : `<p class="muted" role="status">${certificateTrusaError ? `Materialul nu s-a putut încărca: ${escapeHtml(certificateTrusaError)} <button type="button" class="outline" data-certifica-trusa-retry>Încearcă din nou</button>` : 'Se încarcă materialul…'}</p>`;
   return `<section class="panel guide-panel guide-theme-source certifica-trusa-panel"><div class="panel-head"><div><p class="eyebrow">MATERIAL DE STUDIU</p><h2>Certificat Trusa</h2>${content ? `<p class="muted">${escapeHtml(content.intro)}</p>` : ''}</div></div>${body}</section>`;
 }
+function animatePageTransition(view) {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const target = view === 'overview' ? document.querySelector('#overview-view') : viewContent;
+  if (!target || target.hidden || typeof target.animate !== 'function') return;
+  target.animate(
+    [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }],
+    { duration: 140, easing: 'ease-out' }
+  );
+}
 async function loadCertificaTrusaContent() {
   if (certificateTrusaPromise) return certificateTrusaPromise;
   certificateTrusaError = '';
@@ -1062,7 +1096,8 @@ function memberCardHtml(member) {
     : '';
   const lastUp = String(member.lastUp || '').trim() || '—';
   const joinedAt = String(member.joinedAt || '').trim() || '—';
-  return `<article class="member-room-card"><div class="member-room-identity">${avatarFor(member)}<div class="member-room-name-line"><span class="member-room-callsign">${escapeHtml(normalizeCallsign(member.callsign) || '—')}</span><strong>${escapeHtml(memberNameFor(member))}</strong></div></div><div class="member-room-detail member-room-status"><span>STATUS</span>${memberStatusHtml(member)}</div><div class="member-room-detail"><span>ULTIMUL UP</span><strong>${escapeHtml(lastUp)}</strong></div><div class="member-room-detail"><span>DATA INTRARE</span><strong>${escapeHtml(joinedAt)}</strong></div><div class="member-room-functions"><div class="member-room-function-content"><div class="member-function-badges">${memberFunctionBadges(member)}</div>${editAction}</div></div></article>`;
+  const memberName = memberNameFor(member);
+  return `<article class="member-room-card"><div class="member-room-identity">${avatarFor(member)}<div class="member-room-name-line"><span class="member-room-callsign">${escapeHtml(normalizeCallsign(member.callsign) || '—')}</span><strong title="${escapeHtml(memberName)}">${escapeHtml(memberName)}</strong></div></div><div class="member-room-detail member-room-status"><span>STATUS</span>${memberStatusHtml(member)}</div><div class="member-room-detail"><span>ULTIMUL UP</span><strong>${escapeHtml(lastUp)}</strong></div><div class="member-room-detail"><span>DATA INTRARE</span><strong>${escapeHtml(joinedAt)}</strong></div><div class="member-room-functions"><div class="member-room-function-content"><div class="member-function-badges">${memberFunctionBadges(member)}</div>${editAction}</div></div></article>`;
 }
 const MEMBER_GRADE_ORDER = ['Director General', 'Director Adjunct', 'Medic Inspector', 'Medic Chirurg', 'Medic Primar', 'Medic Specialist', 'Medic Rezident', 'Medic Stagiar', 'Asistent Medical', 'Brancardier'];
 function memberGradeLabel(member) { return String(member?.rank || '').trim() || String(member?.gradeGroup || '').trim() || 'Grad neprecizat'; }
@@ -1513,7 +1548,7 @@ function attendanceWeekDates(dateKey = activeAttendanceDate) {
 function attendanceMinutes(entry, now = Date.now()) {
   if (entry.canceled) return 0;
   const end = entry.end == null ? now : Number(entry.end);
-  return Math.max(0, Math.floor((end - Number(entry.start)) / 60000));
+  return Math.max(0, (end - Number(entry.start)) / 60000);
 }
 function roundAttendanceMinutes(value) {
   return Math.max(0, Math.round(Number(value) / 5) * 5);
@@ -1531,9 +1566,7 @@ function attendanceStartAllowed(timestamp = Date.now()) {
   return hour < 23 || (hour === 23 && minute < 35);
 }
 function attendanceTime(value) {
-  const step = 5 * 60000;
-  const rounded = Math.round(Number(value) / step) * step;
-  return new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(Number.isFinite(rounded) ? rounded : value));
+  return new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(Number(value)));
 }
 function bucharestDayStart(dateKey) {
   const [year, month, day] = dateKey.split('-').map(Number);
@@ -2317,7 +2350,7 @@ function renderActivityView() {
     const target = Number(member.attendanceMinimumMinutes) || 0;
     const exemptFromAttendance = isLeadershipAttendanceExempt(member);
     const search = normalizeCallsign(member.callsign) + ' ' + member.name + ' ' + (member.rank || '');
-    return `<tr data-activity-search="${escapeHtml(search.toLowerCase())}"><td class="activity-member"><button class="activity-member-link" type="button" data-activity-member="${escapeHtml(normalizeCallsign(member.callsign))}" aria-label="Vezi pontajele pentru ${escapeHtml(member.name)}">${avatarFor(member)}<span><small><b class="activity-callsign">${escapeHtml(normalizeCallsign(member.callsign))}</b></small><strong>${escapeHtml(member.name)}</strong></span></button></td><td class="activity-minimum">${target ? `${target} min` : '—'}</td>${activityDayCells(member, today, target)}${visibleWeeks.map((week, index) => exemptFromAttendance ? '<td class="activity-history-value"><strong>—</strong></td>' : activityWeekCell(values[index]?.value || '—', target)).join('')}</tr>`;
+    return `<tr data-activity-search="${escapeHtml(search.toLowerCase())}"><td class="activity-member"><button class="activity-member-link" type="button" data-activity-member="${escapeHtml(normalizeCallsign(member.callsign))}" aria-label="Vezi pontajele pentru ${escapeHtml(member.name)}">${avatarFor(member)}<span><small><b class="activity-callsign">${escapeHtml(normalizeCallsign(member.callsign))}</b></small><strong title="${escapeHtml(member.name)}">${escapeHtml(member.name)}</strong></span></button></td><td class="activity-minimum">${target ? `${target} min` : '—'}</td>${activityDayCells(member, today, target)}${visibleWeeks.map((week, index) => exemptFromAttendance ? '<td class="activity-history-value"><strong>—</strong></td>' : activityWeekCell(values[index]?.value || '—', target)).join('')}</tr>`;
   }).join('')).join('');
   const statusText = activityLoadError ? `Nu s-au putut încărca datele: ${activityLoadError}` : attendanceSyncError ? `Pontajele live nu s-au putut actualiza: ${attendanceSyncError}` : members.length ? `${members.length} membri afișați (001–650).` : 'Lista departamentului se încarcă...';
   return `<section class="panel activity-panel"><div class="panel-head activity-head"><div><p class="eyebrow">LISTA DEPARTAMENT</p><h2>Evidență activitate</h2><p class="muted">Minutele pe zile și totalurile săptămânale sunt preluate din documentul departamentului.</p></div><div class="activity-tools"><button class="outline site-guide-frame activity-weeks-toggle" id="activity-weeks-toggle" type="button" aria-pressed="${activityShowWeeks}">${activityShowWeeks ? 'Ascunde totalurile săptămânale' : 'Arată totalurile săptămânale'}</button><input class="activity-search" id="activity-search" type="search" placeholder="Caută după nume, callsign sau grad" value="${escapeHtml(activitySearch)}" aria-label="Caută membru"></div></div><p class="activity-status muted" id="activity-status" role="status" aria-live="polite">${escapeHtml(statusText)}</p><div class="activity-table-wrap"><table class="activity-table">${tableColumns}<thead><tr><th>MEMBRU</th><th>MINIM</th>${dayHeaders}${headers}</tr></thead><tbody>${rows || `<tr><td colspan="${weeks.length + 9}">Nu există membri disponibili.</td></tr>`}</tbody></table></div></section>`;
@@ -4777,6 +4810,7 @@ function navigateTo(view, { push = true } = {}) {
   document.querySelector('#section-label').textContent = 'Panel Medici';
   document.querySelector('.sidebar').classList.remove('open');
   renderView(view);
+  animatePageTransition(view);
   if (view === 'overview') loadOwnActivityEntries();
 }
 document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => navigateTo(btn.dataset.view)));
@@ -4856,7 +4890,7 @@ window.addEventListener('hashchange', () => {
   navigateTo(labels[view] ? view : 'overview', { push: false });
 });
 document.querySelector('.mobile-menu').onclick = () => document.querySelector('.sidebar').classList.toggle('open');
-window.setInterval(() => { markPresence(); renderRows(); }, 30000);
+window.setInterval(markPresence, 30000);
 window.setInterval(sendPresence, 5 * 60 * 1000);
 window.setInterval(async () => { if (!currentUser) return; try { await loadDirectory(); await loadRemoteGrants(); } catch { /* următoarea sincronizare va reîncerca */ } }, 60*60*1000);
 const profileDateFormatter = new Intl.DateTimeFormat('ro-RO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Bucharest' });
