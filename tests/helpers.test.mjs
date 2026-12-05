@@ -300,13 +300,16 @@ test('CVV keeps its label while using the same weekly calculation as CO', () => 
   assert.match(activityWeekCell('CVV', 80), />CVV<\/strong>/);
 });
 
-test('attendance duration rounds the exact elapsed time and clock labels do not round to five minutes', () => {
+test('attendance duration and clock labels round to five minutes', () => {
   const { attendanceMinutes, attendanceFormatMinutes, attendanceTime } = attendanceTimeDisplay;
   const start = Date.parse('2026-01-03T22:50:00Z');
   const end = Date.parse('2026-01-03T23:17:45Z');
   assert.equal(attendanceFormatMinutes(attendanceMinutes({ start, end })), '30 min');
   assert.equal(attendanceTime(start), '00:50');
-  assert.equal(attendanceTime(end), '01:17');
+  assert.equal(attendanceTime(end), '01:20');
+  assert.equal(attendanceTime(Date.parse('2026-01-03T22:02:00Z')), '00:00');
+  assert.equal(attendanceTime(Date.parse('2026-01-03T22:03:00Z')), '00:05');
+  assert.equal(attendanceTime(end, false), '01:17');
 });
 
 test('tester directory polling avoids filtering when legacy result containers are absent', () => {

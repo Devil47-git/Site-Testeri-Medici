@@ -1565,8 +1565,10 @@ function attendanceStartAllowed(timestamp = Date.now()) {
   const minute = Number(parts.minute);
   return hour < 23 || (hour === 23 && minute < 35);
 }
-function attendanceTime(value) {
-  return new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(Number(value)));
+function attendanceTime(value, roundToFiveMinutes = true) {
+  const timestamp = Number(value);
+  const displayTimestamp = roundToFiveMinutes ? Math.round(timestamp / 300000) * 300000 : timestamp;
+  return new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(displayTimestamp));
 }
 function bucharestDayStart(dateKey) {
   const [year, month, day] = dateKey.split('-').map(Number);
@@ -1937,7 +1939,7 @@ async function updateAttendanceReview(targetDiscordId, entryStart, status, reaso
   }
 }
 function attendanceInputTime(value) {
-  return attendanceTime(value);
+  return attendanceTime(value, false);
 }
 function openAttendanceEditDialog(targetDiscordId, entryStart) {
   const member = attendanceDepartmentMembers.find(item => item.discordId === targetDiscordId);
