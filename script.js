@@ -727,32 +727,6 @@ async function resetAllTestCounts() {
     button.disabled = false;
   }
 }
-async function importLifetimeTestCounts() {
-  const button = document.querySelector('#admin-import-lifetime-tests');
-  const status = document.querySelector('#admin-reset-status');
-  if (!hasLeadershipCallsign(currentUser)) { status.textContent = 'Doar conducerea cu callsign 001–020 poate importa testele.'; return; }
-  if (!window.confirm('Importă toate rezultatele din TEST_LIFETIME pentru membrii actuali și reactivează contoarele arhivate?')) return;
-  button.disabled = true;
-  status.textContent = 'Se importă istoricul din TEST_LIFETIME…';
-  try {
-    const response = await fetch('/api/access/test-results', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ requesterId: currentUser.discordId, action: 'import-lifetime-counts' })
-    });
-    const payload = await parseApiResponse(response);
-    if (!response.ok) throw new Error(payload.error || 'Testele din arhivă nu au putut fi importate.');
-    await loadTestRunCounts();
-    renderProfileData();
-    renderDashboardData();
-    refreshCurrentView();
-    status.textContent = `Import finalizat: ${Number(payload.imported) || 0} rezultate adăugate, ${Number(payload.reassigned) || 0} realocate pentru ${Number(payload.members) || 0} membri activi; ${Number(payload.skipped) || 0} rânduri ignorate.`;
-  } catch (error) {
-    status.textContent = error.message || 'Testele din arhivă nu au putut fi importate.';
-  } finally {
-    button.disabled = false;
-  }
-}
 async function recordTestRun(testName, result = '', details = {}) {
   if (!currentUser?.discordId) throw new Error('Sesiunea nu conține Discord ID.');
   const response = await fetch('/api/access/test-results', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...details, requesterId: currentUser.discordId, testName, result }) });
@@ -4769,7 +4743,6 @@ viewContent.addEventListener('click', event => {
 document.querySelector('#admin-add-tester').addEventListener('click', () => openAddModal());
 document.querySelector('#admin-remove-tester').addEventListener('click', () => openRemoveModal());
 document.querySelector('#admin-reset-tests').addEventListener('click', resetAllTestCounts);
-document.querySelector('#admin-import-lifetime-tests').addEventListener('click', importLifetimeTestCounts);
 document.querySelector('#admin-settings').addEventListener('click', () => navigateTo('settings'));
 document.querySelector('#admin-bugfix')?.addEventListener('click', () => navigateTo('bugfix'));
 viewContent.addEventListener('click', event => {

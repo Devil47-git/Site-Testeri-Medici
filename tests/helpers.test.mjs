@@ -1233,9 +1233,9 @@ test('reset clears active counts without erasing lifetime tester counts', () => 
   assert.doesNotMatch(devServerSource, /testResults\.length = 0; lifetimeTestResults\.length = 0/);
 });
 
-test('lifetime archive import is leadership-only and restores rows for current department members', () => {
-  assert.match(indexSource, /id="admin-import-lifetime-tests"/);
-  assert.match(source, /function importLifetimeTestCounts\(\)/);
+test('lifetime archive import is not exposed in the site UI', () => {
+  assert.doesNotMatch(indexSource, /admin-import-lifetime-tests|Importă Testele din Arhivă/);
+  assert.doesNotMatch(source, /importLifetimeTestCounts|import-lifetime-counts/);
   assert.match(testResultsSource, /action === 'import-lifetime-counts'[\s\S]*canResetTestCounts\(member\)/);
   assert.match(testResultsSource, /lifetimeRowsForCurrentMembers\(lifetimeRows, memberRows\)/);
   assert.match(testResultsSource, /setTestCountResetAt\(sheets, ''\)/);
