@@ -30,6 +30,7 @@ const serverSource = readFileSync(join(here, '..', 'server.js'), 'utf8');
 const authSessionSource = readFileSync(join(here, '..', 'lib', 'auth-session.js'), 'utf8');
 const testCatalogSource = readFileSync(join(here, '..', 'lib', 'test-definitions-bundle.js'), 'utf8');
 const discordAuthSource = readFileSync(join(here, '..', 'api', 'auth', 'discord.js'), 'utf8');
+const guideIndexSource = readFileSync(join(here, '..', 'lib', 'guide-index.html'), 'utf8');
 const testCallsignLimitsSource = scriptSource.match(/^const TEST_CALLSIGN_LIMITS = .*$/m)?.[0] || 'const TEST_CALLSIGN_LIMITS = {};';
 
 /** Extracts a top-level function declaration by name from the app bundle. */
@@ -110,6 +111,15 @@ test('guide loads through the authenticated API with local media and an authoriz
   const demoServer = readFileSync(join(here, '..', 'tests', 'dev-server.mjs'), 'utf8');
   assert.match(demoServer, /url\.pathname === '\/api\/guide'/);
   assert.match(demoServer, /import\('\.\.\/api\/guide\.js'\)/);
+});
+
+test('radio code tables fit the existing site layout without hiding their code columns', () => {
+  assert.match(guideIndexSource, /class="radio-communication-table"/);
+  assert.match(guideIndexSource, /class="radio-assistance-table"/);
+  assert.match(styleSource, /\.guide-theme-source \.guide-official-content #coduri-radio table\{[\s\S]*?min-width:0!important[\s\S]*?table-layout:fixed!important/);
+  assert.match(styleSource, /\.radio-communication-table th:last-child,[\s\S]*?width:82px!important/);
+  assert.match(styleSource, /\.radio-assistance-table th:first-child,[\s\S]*?width:68px!important/);
+  assert.doesNotMatch(styleSource, /\.guide-radio-content #coduri-radio h[23]\s*\{[^}]*color:/);
 });
 
 test('Vercel bundles guide assets and schedules the two-week summary', () => {

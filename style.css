@@ -1877,3 +1877,32 @@ body:not(.dark-mode):not(.eclipse-theme):not(.christmas-theme) .certifica-trusa-
 .guide-theme-source .guide-official-content .jaf-btn.active{border-color:#4f85d6;background:#245ab1;color:#fff!important}
 .certifica-trusa-panel .certifica-trusa-content .content-card h3{color:#78a6e8!important}
 .certifica-trusa-panel .certifica-trusa-content .content-card p{color:#e0e0e0!important;font-size:15px;font-weight:400}
+
+.guide-theme-source .guide-official-content #coduri-radio table{
+  width:100%!important;
+  min-width:0!important;
+  table-layout:fixed!important;
+  white-space:normal!important;
+}
+.guide-theme-source .guide-official-content #coduri-radio th,
+.guide-theme-source .guide-official-content #coduri-radio td{
+  min-width:0;
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+  vertical-align:top;
+}
+.guide-theme-source .guide-official-content #coduri-radio .radio-communication-table th:last-child,
+.guide-theme-source .guide-official-content #coduri-radio .radio-communication-table td:last-child{
+  width:82px!important;
+  text-align:center;
+  white-space:nowrap!important;
+  overflow-wrap:normal;
+}
+.guide-theme-source .guide-official-content #coduri-radio .radio-assistance-table th:first-child,
+.guide-theme-source .guide-official-content #coduri-radio .radio-assistance-table td:first-child{
+  width:68px!important;
+  text-align:center;
+  white-space:nowrap!important;
+  overflow-wrap:normal;
+}
+.guide-theme-source .guide-official-content #coduri-radio .scroll-x{max-width:100%;overflow-x:auto}
