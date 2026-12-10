@@ -8,6 +8,7 @@ import { canResetTestCounts, discordTesterMentionPayload, createAdmissionEmbed, 
 import { cooldownPayersFromRows, statusFromRow } from '../api/access/directory.js';
 import { cooldownIsActive, failedTestCooldownExpiry, parseCooldownS } from '../lib/access/cooldowns.js';
 import { adventWinnerWeight, canViewAdventParticipants, isAdventWinnerEligible, weightedAdventWinner } from '../api/access/advent-calendar.js';
+import { applyBundledParachutismRequirements } from '../lib/test-definitions-store.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const scriptSource = readFileSync(join(here, '..', 'script.js'), 'utf8');
@@ -29,6 +30,7 @@ const serverSource = readFileSync(join(here, '..', 'server.js'), 'utf8');
 const authSessionSource = readFileSync(join(here, '..', 'lib', 'auth-session.js'), 'utf8');
 const testCatalogSource = readFileSync(join(here, '..', 'lib', 'test-definitions-bundle.js'), 'utf8');
 const discordAuthSource = readFileSync(join(here, '..', 'api', 'auth', 'discord.js'), 'utf8');
+const testCallsignLimitsSource = scriptSource.match(/^const TEST_CALLSIGN_LIMITS = .*$/m)?.[0] || 'const TEST_CALLSIGN_LIMITS = {};';
 
 /** Extracts a top-level function declaration by name from the app bundle. */
 function extract(name) {
@@ -54,12 +56,12 @@ function extract(name) {
 const catalog = ['Test admitere', 'Test transfer', 'Adeverință medicală', 'Test ALS', 'Test SMULS', 'Test MOTO', 'Test PILOT', 'Test parașutiști'];
 const definitions = Object.fromEntries(catalog.map(n => [n, { name: n, questions: [] }]));
 
-const names = ['callsignNumber', 'bonusTesterCallsign', 'bonusClipboardValues', 'bonusRowGroups', 'normalizeCallsign', 'cooldownPaymentAmount', 'cooldownPaymentMaxDays', 'cooldownPaymentPayerForCallsign', 'cooldownPaymentMessage', 'isAdmissionChecklistReminder', 'testNameFromHash', 'routeFromLocation', 'validSavedRoute', 'isLeadershipUser', 'canReviewAttendance', 'memberIsLeadership', 'leadershipTitleForCallsign', 'automaticTesterTests', 'allowedForUser', 'memberHasTestAccess', 'memberHasGrade', 'memberIsTester', 'memberCanGiveTest', 'docsAssignedTests', 'processedTestGroups', 'processedTestBadgesHtml', 'sortMembers', 'avatarUrlForMember', 'testTagClass', 'gradeGroupFor', 'normalizeGrantBundle', 'plausibleIdentityDetails', 'identityCardCrop', 'memberAccessTests', 'testerAccessHtml', 'profileTestTagsHtml', 'mergeTestDefinitions', 'admissionChecklistHtml', 'admissionConsentHtml', 'admissionChecksComplete', 'motoChecksComplete', 'pilotLicenseChecklistHtml', 'alsChecklistHtml', 'alsChecksComplete', 'alsCaseListHtml', 'smulsChecklistHtml', 'smulsChecksComplete', 'smulsCaseListHtml', 'memberStatus', 'testerFunctionsForDisplay', 'isTestFailed', 'canUseAdmittedVerdict', 'startVerdictButtonCooldown', 'maxWrongForTest', 'cachedUserWithinSession', 'questionItemHtml', 'evaluationStageHtml', 'parseIdentityCardText', 'mergeIdentityCardDetails', 'displayTestName', 'departmentCalendarDate', 'latestCompleteBonusPeriodIndex', 'activeBonusPeriodIndex', 'bonusPeriodFor'];
+const names = ['callsignNumber', 'callsignLimitForTest', 'callsignWithinTestLimit', 'bonusTesterCallsign', 'bonusClipboardValues', 'bonusRowGroups', 'normalizeCallsign', 'cooldownPaymentAmount', 'cooldownPaymentMaxDays', 'cooldownPaymentPayerForCallsign', 'cooldownPaymentMessage', 'isAdmissionChecklistReminder', 'testNameFromHash', 'routeFromLocation', 'validSavedRoute', 'isLeadershipUser', 'canReviewAttendance', 'memberIsLeadership', 'leadershipTitleForCallsign', 'automaticTesterTests', 'allowedForUser', 'memberHasTestAccess', 'memberHasGrade', 'memberIsTester', 'memberCanGiveTest', 'docsAssignedTests', 'processedTestGroups', 'processedTestBadgesHtml', 'sortMembers', 'avatarUrlForMember', 'testTagClass', 'gradeGroupFor', 'normalizeGrantBundle', 'plausibleIdentityDetails', 'identityCardCrop', 'memberAccessTests', 'testerAccessHtml', 'profileTestTagsHtml', 'mergeTestDefinitions', 'admissionChecklistHtml', 'admissionConsentHtml', 'admissionChecksComplete', 'motoChecksComplete', 'pilotLicenseChecklistHtml', 'alsChecklistHtml', 'alsChecksComplete', 'alsCaseListHtml', 'smulsChecklistHtml', 'smulsChecksComplete', 'smulsCaseListHtml', 'memberStatus', 'testerFunctionsForDisplay', 'isTestFailed', 'canUseAdmittedVerdict', 'startVerdictButtonCooldown', 'maxWrongForTest', 'cachedUserWithinSession', 'questionItemHtml', 'evaluationStageHtml', 'parseIdentityCardText', 'mergeIdentityCardDetails', 'displayTestName', 'departmentCalendarDate', 'latestCompleteBonusPeriodIndex', 'activeBonusPeriodIndex', 'bonusPeriodFor'];
 const srcs = names.map(extract).join('\n');
 const pattern = source.match(/^const RESIDENT_TESTER_PATTERN = .*$/m)?.[0] || 'const RESIDENT_TESTER_PATTERN = /TESTER/;';
 const normalizeTextSrc = extract('normalizeText');
 const escapeHtmlSrc = extract('escapeHtml');
-const fullSrc = `${pattern}\nfunction callsignNumber(value) { return Number(String(value).replace(/\\D/g, '')) || 0; }\nfunction isLeadershipUser(user) { if (user?.forceNonLeadershipTest) return false; const cs = callsignNumber(user?.csNum || user?.callsign || user?.callSign); return Boolean(user?.accessLevel === 'leadership' || user?.isConducere || user?.isLeadership || (cs >= 1 && cs <= 20)); }\nfunction isLeadershipRow() { return false; }\nfunction hasLeadershipCallsign(user) { const cs = callsignNumber(user?.csNum || user?.callsign || user?.callSign); return cs >= 1 && cs <= 20; }\nconst AUTH_SCHEMA_VERSION = 6;\nconst coreTests = ['Test admitere', 'Test transfer', 'Adeverință medicală'];\nconst labels = { overview: 'Profilul tău', testers: 'Testeri', statistics: 'Statistica Teste', cooldowns: 'Cooldownuri preluate', bonuses: 'Bonusuri', settings: 'Setări' };\nconst COOLDOWN_PAYMENT_RATES = { RADIO: 25000, BLS: 30000, ALS: 30000, SMULS: 30000, PILOT: 30000, MOTO: 25000, REZIDENTIAT: 35000, PARASUTIST: 30000 };\nconst COOLDOWN_PAYMENT_LABELS = { RADIO: 'RADIO', BLS: 'BLS', ALS: 'ALS', SMULS: 'SMULS', PILOT: 'PILOT', MOTO: 'MOTO', REZIDENTIAT: 'REZIDENTIAT', PARASUTIST: 'PARAȘUTIST' };\nconst admissionRequirements = ['Verificarea ținutei', 'Verificarea tatuajelor faciale', 'Verificarea cazierului', 'Minimum 50 de ore jucate', 'Controlul cu stetoscopul (amănunțit, în salon)', 'Drug-testul'];\nconst BONUS_ANCHOR_UTC = Date.UTC(2026, 8, 21);\nconst BONUS_PERIOD_MS = 14 * 24 * 60 * 60 * 1000;\nconst motoRequirements = ['Grad Medic-Rezident', 'Certificat S.M.U.L.S.', 'Permis Categoria A'];\nconst alsRequirements = ['Verificare BLS', 'Verificare Radio', 'Au trecut minimum 3 zile de la promovarea ultimului test Radio sau BLS', 'Permis categoria B'];\n${normalizeTextSrc}\n${escapeHtmlSrc}\n${srcs}`;
+const fullSrc = `${pattern}\nfunction callsignNumber(value) { return Number(String(value).replace(/\\D/g, '')) || 0; }\n${testCallsignLimitsSource}\nfunction isLeadershipUser(user) { if (user?.forceNonLeadershipTest) return false; const cs = callsignNumber(user?.csNum || user?.callsign || user?.callSign); return Boolean(user?.accessLevel === 'leadership' || user?.isConducere || user?.isLeadership || (cs >= 1 && cs <= 20)); }\nfunction isLeadershipRow() { return false; }\nfunction hasLeadershipCallsign(user) { const cs = callsignNumber(user?.csNum || user?.callsign || user?.callSign); return cs >= 1 && cs <= 20; }\nconst AUTH_SCHEMA_VERSION = 6;\nconst coreTests = ['Test admitere', 'Test transfer', 'Adeverință medicală'];\nconst labels = { overview: 'Profilul tău', testers: 'Testeri', statistics: 'Statistica Teste', cooldowns: 'Cooldownuri preluate', bonuses: 'Bonusuri', settings: 'Setări' };\nconst COOLDOWN_PAYMENT_RATES = { RADIO: 25000, BLS: 30000, ALS: 30000, SMULS: 30000, PILOT: 30000, MOTO: 25000, REZIDENTIAT: 35000, PARASUTIST: 30000 };\nconst COOLDOWN_PAYMENT_LABELS = { RADIO: 'RADIO', BLS: 'BLS', ALS: 'ALS', SMULS: 'SMULS', PILOT: 'PILOT', MOTO: 'MOTO', REZIDENTIAT: 'REZIDENTIAT', PARASUTIST: 'PARAȘUTIST' };\nconst admissionRequirements = ['Verificarea ținutei', 'Verificarea tatuajelor faciale', 'Verificarea cazierului', 'Minimum 50 de ore jucate', 'Controlul cu stetoscopul (amănunțit, în salon)', 'Drug-testul'];\nconst BONUS_ANCHOR_UTC = Date.UTC(2026, 8, 21);\nconst BONUS_PERIOD_MS = 14 * 24 * 60 * 60 * 1000;\nconst motoRequirements = ['Grad Medic-Rezident', 'Certificat S.M.U.L.S.', 'Permis Categoria A'];\nconst alsRequirements = ['Verificare BLS', 'Verificare Radio', 'Au trecut minimum 3 zile de la promovarea ultimului test Radio sau BLS', 'Permis categoria B'];\n${normalizeTextSrc}\n${escapeHtmlSrc}\n${srcs}`;
 const testSummaryDefinitions = [['Test SMULS'], ['Test MOTO'], ['Test PILOT'], ['Test ALS'], ['Test parașutiști']];
 const residentTesterPattern = /TESTER/i;
 const leadershipMax = 20;
@@ -69,10 +71,10 @@ const load = new Function(
   'testSummaryDefinitions',
   'residentTesterPattern',
   'leadershipMax',
-  `${fullSrc}\nreturn { callsignNumber, bonusTesterCallsign, bonusClipboardValues, bonusRowGroups, normalizeCallsign, cooldownPaymentAmount, cooldownPaymentMaxDays, cooldownPaymentPayerForCallsign, cooldownPaymentMessage, isAdmissionChecklistReminder, testNameFromHash, routeFromLocation, validSavedRoute, isLeadershipUser, canReviewAttendance, memberIsLeadership, leadershipTitleForCallsign, automaticTesterTests, allowedForUser, memberHasTestAccess, memberHasGrade, memberIsTester, memberCanGiveTest, docsAssignedTests, processedTestGroups, processedTestBadgesHtml, sortMembers, avatarUrlForMember, testTagClass, gradeGroupFor, testerAccessHtml, profileTestTagsHtml, mergeTestDefinitions, admissionChecklistHtml, admissionConsentHtml, admissionChecksComplete, motoChecksComplete, pilotLicenseChecklistHtml, alsChecklistHtml, alsChecksComplete, alsCaseListHtml, smulsChecklistHtml, smulsChecksComplete, smulsCaseListHtml, memberStatus, testerFunctionsForDisplay, isTestFailed, canUseAdmittedVerdict, startVerdictButtonCooldown, maxWrongForTest, cachedUserWithinSession, questionItemHtml, evaluationStageHtml, parseIdentityCardText, mergeIdentityCardDetails, displayTestName, departmentCalendarDate, latestCompleteBonusPeriodIndex, activeBonusPeriodIndex, bonusPeriodFor, memberAccessTests, plausibleIdentityDetails, identityCardCrop };`,
+  `${fullSrc}\nreturn { callsignNumber, callsignLimitForTest, callsignWithinTestLimit, bonusTesterCallsign, bonusClipboardValues, bonusRowGroups, normalizeCallsign, cooldownPaymentAmount, cooldownPaymentMaxDays, cooldownPaymentPayerForCallsign, cooldownPaymentMessage, isAdmissionChecklistReminder, testNameFromHash, routeFromLocation, validSavedRoute, isLeadershipUser, canReviewAttendance, memberIsLeadership, leadershipTitleForCallsign, automaticTesterTests, allowedForUser, memberHasTestAccess, memberHasGrade, memberIsTester, memberCanGiveTest, docsAssignedTests, processedTestGroups, processedTestBadgesHtml, sortMembers, avatarUrlForMember, testTagClass, gradeGroupFor, testerAccessHtml, profileTestTagsHtml, mergeTestDefinitions, admissionChecklistHtml, admissionConsentHtml, admissionChecksComplete, motoChecksComplete, pilotLicenseChecklistHtml, alsChecklistHtml, alsChecksComplete, alsCaseListHtml, smulsChecklistHtml, smulsChecksComplete, smulsCaseListHtml, memberStatus, testerFunctionsForDisplay, isTestFailed, canUseAdmittedVerdict, startVerdictButtonCooldown, maxWrongForTest, cachedUserWithinSession, questionItemHtml, evaluationStageHtml, parseIdentityCardText, mergeIdentityCardDetails, displayTestName, departmentCalendarDate, latestCompleteBonusPeriodIndex, activeBonusPeriodIndex, bonusPeriodFor, memberAccessTests, plausibleIdentityDetails, identityCardCrop };`,
 )(catalog, definitions, testSummaryDefinitions, residentTesterPattern, leadershipMax);
 
-const { callsignNumber, bonusTesterCallsign, bonusClipboardValues, bonusRowGroups, normalizeCallsign, cooldownPaymentAmount, cooldownPaymentMaxDays, cooldownPaymentPayerForCallsign, cooldownPaymentMessage, isAdmissionChecklistReminder, testNameFromHash, routeFromLocation, validSavedRoute, isLeadershipUser, canReviewAttendance, memberIsLeadership, leadershipTitleForCallsign, automaticTesterTests, allowedForUser, memberHasTestAccess, memberHasGrade, memberIsTester, memberCanGiveTest, docsAssignedTests, processedTestGroups, processedTestBadgesHtml, sortMembers, avatarUrlForMember, testTagClass, gradeGroupFor, testerAccessHtml, profileTestTagsHtml, mergeTestDefinitions, admissionChecklistHtml, admissionConsentHtml, admissionChecksComplete, motoChecksComplete, pilotLicenseChecklistHtml, alsChecklistHtml, alsChecksComplete, alsCaseListHtml, smulsChecklistHtml, smulsChecksComplete, smulsCaseListHtml, memberStatus, testerFunctionsForDisplay, isTestFailed, canUseAdmittedVerdict, startVerdictButtonCooldown, maxWrongForTest, cachedUserWithinSession, questionItemHtml, evaluationStageHtml, parseIdentityCardText, mergeIdentityCardDetails, displayTestName, departmentCalendarDate, latestCompleteBonusPeriodIndex, activeBonusPeriodIndex, bonusPeriodFor, memberAccessTests, plausibleIdentityDetails, identityCardCrop } = load;
+const { callsignNumber, callsignLimitForTest, callsignWithinTestLimit, bonusTesterCallsign, bonusClipboardValues, bonusRowGroups, normalizeCallsign, cooldownPaymentAmount, cooldownPaymentMaxDays, cooldownPaymentPayerForCallsign, cooldownPaymentMessage, isAdmissionChecklistReminder, testNameFromHash, routeFromLocation, validSavedRoute, isLeadershipUser, canReviewAttendance, memberIsLeadership, leadershipTitleForCallsign, automaticTesterTests, allowedForUser, memberHasTestAccess, memberHasGrade, memberIsTester, memberCanGiveTest, docsAssignedTests, processedTestGroups, processedTestBadgesHtml, sortMembers, avatarUrlForMember, testTagClass, gradeGroupFor, testerAccessHtml, profileTestTagsHtml, mergeTestDefinitions, admissionChecklistHtml, admissionConsentHtml, admissionChecksComplete, motoChecksComplete, pilotLicenseChecklistHtml, alsChecklistHtml, alsChecksComplete, alsCaseListHtml, smulsChecklistHtml, smulsChecksComplete, smulsCaseListHtml, memberStatus, testerFunctionsForDisplay, isTestFailed, canUseAdmittedVerdict, startVerdictButtonCooldown, maxWrongForTest, cachedUserWithinSession, questionItemHtml, evaluationStageHtml, parseIdentityCardText, mergeIdentityCardDetails, displayTestName, departmentCalendarDate, latestCompleteBonusPeriodIndex, activeBonusPeriodIndex, bonusPeriodFor, memberAccessTests, plausibleIdentityDetails, identityCardCrop } = load;
 const attendanceDisplay = new Function(
   `${extract('escapeHtml')}\n${extract('attendanceLeaveCode')}\n${extract('activityWeekMetrics')}\n${extract('activityWeekCell')}\n${extract('attendanceChartScale')}\nreturn { attendanceLeaveCode, activityWeekMetrics, activityWeekCell, attendanceChartScale };`,
 )();
@@ -1047,7 +1049,9 @@ test('parachutism theory verdict controls the separate practical panel', () => {
 });
 
 test('parachutism requirements, information cards, and jump photo slots are configured', () => {
-  assert.match(testCatalogSource, /"eligibilityCriteria": \[[\s\S]*?Minim Medic Specialist[\s\S]*?Licență Pilot[\s\S]*?"candidateInformation":/);
+  const parachutismDefinition = testCatalogSource.split('"Test parașutiști":')[1].split('"Test ')[0];
+  assert.match(parachutismDefinition, /"eligibilityCriteria": \[[\s\S]*?Minim Medic Rezident[\s\S]*?Licență Pilot[\s\S]*?"candidateInformation":/);
+  assert.doesNotMatch(parachutismDefinition, /Medic-Specialist|Minim Medic Specialist/);
   assert.match(testCatalogSource, /"candidateInformation": \[[\s\S]*?Testarea pentru certificatul de parașutism va conține două probe\./);
   assert.match(testCatalogSource, /"testerInformation": \[[\s\S]*?Filmarea nu trebuie să lipsească\./);
   assert.match(testCatalogSource, /"name": "Săritura ușoară"[\s\S]*?"imageSlots": 3[\s\S]*?"name": "Săritura medie"[\s\S]*?"imageSlots": 2[\s\S]*?"name": "Săritura dificilă"[\s\S]*?"imageSlots": 3/);
@@ -1058,6 +1062,38 @@ test('parachutism requirements, information cards, and jump photo slots are conf
   assert.match(source, /parachutism-test-content/);
   assert.doesNotMatch(source, /data-parachutism-photo/);
   assert.match(source, /parachutismInformationHtml/);
+});
+
+test('parachutism candidate callsigns are accepted through 399', () => {
+  assert.equal(callsignLimitForTest('Test parașutiști'), 399);
+  assert.equal(callsignWithinTestLimit('299', 'Test parașutiști'), true);
+  assert.equal(callsignWithinTestLimit('300', 'Test parașutiști'), true);
+  assert.equal(callsignWithinTestLimit('399', 'Test parașutiști'), true);
+  assert.equal(callsignWithinTestLimit('400', 'Test parașutiști'), false);
+  assert.equal(callsignWithinTestLimit('0', 'Test parașutiști'), false);
+});
+
+test('saved parachutism definitions adopt the shipped eligibility requirements', () => {
+  const saved = {
+    'Test parașutiști': {
+      instructions: 'Grad minim Medic-Specialist',
+      eligibilityCriteria: ['Minim Medic Specialist', 'Licență Pilot'],
+      testerInformation: ['Verificați gradul minim Medic-Specialist.'],
+      questions: [{ text: 'Întrebare personalizată', answer: 'Răspuns' }]
+    }
+  };
+  const bundled = {
+    'Test parașutiști': {
+      instructions: 'Grad minim Medic-Rezident',
+      eligibilityCriteria: ['Minim Medic Rezident', 'Licență Pilot'],
+      testerInformation: ['Verificați gradul minim Medic-Rezident.']
+    }
+  };
+  const migrated = applyBundledParachutismRequirements(saved, bundled);
+  assert.deepEqual(migrated['Test parașutiști'].eligibilityCriteria, bundled['Test parașutiști'].eligibilityCriteria);
+  assert.equal(migrated['Test parașutiști'].instructions, bundled['Test parașutiști'].instructions);
+  assert.deepEqual(migrated['Test parașutiști'].testerInformation, bundled['Test parașutiști'].testerInformation);
+  assert.deepEqual(migrated['Test parașutiști'].questions, saved['Test parașutiști'].questions);
 });
 
 test('non-leadership users receive document specializations, manual grants, and automatic Tester access for callsigns 100-299', () => {

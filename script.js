@@ -273,7 +273,7 @@ function escapeHtml(value) { return String(value == null ? '' : value).replace(/
 function normalizeCallsign(value) { const number = String(value || '').replace(/\D/g, ''); return number ? `M-${number.padStart(3, '0')}` : ''; }
 /** @param {unknown} value @returns {number} */
 function callsignNumber(value) { const digits = String(value == null ? '' : value).replace(/\D/g, ''); const n = Number(digits); return Number.isFinite(n) ? n : 0; }
-const TEST_CALLSIGN_LIMITS = { 'Test ALS': 690, 'Test SMULS': 499, 'Test MOTO': 399, 'Test PILOT': 399, 'Test parașutiști': 299 };
+const TEST_CALLSIGN_LIMITS = { 'Test ALS': 690, 'Test SMULS': 499, 'Test MOTO': 399, 'Test PILOT': 399, 'Test parașutiști': 399 };
 function callsignLimitForTest(testName) { return TEST_CALLSIGN_LIMITS[testName] ?? null; }
 function callsignWithinTestLimit(callsign, testName) {
   const limit = callsignLimitForTest(testName);
