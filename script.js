@@ -4891,6 +4891,7 @@ const authError=document.querySelector('#auth-error');
 const AUTH_API_ENDPOINT='/api/auth/discord';
 const LOGIN_ENDPOINT='/api/auth/login';
 const AUTH_STORAGE_KEY='medici-auth';
+const AUTH_RETRY_SESSION_KEY='medici-auth-retry';
 const AUTH_SCHEMA_VERSION=6;
 const AUTH_TTL=30*24*60*60*1000;
 // ===== BANDAL TEMPORAR PENTRU TESTARE =====
@@ -4995,10 +4996,36 @@ async function exchangeCallbackCode(){
   const state=params.get('state');
   if(params.get('error')) throw new Error('Autentificarea Discord a fost anulată.');
   if(!code) return null;
-  const response=await fetch(AUTH_API_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,state})});
-  const payload=await response.json(); if(!response.ok||!payload.success||!payload.user) throw new Error(payload.error==='not_found'?'Discord ID-ul nu există în lista departamentului.':'Verificarea autentificării a eșuat.');
+  let response;
+  let payload;
+  try {
+    response=await fetch(AUTH_API_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,state})});
+    payload=await response.json().catch(()=>null);
+  } catch (error) {
+    console.error('Discord login request failed:', error);
+    if (retryOAuthLoginOnce()) return false;
+    sessionStorage.removeItem(AUTH_RETRY_SESSION_KEY);
+    throw new Error('Conectarea cu Discord a eșuat după reîncercarea automată. Încearcă din nou.');
+  }
+  if(!response.ok||!payload?.success||!payload.user) {
+    console.error('Discord login exchange failed:', response.status, payload?.error || 'Invalid response');
+    if (payload?.error === 'not_found') {
+      sessionStorage.removeItem(AUTH_RETRY_SESSION_KEY);
+      throw new Error('Discord ID-ul nu există în lista departamentului.');
+    }
+    if (retryOAuthLoginOnce()) return false;
+    sessionStorage.removeItem(AUTH_RETRY_SESSION_KEY);
+    throw new Error('Conectarea cu Discord a eșuat după reîncercarea automată. Încearcă din nou.');
+  }
+  sessionStorage.removeItem(AUTH_RETRY_SESSION_KEY);
   const stored={version:AUTH_SCHEMA_VERSION,user:payload.user,expiresAt:Date.now()+AUTH_TTL}; localStorage.setItem(AUTH_STORAGE_KEY,JSON.stringify(stored));
   window.history.replaceState({},document.title,window.location.pathname); return payload.user;
+}
+function retryOAuthLoginOnce() {
+  if (sessionStorage.getItem(AUTH_RETRY_SESSION_KEY)) return false;
+  sessionStorage.setItem(AUTH_RETRY_SESSION_KEY, '1');
+  window.location.replace(LOGIN_ENDPOINT);
+  return true;
 }
 function cachedUserWithinSession(cached, now = Date.now()) {
   return cached?.version === AUTH_SCHEMA_VERSION && cached?.user?.discordId && Number(cached.expiresAt) > now ? cached.user : null;
@@ -5016,9 +5043,9 @@ async function readConfirmedUser() {
 async function startSession(){
   if(DEV_LOGIN_ENABLED){ return enterApp({ ...DEV_LOGIN_USER }); }
   try{
-    const callbackUser=await exchangeCallbackCode(); if(callbackUser) return enterApp(callbackUser);
+    const callbackUser=await exchangeCallbackCode(); if(callbackUser===false) return; if(callbackUser) return enterApp(callbackUser);
     const user=await readConfirmedUser();
-    if(user) return enterApp(user);
+    if(user) { sessionStorage.removeItem(AUTH_RETRY_SESSION_KEY); return enterApp(user); }
     localStorage.removeItem(AUTH_STORAGE_KEY); throw new Error('not-authorized');
   }catch(error){appShell.classList.remove('ready');const message=error.message==='not-authorized'?'Conectează-te cu Discord pentru a verifica accesul.':error.message;showAuthError(message)}
 }
@@ -5031,7 +5058,13 @@ if (discordLoginBtn) {
     discordLoginBtn.innerHTML = 'Intră pe site <span>→</span>';
     discordLoginBtn.onclick = () => enterApp({ ...DEV_LOGIN_USER });
   } else {
-    discordLoginBtn.onclick = () => { window.location.href = LOGIN_ENDPOINT; };
+    discordLoginBtn.onclick = () => {
+      if (discordLoginBtn.disabled) return;
+      sessionStorage.removeItem(AUTH_RETRY_SESSION_KEY);
+      discordLoginBtn.disabled = true;
+      discordLoginBtn.textContent = 'Se conectează cu Discord…';
+      window.location.href = LOGIN_ENDPOINT;
+    };
   }
 }
 startSession();

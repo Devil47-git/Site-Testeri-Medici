@@ -59,11 +59,17 @@ export default async function handler(req, res) {
     const row = sheetData.values.slice(1).filter(item => Array.isArray(item)).find(item => String(item?.[19] || '').trim() === String(discordUser.id));
     if (!row) return res.status(404).json({ error: 'not_found' });
 
+    const [functionOverrides, grant] = await Promise.all([
+      readFunctionOverrides().catch(error => {
+        console.error('Member function overrides unavailable during Discord authentication:', error);
+        return new Map();
+      }),
+      fetchMemberGrants(discordUser.id, GOOGLE_API_KEY)
+    ]);
     const effectiveRow = [...row];
-    effectiveRow[10] = functionsForDepartmentRow(row, await readFunctionOverrides());
+    effectiveRow[10] = functionsForDepartmentRow(row, functionOverrides);
     const user = mapSheetRowToUser(effectiveRow, discordUser);
-    await persistAvatarHash(user, discordUser);
-    const grant = await fetchMemberGrants(discordUser.id, GOOGLE_API_KEY);
+    void persistAvatarHash(user, discordUser);
     if (grant) {
       user.grantMode = grant.grantMode || '';
       user.grantedTests = effectiveTestsForMember(user.functions, grant, user.csNum, user.rank, user.dept);

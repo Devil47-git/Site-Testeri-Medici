@@ -1640,7 +1640,11 @@ test('browser auth cache expires correctly and app startup confirms the server s
   assert.match(source, /fetch\('\/api\/auth\/session'/);
   const startSessionSource = source.match(/async function startSession\(\)\{[\s\S]*?\n\}/)?.[0] || '';
   assert.match(startSessionSource, /await readConfirmedUser\(\)/);
+  assert.match(startSessionSource, /callbackUser===false/);
   assert.doesNotMatch(startSessionSource, /cachedUserWithinSession/);
+  assert.match(source, /function retryOAuthLoginOnce\(\)[\s\S]*?window\.location\.replace\(LOGIN_ENDPOINT\)/);
+  assert.match(source, /if \(discordLoginBtn\.disabled\) return/);
+  assert.match(source, /AUTH_RETRY_SESSION_KEY/);
 });
 
 test('app startup preserves the current hash route across reloads', () => {
