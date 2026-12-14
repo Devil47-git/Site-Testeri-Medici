@@ -1263,7 +1263,7 @@ test('processed test badges show only assigned tests and aggregate the Tester bu
 test('test form ignores concurrent submissions while a result is being saved', () => {
   const handler = source.match(/let testFormSubmissionInProgress = false;\s*const form = document\.querySelector\('#test-form'\); if \(form\) form\.onsubmit = async event => \{([\s\S]*?)\n  \};/)?.[1] || '';
   assert.match(handler, /event\.preventDefault\(\);\s*if \(testFormSubmissionInProgress\) return;\s*testFormSubmissionInProgress = true;/);
-  assert.match(handler, /finally \{\s*testFormSubmissionInProgress = false;\s*\}/);
+  assert.match(handler, /finally \{\s*if \(submissionButton\) \{[\s\S]*?submissionButton\.textContent = submissionButtonLabel;\s*\}\s*testFormSubmissionInProgress = false;\s*\}/);
 });
 
 test('reset clears active counts without erasing lifetime tester counts', () => {
@@ -1985,7 +1985,7 @@ test('admission Discord message aligns each photo with its text in one container
   const componentsUrl = new URL(webhookComponentsUrl('https://discord.com/api/webhooks/123/token?thread_id=456'));
   assert.equal(componentsUrl.searchParams.get('thread_id'), '456');
   assert.equal(componentsUrl.searchParams.get('with_components'), 'true');
-  assert.equal(componentsUrl.searchParams.get('wait'), 'true');
+  assert.equal(componentsUrl.searchParams.get('wait'), 'false');
   assert.match(testResultsSource, /sendWebhookComponents\(testersWebhook, createAdmissionTesterComponents\(details\), \[/);
   assert.match(testResultsSource, /fetch\(webhookComponentsUrl\(url\)/);
   assert.match(testResultsSource, /flags: 1 << 15/);

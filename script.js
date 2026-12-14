@@ -4176,6 +4176,12 @@ function wireTestEvents(testName, definition) {
     event.preventDefault();
     if (testFormSubmissionInProgress) return;
     testFormSubmissionInProgress = true;
+    const submissionButton = event.submitter;
+    const submissionButtonLabel = submissionButton?.textContent;
+    if (submissionButton) {
+      submissionButton.disabled = true;
+      submissionButton.textContent = 'Se trimite…';
+    }
     try {
     if (testName === 'Test PILOT' && !event.submitter?.dataset.pilotTheoryResult) return;
     if (isPilotTest && !document.querySelector('[data-pilot-license-check]')?.checked) { refreshPilotTheoryGate(); return; }
@@ -4402,6 +4408,10 @@ function wireTestEvents(testName, definition) {
     const summary = isApplicationTest ? admissionCandidateSummary(result) : isMedicalCertificate ? `D.M.L.S. - EVIDENTA MEDICA NR. ${certificateNumber || '—'}\nNume: ${document.querySelector('#certificate-last-name').value.trim()}\nPrenume: ${document.querySelector('#certificate-first-name').value.trim()}\nRezultat: ${result}` : specialtySummary || candidateSummary(member, result) || `Rezultat: ${result}`;
     form.innerHTML = `<pre class="candidate-summary">${escapeHtml(summary)}</pre><p class="muted">${escapeHtml(status)}</p>`;
     } finally {
+      if (submissionButton) {
+        submissionButton.disabled = false;
+        submissionButton.textContent = submissionButtonLabel;
+      }
       testFormSubmissionInProgress = false;
     }
   };

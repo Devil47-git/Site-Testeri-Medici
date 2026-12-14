@@ -357,7 +357,7 @@ async function sendWebhookImages(url, embeds, images, testerDiscordId, identity 
 export function webhookComponentsUrl(value) {
   const url = new URL(value);
   url.searchParams.set('with_components', 'true');
-  url.searchParams.set('wait', 'true');
+  url.searchParams.set('wait', 'false');
   return url.toString();
 }
 
