@@ -779,6 +779,11 @@ test('lifetime history sync failures do not block active test recording or count
   assert.match(countSync[1], /try \{\s*lifetimeRows = await syncLifetimeHistory\(sheets, rows\.slice\(1\)\);\s*\} catch \(error\) \{\s*console\.error\([\s\S]*?lifetimeRows = \[LIFETIME_HISTORY_HEADER, \.\.\.lifetimeRowsToAppend\(\[LIFETIME_HISTORY_HEADER\], rows\.slice\(1\)\)\];/);
 });
 
+test('test access falls back to department functions when overrides storage fails', () => {
+  assert.match(testResultsSource, /let overrides = new Map\(\);\s*try \{\s*overrides = await readFunctionOverrides\(\);\s*\} catch \(error\) \{\s*console\.error\('Member function overrides unavailable; using department row functions:', error\);\s*\}/);
+  assert.match(testResultsSource, /functionsForDepartmentRow\(member, overrides\)/);
+});
+
 test('cooldown payment model calculates daily rates and formats a Discord mention', () => {
   const member = { callsign: 'M-507', discordId: '123456789', name: 'Cartier Mohammed', rank: 'Brancardier' };
   assert.equal(cooldownPaymentAmount('ALS', 3), 90000);
