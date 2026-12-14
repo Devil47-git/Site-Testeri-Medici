@@ -773,7 +773,7 @@ test('test history counts are available for all members to leadership', () => {
 });
 
 test('lifetime history sync failures do not block active test recording or counts', () => {
-  assert.match(testResultsSource, /const currentRows = await ensureResultsHeader\(sheets\);\s*try \{\s*await syncLifetimeHistory\(sheets, currentRows\.slice\(1\)\);\s*\} catch \(error\) \{\s*console\.error\(/);
+  assert.match(testResultsSource, /currentRows = await ensureResultsHeader\(sheets\);\s*\} catch \(error\) \{\s*historyError = error\.message[\s\S]*?if \(currentRows\.length\) \{\s*try \{\s*await syncLifetimeHistory\(sheets, currentRows\.slice\(1\)\);\s*\} catch \(error\) \{\s*console\.error\(/);
   const countSync = testResultsSource.match(/let lifetimeRows;([\s\S]*?)const memberRows = /);
   assert.ok(countSync);
   assert.match(countSync[1], /try \{\s*lifetimeRows = await syncLifetimeHistory\(sheets, rows\.slice\(1\)\);\s*\} catch \(error\) \{\s*console\.error\([\s\S]*?lifetimeRows = \[LIFETIME_HISTORY_HEADER, \.\.\.lifetimeRowsToAppend\(\[LIFETIME_HISTORY_HEADER\], rows\.slice\(1\)\)\];/);
@@ -1274,6 +1274,15 @@ test('test form ignores concurrent submissions while a result is being saved', (
   const handler = source.match(/let testFormSubmissionInProgress = false;\s*const form = document\.querySelector\('#test-form'\); if \(form\) form\.onsubmit = async event => \{([\s\S]*?)\n  \};/)?.[1] || '';
   assert.match(handler, /event\.preventDefault\(\);\s*if \(testFormSubmissionInProgress\) return;\s*testFormSubmissionInProgress = true;/);
   assert.match(handler, /finally \{\s*if \(submissionButton\) \{[\s\S]*?submissionButton\.textContent = submissionButtonLabel;\s*\}\s*testFormSubmissionInProgress = false;\s*\}/);
+});
+
+test('Discord notifications remain available when Google history saving fails', () => {
+  assert.match(testResultsSource, /historySaved = false;/);
+  assert.match(testResultsSource, /historySaved,\s*historyError/);
+  assert.match(testResultsSource, /if \(historySaved && specialtyDetails && specialtyNotification\)/);
+  assert.match(source, /if \(payload\.historySaved !== false\)/);
+  assert.match(source, /function testRunNotificationStatus\(saved\)/);
+  assert.match(source, /Mesajul Discord a fost trimis, dar numărătoarea nu s-a salvat/);
 });
 
 test('reset clears active counts without erasing lifetime tester counts', () => {

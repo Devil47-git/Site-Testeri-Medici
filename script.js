@@ -732,12 +732,24 @@ async function recordTestRun(testName, result = '', details = {}) {
   const response = await fetch('/api/access/test-results', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...details, requesterId: currentUser.discordId, testName, result }) });
   const payload = await parseApiResponse(response);
   if (!response.ok) throw new Error(payload.error || 'Testul susținut nu a putut fi înregistrat.');
-  testRunCounts[currentUser.discordId] ||= {};
-  testRunCounts[currentUser.discordId][testName] = (testRunCounts[currentUser.discordId][testName] || 0) + 1;
-  processedTestCounts[currentUser.discordId] ||= {};
-  processedTestCounts[currentUser.discordId][testName] = (processedTestCounts[currentUser.discordId][testName] || 0) + 1;
+  if (payload.historySaved !== false) {
+    testRunCounts[currentUser.discordId] ||= {};
+    testRunCounts[currentUser.discordId][testName] = (testRunCounts[currentUser.discordId][testName] || 0) + 1;
+    processedTestCounts[currentUser.discordId] ||= {};
+    processedTestCounts[currentUser.discordId][testName] = (processedTestCounts[currentUser.discordId][testName] || 0) + 1;
+  }
   renderDashboardData();
   return payload;
+}
+function testRunNotificationStatus(saved) {
+  if (saved.historySaved === false) {
+    return saved.discordNotificationsSent
+      ? `Mesajul Discord a fost trimis, dar numărătoarea nu s-a salvat. ${saved.historyError || ''}`
+      : `Numărătoarea nu s-a salvat și mesajul Discord nu a fost trimis. ${saved.discordNotificationError || saved.historyError || ''}`;
+  }
+  return saved.discordNotificationsSent
+    ? 'Notificarea Discord a fost trimisă.'
+    : `Notificarea Discord nu a fost trimisă. ${saved.discordNotificationError || ''}`;
 }
 function renderAvailableTestsSubmenu() {
   const submenu = document.querySelector('#available-tests-submenu');
@@ -3742,7 +3754,7 @@ function wireTestEvents(testName, definition) {
     try {
       const saved = await recordTestRun(testName, finalResult, { candidateCallsign, candidateName });
       clearTestProgress(testName);
-      const notificationStatus = saved.discordNotificationsSent ? 'Notificarea Discord a fost trimisă.' : `Notificarea Discord nu a fost trimisă. ${saved.discordNotificationError || ''}`;
+      const notificationStatus = testRunNotificationStatus(saved);
       stageFlow.innerHTML = `<pre class="candidate-summary">Test: ${escapeHtml(displayTestName(testName))}\nCandidat: ${escapeHtml(candidateName)}\nCallsign: ${escapeHtml(candidateCallsign)}\nRezultat: ${finalResult}</pre><p class="muted">Testul a fost înregistrat. ${escapeHtml(notificationStatus)}</p>`;
     } catch (error) {
       stageFlow.innerHTML = `<p class="error-text">Rezultatul nu s-a putut înregistra: ${escapeHtml(error.message)}</p>`;
@@ -3925,7 +3937,7 @@ function wireTestEvents(testName, definition) {
       try {
         const saved = await recordTestRun(testName, finalResult, { candidateCallsign, candidateName });
         clearTestProgress(testName);
-        const notificationStatus = saved.discordNotificationsSent ? 'Notificarea Discord a fost trimisă.' : `Notificarea Discord nu a fost trimisă. ${saved.discordNotificationError || ''}`;
+        const notificationStatus = testRunNotificationStatus(saved);
         stageFlow.innerHTML = `<pre class="candidate-summary">Test: ${escapeHtml(displayTestName(testName))}\nCandidat: ${escapeHtml(candidateName)}\nCallsign: ${escapeHtml(candidateCallsign)}\nRezultat: ${finalResult}</pre><p class="muted">Testul a fost înregistrat. ${escapeHtml(notificationStatus)}</p>`;
       } catch (error) {
         stageFlow.innerHTML = `<p class="error-text">Rezultatul nu s-a putut înregistra: ${escapeHtml(error.message)}</p>`;
@@ -4005,7 +4017,7 @@ function wireTestEvents(testName, definition) {
       try {
         const saved = await recordTestRun(testName, finalResult, { candidateCallsign, candidateName });
         clearTestProgress(testName);
-        const notificationStatus = saved.discordNotificationsSent ? 'Notificarea Discord a fost trimisă.' : `Notificarea Discord nu a fost trimisă. ${saved.discordNotificationError || ''}`;
+        const notificationStatus = testRunNotificationStatus(saved);
         stageFlow.innerHTML = `<pre class="candidate-summary">Test: ${escapeHtml(displayTestName(testName))}\nCandidat: ${escapeHtml(candidateName)}\nCallsign: ${escapeHtml(candidateCallsign)}\nRezultat: ${finalResult}</pre><p class="muted">Testul a fost înregistrat. ${escapeHtml(notificationStatus)}</p>`;
       } catch (error) {
         stageFlow.innerHTML = `<p class="error-text">Rezultatul nu s-a putut înregistra: ${escapeHtml(error.message)}</p>`;
@@ -4343,7 +4355,7 @@ function wireTestEvents(testName, definition) {
           clearTestProgress(testName);
           const candidateCallsign = submissionDetails.candidateCallsign || '—';
           const candidateName = submissionDetails.candidateName || '—';
-          const notificationStatus = saved.discordNotificationsSent ? 'Notificarea Discord a fost trimisă.' : `Notificarea Discord nu a fost trimisă. ${saved.discordNotificationError || ''}`;
+          const notificationStatus = testRunNotificationStatus(saved);
           output.innerHTML = `<pre class="candidate-summary">Test: ${escapeHtml(displayTestName(testName))}\nCandidat: ${escapeHtml(candidateName)}\nCallsign: ${escapeHtml(candidateCallsign)}\nRezultat: ${finalResult}</pre><p class="muted">Testul a fost înregistrat. ${escapeHtml(notificationStatus)}</p>`;
         } catch (error) {
           output.innerHTML = `<p class="error-text">Rezultatul nu s-a putut înregistra: ${escapeHtml(error.message)}</p>`;
@@ -4385,7 +4397,7 @@ function wireTestEvents(testName, definition) {
           clearTestProgress(testName);
           const candidate = candidateInput?.value?.trim() || '—';
           const candidateName = alsCandidateNameInput?.value?.trim() || '—';
-          const notificationStatus = saved.discordNotificationsSent ? 'Notificarea Discord a fost trimisă.' : `Notificarea Discord nu a fost trimisă. ${saved.discordNotificationError || ''}`;
+          const notificationStatus = testRunNotificationStatus(saved);
           stageFlow.innerHTML = `<pre class="candidate-summary">Test: ${escapeHtml(displayTestName(testName))}\nCandidat: ${escapeHtml(candidateName)}\nCallsign: ${escapeHtml(candidate)}\nRezultat: ${finalResult}</pre><p class="muted">Testul a fost înregistrat. ${escapeHtml(notificationStatus)}</p>`;
         } catch (error) {
           stageFlow.innerHTML = `<p class="error-text">Rezultatul nu s-a putut înregistra: ${escapeHtml(error.message)}</p>`;
@@ -4459,7 +4471,11 @@ function wireTestEvents(testName, definition) {
     try {
       const saved = await recordTestRun(testName, result, submissionDetails);
       clearTestProgress(testName);
-      if ((isApplicationTest || isMedicalCertificate || Object.hasOwn({ 'Test ALS': true, 'Test SMULS': true, 'Test MOTO': true, 'Test PILOT': true, 'Test parașutiști': true }, testName)) && !saved.discordNotificationsSent) status = `Rezultatul a fost salvat, dar notificările Discord nu au fost trimise. ${saved.discordNotificationError || 'Verifică setările webhook.'}`;
+      if (saved.historySaved === false) {
+        status = saved.discordNotificationsSent
+          ? `Mesajul Discord a fost trimis, dar numărătoarea nu s-a salvat. ${saved.historyError || ''}`
+          : `Numărătoarea nu s-a salvat și mesajul Discord nu a fost trimis. ${saved.discordNotificationError || saved.historyError || ''}`;
+      } else if ((isApplicationTest || isMedicalCertificate || Object.hasOwn({ 'Test ALS': true, 'Test SMULS': true, 'Test MOTO': true, 'Test PILOT': true, 'Test parașutiști': true }, testName)) && !saved.discordNotificationsSent) status = `Rezultatul a fost salvat, dar notificările Discord nu au fost trimise. ${saved.discordNotificationError || 'Verifică setările webhook.'}`;
       if (isMedicalCertificate) {
         certificateNumber = saved.certificateNumber;
         if (saved.discordNotificationsSent) status = `Adeverința cu numărul ${certificateNumber} a fost trimisă.`;

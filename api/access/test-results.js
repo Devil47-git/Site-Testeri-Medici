@@ -727,11 +727,21 @@ export default async function handler(req, res) {
         if (!['Admis', 'Respins'].includes(details.medicalStatus)) return json(res, 400, { error: 'Invalid medical status' });
         certificateDetails = details;
       }
-      const currentRows = await ensureResultsHeader(sheets);
+      let historySaved = false;
+      let historyError = '';
+      let currentRows = [];
       try {
-        await syncLifetimeHistory(sheets, currentRows.slice(1));
+        currentRows = await ensureResultsHeader(sheets);
       } catch (error) {
-        console.error('Lifetime test history sync failed; active history remains available for recovery:', error);
+        historyError = error.message || 'Google Sheets history unavailable';
+        console.error('Test history initialization failed; Discord notification remains available:', error);
+      }
+      if (currentRows.length) {
+        try {
+          await syncLifetimeHistory(sheets, currentRows.slice(1));
+        } catch (error) {
+          console.error('Lifetime test history sync failed; active history remains available for recovery:', error);
+        }
       }
       const title = sheetTitle().replace(/'/g, "''");
       const eventId = randomUUID();
@@ -742,29 +752,37 @@ export default async function handler(req, res) {
       const recordedResult = String(req.body?.result || '').slice(0, 32);
       const notificationStatus = specialtyDetails ? 'pending' : '';
       const resultRow = [discordId, testerCallsign, testName, recordedResult, createdAt, candidateCallsign, candidateName, eventId, notificationStatus];
-      await sheets.spreadsheets.values.append({
-        spreadsheetId: SHEET_ID,
-        range: `'${title}'!A1:I`,
-        valueInputOption: 'RAW',
-        insertDataOption: 'INSERT_ROWS',
-        requestBody: { values: [resultRow] }
-      });
-      try {
-        await appendLifetimeRows(sheets, [lifetimeRowForNewResult({
-          eventId,
-          discordId,
-          callsign: testerCallsign,
-          testName,
-          result: recordedResult,
-          createdAt,
-          candidateCallsign,
-          candidateName,
-          notificationSent: notificationStatus
-        })]);
-      } catch (error) {
-        console.error('Lifetime test history write failed; active history remains available for recovery:', error);
+      if (currentRows.length) {
+        try {
+          await sheets.spreadsheets.values.append({
+            spreadsheetId: SHEET_ID,
+            range: `'${title}'!A1:I`,
+            valueInputOption: 'RAW',
+            insertDataOption: 'INSERT_ROWS',
+            requestBody: { values: [resultRow] }
+          });
+          historySaved = true;
+          try {
+            await appendLifetimeRows(sheets, [lifetimeRowForNewResult({
+              eventId,
+              discordId,
+              callsign: testerCallsign,
+              testName,
+              result: recordedResult,
+              createdAt,
+              candidateCallsign,
+              candidateName,
+              notificationSent: notificationStatus
+            })]);
+          } catch (error) {
+            console.error('Lifetime test history write failed; active history remains available for recovery:', error);
+          }
+        } catch (error) {
+          historyError = error.message || 'Google Sheets history write failed';
+          console.error('Test history write failed; Discord notification remains available:', error);
+        }
       }
-      if (bonusRedis.isConfigured && BONUS_TEST_NAMES.has(testName)) {
+      if (historySaved && bonusRedis.isConfigured && BONUS_TEST_NAMES.has(testName)) {
         try {
           await addBonusEntries(bonusRedis, [{
             callsign: String(member[2] || '').trim(),
@@ -783,7 +801,7 @@ export default async function handler(req, res) {
       const specialtyNotification = specialtyDetails
         ? await sendSpecialtyNotification(testName, { testerDiscordId: discordId, testerName: String(member[3] || '').trim().slice(0, 100), ...specialtyDetails })
         : undefined;
-      if (specialtyDetails && specialtyNotification) {
+      if (historySaved && specialtyDetails && specialtyNotification) {
         await syncLifetimeHistory(sheets, [resultRow]);
         await updateSpecialtyDeliveryStatus(sheets, eventId, specialtyNotification.sent ? 'sent' : 'failed');
       }
@@ -795,6 +813,8 @@ export default async function handler(req, res) {
       }
       return json(res, 200, {
         success: true,
+        historySaved,
+        historyError,
         ...(admissionDetails ? { discordNotificationsSent: discordNotifications.sent, discordNotificationError: discordNotifications.error } : {}),
         ...(specialtyDetails ? { discordNotificationsSent: specialtyNotification.sent, discordNotificationError: specialtyNotification.error } : {}),
         ...(certificateDetails ? { certificateNumber, discordNotificationsSent: certificateNotification.sent, discordNotificationError: certificateNotification.error } : {})
