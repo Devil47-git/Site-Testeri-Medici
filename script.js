@@ -4473,9 +4473,10 @@ function wireTestEvents(testName, definition) {
       clearTestProgress(testName);
       if (saved.historySaved === false) {
         status = saved.discordNotificationsSent
-          ? `Mesajul Discord a fost trimis, dar numărătoarea nu s-a salvat. ${saved.historyError || ''}`
+          ? `Mesajul Discord a fost trimis${saved.discordNotificationsPartial ? ' parțial' : ''}, dar numărătoarea nu s-a salvat. ${saved.historyError || ''}${saved.discordNotificationError ? ` ${saved.discordNotificationError}` : ''}`
           : `Numărătoarea nu s-a salvat și mesajul Discord nu a fost trimis. ${saved.discordNotificationError || saved.historyError || ''}`;
       } else if ((isApplicationTest || isMedicalCertificate || Object.hasOwn({ 'Test ALS': true, 'Test SMULS': true, 'Test MOTO': true, 'Test PILOT': true, 'Test parașutiști': true }, testName)) && !saved.discordNotificationsSent) status = `Rezultatul a fost salvat, dar notificările Discord nu au fost trimise. ${saved.discordNotificationError || 'Verifică setările webhook.'}`;
+      else if (saved.discordNotificationsPartial) status = `Rezultatul a fost salvat. Notificarea Discord a fost trimisă doar parțial. ${saved.discordNotificationError || ''}`;
       if (isMedicalCertificate) {
         certificateNumber = saved.certificateNumber;
         if (saved.discordNotificationsSent) status = `Adeverința cu numărul ${certificateNumber} a fost trimisă.`;

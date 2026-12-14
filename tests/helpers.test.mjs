@@ -773,10 +773,18 @@ test('test history counts are available for all members to leadership', () => {
 });
 
 test('lifetime history sync failures do not block active test recording or counts', () => {
-  assert.match(testResultsSource, /currentRows = await ensureResultsHeader\(sheets\);\s*\} catch \(error\) \{\s*historyError = error\.message[\s\S]*?if \(currentRows\.length\) \{\s*try \{\s*await syncLifetimeHistory\(sheets, currentRows\.slice\(1\)\);\s*\} catch \(error\) \{\s*console\.error\(/);
+  assert.match(testResultsSource, /const rows = await withTimeout\(ensureResultsHeader\(sheets\), HISTORY_WRITE_TIMEOUT_MS[\s\S]*?await withTimeout\(syncLifetimeHistory\(sheets, rows\.slice\(1\)\)[\s\S]*?\} catch \(error\) \{\s*console\.error\('Lifetime test history sync failed; active history remains available for recovery:', error\);/);
+  assert.match(testResultsSource, /currentRows = await sheetWork;\s*\} catch \(error\) \{\s*historyError = error\.message/);
+  assert.match(testResultsSource, /await withTimeout\(Promise\.all\(\[\s*sheets\.spreadsheets\.values\.append/);
   const countSync = testResultsSource.match(/let lifetimeRows;([\s\S]*?)const memberRows = /);
   assert.ok(countSync);
   assert.match(countSync[1], /try \{\s*lifetimeRows = await syncLifetimeHistory\(sheets, rows\.slice\(1\)\);\s*\} catch \(error\) \{\s*console\.error\([\s\S]*?lifetimeRows = \[LIFETIME_HISTORY_HEADER, \.\.\.lifetimeRowsToAppend\(\[LIFETIME_HISTORY_HEADER\], rows\.slice\(1\)\)\];/);
+});
+
+test('discord notifications are dispatched in parallel so a slow spreadsheet cannot drop them', () => {
+  assert.match(testResultsSource, /const discordNotificationsPromise = admissionDetails\s*\? sendAdmissionNotifications\([\s\S]*?: specialtyDetails\s*\? sendSpecialtyNotification\(/);
+  assert.match(testResultsSource, /const discordNotifications = admissionDetails \|\| specialtyDetails \? await discordNotificationsPromise : undefined;/);
+  assert.match(testResultsSource, /function withTimeout\(promise, ms, message = 'Operation timed out'\)/);
 });
 
 test('test access falls back to department functions when overrides storage fails', () => {

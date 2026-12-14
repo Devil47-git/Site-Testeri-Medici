@@ -23,6 +23,9 @@ const MEDICAL_CERTIFICATES_HEADER = ['number', 'testerDiscordId', 'testerName', 
 const MEDICAL_CERTIFICATE_START_NUMBER = 7030;
 const MEDICAL_CERTIFICATE_MAX_NUMBER = 30000;
 const MAX_IDENTITY_IMAGE_BYTES = 2 * 1024 * 1024;
+// Budget for the non-critical history writes (Sheets/Redis) inside the serverless request.
+// Discord delivery happens in parallel, so a slow spreadsheet can no longer kill the notification.
+const HISTORY_WRITE_TIMEOUT_MS = 6000;
 const SITE_BRAND_EMBED_COLOR = 0xCD363C;
 const RESULT_EMBED_COLORS = { Admis: 0x57F287, Respins: 0xED4245 };
 const bonusRedis = new SupabaseKV();
@@ -37,6 +40,14 @@ const SPECIALTY_WEBHOOKS = {
 export const config = { api: { bodyParser: { sizeLimit: '4mb' } } };
 
 function json(res, status, body) { return res.status(status).json(body); }
+
+function withTimeout(promise, ms, message = 'Operation timed out') {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(message)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
 function resultEmbedColor(result) { return RESULT_EMBED_COLORS[result] || SITE_BRAND_EMBED_COLOR; }
 export function discordTesterMentionPayload(discordId) {
   const id = String(discordId || '').trim();
@@ -730,21 +741,33 @@ export default async function handler(req, res) {
         if (!['Admis', 'Respins'].includes(details.medicalStatus)) return json(res, 400, { error: 'Invalid medical status' });
         certificateDetails = details;
       }
+      // Discord notifications must never be lost because the spreadsheet is slow or unavailable:
+      // the heavy Sheets work runs in parallel with Discord and is bounded by a timeout.
+      const discordNotificationsPromise = admissionDetails
+        ? sendAdmissionNotifications({ testerDiscordId: discordId, testerName: String(member[3] || '').trim().slice(0, 100), ...admissionDetails })
+        : specialtyDetails
+          ? sendSpecialtyNotification(testName, { testerDiscordId: discordId, testerName: String(member[3] || '').trim().slice(0, 100), ...specialtyDetails })
+          : Promise.resolve(undefined);
+      const sheetWork = (async () => {
+        const startedAt = Date.now();
+        const rows = await withTimeout(ensureResultsHeader(sheets), HISTORY_WRITE_TIMEOUT_MS, 'Google Sheets history unavailable');
+        if (rows.length) {
+          try {
+            await withTimeout(syncLifetimeHistory(sheets, rows.slice(1)), Math.max(1000, HISTORY_WRITE_TIMEOUT_MS - (Date.now() - startedAt)), 'Lifetime history sync timed out');
+          } catch (error) {
+            console.error('Lifetime test history sync failed; active history remains available for recovery:', error);
+          }
+        }
+        return rows;
+      })();
       let historySaved = false;
       let historyError = '';
       let currentRows = [];
       try {
-        currentRows = await ensureResultsHeader(sheets);
+        currentRows = await sheetWork;
       } catch (error) {
         historyError = error.message || 'Google Sheets history unavailable';
         console.error('Test history initialization failed; Discord notification remains available:', error);
-      }
-      if (currentRows.length) {
-        try {
-          await syncLifetimeHistory(sheets, currentRows.slice(1));
-        } catch (error) {
-          console.error('Lifetime test history sync failed; active history remains available for recovery:', error);
-        }
       }
       const title = sheetTitle().replace(/'/g, "''");
       const eventId = randomUUID();
@@ -757,16 +780,15 @@ export default async function handler(req, res) {
       const resultRow = [discordId, testerCallsign, testName, recordedResult, createdAt, candidateCallsign, candidateName, eventId, notificationStatus];
       if (currentRows.length) {
         try {
-          await sheets.spreadsheets.values.append({
-            spreadsheetId: SHEET_ID,
-            range: `'${title}'!A1:I`,
-            valueInputOption: 'RAW',
-            insertDataOption: 'INSERT_ROWS',
-            requestBody: { values: [resultRow] }
-          });
-          historySaved = true;
-          try {
-            await appendLifetimeRows(sheets, [lifetimeRowForNewResult({
+          await withTimeout(Promise.all([
+            sheets.spreadsheets.values.append({
+              spreadsheetId: SHEET_ID,
+              range: `'${title}'!A1:I`,
+              valueInputOption: 'RAW',
+              insertDataOption: 'INSERT_ROWS',
+              requestBody: { values: [resultRow] }
+            }),
+            appendLifetimeRows(sheets, [lifetimeRowForNewResult({
               eventId,
               discordId,
               callsign: testerCallsign,
@@ -776,10 +798,11 @@ export default async function handler(req, res) {
               candidateCallsign,
               candidateName,
               notificationSent: notificationStatus
-            })]);
-          } catch (error) {
-            console.error('Lifetime test history write failed; active history remains available for recovery:', error);
-          }
+            })]).catch(error => {
+              console.error('Lifetime test history write failed; active history remains available for recovery:', error);
+            })
+          ]), HISTORY_WRITE_TIMEOUT_MS, 'Google Sheets history write timed out');
+          historySaved = true;
         } catch (error) {
           historyError = error.message || 'Google Sheets history write failed';
           console.error('Test history write failed; Discord notification remains available:', error);
@@ -787,26 +810,26 @@ export default async function handler(req, res) {
       }
       if (historySaved && bonusRedis.isConfigured && BONUS_TEST_NAMES.has(testName)) {
         try {
-          await addBonusEntries(bonusRedis, [{
+          await withTimeout(addBonusEntries(bonusRedis, [{
             callsign: String(member[2] || '').trim(),
             testerName: String(member[3] || '').trim(),
             testName,
             result: recordedResult,
             createdAt
-          }]);
+          }]), HISTORY_WRITE_TIMEOUT_MS, 'Redis bonus write timed out');
         } catch (error) {
           console.error('Bonus Redis write failed; the entry remains in Google Sheets:', error);
         }
       }
-      const discordNotifications = admissionDetails
-        ? await sendAdmissionNotifications({ testerDiscordId: discordId, testerName: String(member[3] || '').trim().slice(0, 100), ...admissionDetails })
-        : undefined;
-      const specialtyNotification = specialtyDetails
-        ? await sendSpecialtyNotification(testName, { testerDiscordId: discordId, testerName: String(member[3] || '').trim().slice(0, 100), ...specialtyDetails })
-        : undefined;
+      const discordNotifications = admissionDetails || specialtyDetails ? await discordNotificationsPromise : undefined;
+      const specialtyNotification = specialtyDetails ? discordNotifications : undefined;
       if (historySaved && specialtyDetails && specialtyNotification) {
-        await syncLifetimeHistory(sheets, [resultRow]);
-        await updateSpecialtyDeliveryStatus(sheets, eventId, specialtyNotification.sent ? 'sent' : 'failed');
+        try {
+          await withTimeout(syncLifetimeHistory(sheets, [resultRow]), HISTORY_WRITE_TIMEOUT_MS, 'Lifetime history sync timed out');
+          await withTimeout(updateSpecialtyDeliveryStatus(sheets, eventId, specialtyNotification.sent ? 'sent' : 'failed'), HISTORY_WRITE_TIMEOUT_MS, 'Delivery status update timed out');
+        } catch (error) {
+          console.error('Specialty delivery status update failed; history row remains available:', error);
+        }
       }
       let certificateNumber;
       let certificateNotification;
@@ -818,8 +841,8 @@ export default async function handler(req, res) {
         success: true,
         historySaved,
         historyError,
-        ...(admissionDetails ? { discordNotificationsSent: discordNotifications.sent, discordNotificationError: discordNotifications.error } : {}),
-        ...(specialtyDetails ? { discordNotificationsSent: specialtyNotification.sent, discordNotificationError: specialtyNotification.error } : {}),
+        ...((admissionDetails || specialtyDetails) ? { discordNotificationsSent: discordNotifications.sent, discordNotificationError: discordNotifications.error } : {}),
+        ...(specialtyDetails ? { discordNotificationsPartial: Boolean(discordNotifications.partial) } : {}),
         ...(certificateDetails ? { certificateNumber, discordNotificationsSent: certificateNotification.sent, discordNotificationError: certificateNotification.error } : {})
       });
     }
