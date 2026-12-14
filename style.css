@@ -1906,3 +1906,146 @@ body:not(.dark-mode):not(.eclipse-theme):not(.christmas-theme) .certifica-trusa-
   overflow-wrap:normal;
 }
 .guide-theme-source .guide-official-content #coduri-radio .scroll-x{max-width:100%;overflow-x:auto}
+
+/* Selectorul de calificare folosește tema activă în loc de meniul nativ al browserului. */
+.cooldown-custom-select{
+  display:block;
+  position:relative;
+  min-width:0;
+}
+.cooldown-custom-select-trigger{
+  display:flex;
+  width:100%;
+  height:54px;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 14px;
+  border:1px solid var(--surface-border);
+  border-radius:8px;
+  background:var(--surface);
+  color:var(--ink);
+  font:600 14px 'DM Sans',sans-serif;
+  text-align:left;
+  cursor:pointer;
+}
+.cooldown-custom-select-trigger:hover,
+.cooldown-custom-select-trigger[aria-expanded="true"]{
+  border-color:var(--purple);
+}
+.cooldown-custom-select-trigger:focus-visible{
+  outline:none;
+  border-color:var(--purple);
+  box-shadow:0 0 0 3px rgba(43,140,255,.16);
+}
+.cooldown-custom-select-chevron{
+  color:var(--muted);
+  font-size:16px;
+  transition:transform .16s ease;
+}
+.cooldown-custom-select.is-open .cooldown-custom-select-chevron{
+  transform:rotate(180deg);
+}
+.cooldown-custom-select-menu{
+  display:block;
+  position:absolute;
+  top:calc(100% + 7px);
+  right:0;
+  left:0;
+  z-index:40;
+  max-height:300px;
+  overflow-y:auto;
+  padding:6px;
+  border:1px solid var(--surface-border);
+  border-radius:10px;
+  background:var(--surface);
+  box-shadow:0 14px 34px rgba(5,12,28,.24);
+}
+.cooldown-custom-select-menu[hidden]{
+  display:none;
+}
+.cooldown-custom-select-menu button{
+  display:flex;
+  width:100%;
+  min-height:42px;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:9px 11px;
+  border:0;
+  border-radius:7px;
+  background:transparent;
+  color:var(--ink);
+  font:600 13px 'DM Sans',sans-serif;
+  text-align:left;
+  cursor:pointer;
+}
+.cooldown-custom-select-menu button span:last-child{
+  color:var(--muted);
+  font-size:11px;
+  white-space:nowrap;
+}
+.cooldown-custom-select-menu button:hover,
+.cooldown-custom-select-menu button:focus-visible,
+.cooldown-custom-select-menu button[aria-selected="true"]{
+  outline:none;
+  background:rgba(99,91,255,.14);
+  color:var(--purple);
+}
+body.dark-mode .cooldown-custom-select-trigger{
+  border:2px solid var(--neon-red);
+  border-radius:12px;
+  background:#0a1128;
+  color:#fff;
+  box-shadow:0 0 12px rgba(255,45,61,.35);
+}
+body.dark-mode .cooldown-custom-select-trigger:hover,
+body.dark-mode .cooldown-custom-select-trigger[aria-expanded="true"],
+body.dark-mode .cooldown-custom-select-trigger:focus-visible{
+  border-color:var(--neon-blue);
+  box-shadow:0 0 14px rgba(43,140,255,.55);
+}
+body.dark-mode .cooldown-custom-select-menu{
+  border:2px solid var(--neon-blue);
+  background:#0a1128;
+  box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 14px rgba(43,140,255,.28);
+}
+body.dark-mode .cooldown-custom-select-menu button{
+  color:#fff;
+}
+body.dark-mode .cooldown-custom-select-menu button:hover,
+body.dark-mode .cooldown-custom-select-menu button:focus-visible,
+body.dark-mode .cooldown-custom-select-menu button[aria-selected="true"]{
+  background:var(--neon-blue);
+  color:#fff;
+}
+body.eclipse-theme.dark-mode .cooldown-custom-select-menu{
+  border-color:#398bff;
+  background:#101a2c;
+}
+body.eclipse-theme.dark-mode .cooldown-custom-select-menu button:hover,
+body.eclipse-theme.dark-mode .cooldown-custom-select-menu button:focus-visible,
+body.eclipse-theme.dark-mode .cooldown-custom-select-menu button[aria-selected="true"]{
+  background:#398bff;
+}
+body.christmas-theme.dark-mode .cooldown-custom-select-trigger{
+  border-color:#e65d68;
+  background:#14251b;
+  box-shadow:0 0 12px rgba(230,93,104,.28);
+}
+body.christmas-theme.dark-mode .cooldown-custom-select-trigger:hover,
+body.christmas-theme.dark-mode .cooldown-custom-select-trigger[aria-expanded="true"],
+body.christmas-theme.dark-mode .cooldown-custom-select-trigger:focus-visible{
+  border-color:#46b978;
+  box-shadow:0 0 14px rgba(70,185,120,.45);
+}
+body.christmas-theme.dark-mode .cooldown-custom-select-menu{
+  border-color:#46b978;
+  background:#14251b;
+  box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 14px rgba(70,185,120,.24);
+}
+body.christmas-theme.dark-mode .cooldown-custom-select-menu button:hover,
+body.christmas-theme.dark-mode .cooldown-custom-select-menu button:focus-visible,
+body.christmas-theme.dark-mode .cooldown-custom-select-menu button[aria-selected="true"]{
+  background:#46b978;
+}

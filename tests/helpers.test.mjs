@@ -809,6 +809,16 @@ test('cooldown payment model calculates daily rates and formats a Discord mentio
   assert.equal(cooldownPaymentMessage({ ...member, callsign: 'M-007' }, 'ALS', 3), 'CANDIDAT: <@123456789>\nGrad: Brancardier\nCalificare: ALS\nNr. zile: 3\nSuma: 90.000$');
 });
 
+test('cooldown qualification picker uses a theme-aware custom menu', () => {
+  assert.match(source, /data-cooldown-custom-select/);
+  assert.match(source, /role="listbox"/);
+  assert.match(source, /data-cooldown-test-option="\$\{value\}"/);
+  assert.match(source, /testSelect\.dispatchEvent\(new Event\('change', \{ bubbles: true \}\)\)/);
+  assert.match(styleSource, /body\.dark-mode \.cooldown-custom-select-trigger/);
+  assert.match(styleSource, /body\.eclipse-theme\.dark-mode \.cooldown-custom-select-menu/);
+  assert.match(styleSource, /body\.christmas-theme\.dark-mode \.cooldown-custom-select-trigger/);
+});
+
 test('parachutism photos are equal-sized thumbnails that open in the image viewer', () => {
   assert.match(styleSource, /\.parachutism-photo-slot\{[^}]*aspect-ratio:4\/3/);
   assert.match(styleSource, /\.parachutism-photo-slot img\{[^}]*cursor:zoom-in/);

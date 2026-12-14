@@ -2961,7 +2961,10 @@ function renderCooldownPaymentsView() {
   const testOptions = Object.entries(COOLDOWN_PAYMENT_LABELS)
     .map(([value, label]) => `<option value="${value}" ${draft.test === value ? 'selected' : ''}>${label} — ${new Intl.NumberFormat('ro-RO').format(COOLDOWN_PAYMENT_RATES[value])}$/zi</option>`)
     .join('');
-  return `<section class="panel cooldown-payment-panel"><div class="panel-head cooldown-payment-heading"><div class="cooldown-payment-heading-icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M17 8h17a3 3 0 0 1 3 3v23a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3Z"/><path d="M14 14H11a3 3 0 0 0-3 3v22a3 3 0 0 0 3 3h17a3 3 0 0 0 3-3v-2M20 16h11M20 22h14M20 28h10"/><path class="cooldown-payment-pulse" d="M5 28h7l3-6 5 12 4-8h5"/></svg></div><div><p class="eyebrow">MODEL DE COPIAT</p><h2>Cooldown-uri</h2><p class="muted">Completează callsign-ul persoanei care plătește. Datele se preiau din director, iar testerul aplică manual cooldown-ul.</p></div></div><div class="cooldown-payment-grid"><label><span class="cooldown-field-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l4 4v11H5zM12 2.5v4h4M8 10h5M8 13h5"/></svg>Callsign plătitor</span><span class="cooldown-callsign-input"><span aria-hidden="true">M-</span><input id="cooldown-payer-callsign" type="text" value="" placeholder="507" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Numărul callsign-ului plătitor, prefixul M este adăugat automat"></span></label><label><span class="cooldown-field-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 2.5h4l.6 2.1 1.8 1 2-.7 2 3.5-1.5 1.6v2l1.5 1.6-2 3.5-2-.7-1.8 1-.6 2.1H8l-.6-2.1-1.8-1-2 .7-2-3.5L3 12v-2L1.6 8.4l2-3.5 2 .7 1.8-1z"/><circle cx="10" cy="11" r="2.5"/></svg>Calificare</span><select id="cooldown-payment-test"><option value="">Alege testul</option>${testOptions}</select></label><label><span class="cooldown-field-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2 5 18M15 2l-2 16M2 7h16M1 13h16"/></svg>Număr zile</span><input id="cooldown-payment-days" type="number" min="1" max="5" step="1" inputmode="numeric" value="${escapeHtml(draft.days || '')}" placeholder="3"></label></div><p class="cooldown-payer-status muted" id="cooldown-payer-status" role="status" aria-live="polite">Introdu numărul callsign-ului. Prefixul M- este adăugat automat.</p><dl class="cooldown-payer-details" id="cooldown-payer-details" hidden><div><dt>NUME</dt><dd id="cooldown-payer-name">—</dd></div><div><dt>GRAD</dt><dd id="cooldown-payer-rank">—</dd></div><div><dt>DISCORD ID</dt><dd id="cooldown-payer-discord">—</dd></div><div><dt>PREȚ / ZI</dt><dd id="cooldown-payment-rate">—</dd></div><div><dt>TOTAL</dt><dd id="cooldown-payment-total">—</dd></div></dl><label class="cooldown-payment-model-label"><span class="cooldown-field-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.5h9l3 3v12H4zM13 2.5v3h3M7 9h6M7 12h6M7 15h4"/></svg>Model pentru Discord</span><textarea id="cooldown-payment-model" rows="6" readonly placeholder="Modelul complet va apărea aici după ce alegi callsign-ul, testul și numărul de zile."></textarea></label><div class="cooldown-payment-actions"><button class="primary" id="cooldown-payment-copy" type="button" disabled><span aria-hidden="true">▣</span>Copiază modelul</button><button class="outline site-guide-frame cooldown-reset-button" id="cooldown-payment-reset" type="button"><span aria-hidden="true">↻</span>Resetează formularul</button><span class="muted" id="cooldown-payment-copy-status" role="status" aria-live="polite"></span></div><p class="cooldown-payment-note"><span aria-hidden="true">ⓘ</span>Acest formular doar calculează și generează textul. Nu modifică evidența cooldownurilor și nu trimite mesaje.</p></section>`;
+  const customTestOptions = Object.entries(COOLDOWN_PAYMENT_LABELS)
+    .map(([value, label]) => `<button type="button" role="option" data-cooldown-test-option="${value}" data-cooldown-test-label="${label} — ${new Intl.NumberFormat('ro-RO').format(COOLDOWN_PAYMENT_RATES[value])}$/zi" aria-selected="${draft.test === value}"><span>${label}</span><span>${new Intl.NumberFormat('ro-RO').format(COOLDOWN_PAYMENT_RATES[value])}$/zi</span></button>`)
+    .join('');
+  return `<section class="panel cooldown-payment-panel"><div class="panel-head cooldown-payment-heading"><div class="cooldown-payment-heading-icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M17 8h17a3 3 0 0 1 3 3v23a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3Z"/><path d="M14 14H11a3 3 0 0 0-3 3v22a3 3 0 0 0 3 3h17a3 3 0 0 0 3-3v-2M20 16h11M20 22h14M20 28h10"/><path class="cooldown-payment-pulse" d="M5 28h7l3-6 5 12 4-8h5"/></svg></div><div><p class="eyebrow">MODEL DE COPIAT</p><h2>Cooldown-uri</h2><p class="muted">Completează callsign-ul persoanei care plătește. Datele se preiau din director, iar testerul aplică manual cooldown-ul.</p></div></div><div class="cooldown-payment-grid"><label><span class="cooldown-field-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l4 4v11H5zM12 2.5v4h4M8 10h5M8 13h5"/></svg>Callsign plătitor</span><span class="cooldown-callsign-input"><span aria-hidden="true">M-</span><input id="cooldown-payer-callsign" type="text" value="" placeholder="507" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Numărul callsign-ului plătitor, prefixul M este adăugat automat"></span></label><label><span class="cooldown-field-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 2.5h4l.6 2.1 1.8 1 2-.7 2 3.5-1.5 1.6v2l1.5 1.6-2 3.5-2-.7-1.8 1-.6 2.1H8l-.6-2.1-1.8-1-2 .7-2-3.5L3 12v-2L1.6 8.4l2-3.5 2 .7 1.8-1z"/><circle cx="10" cy="11" r="2.5"/></svg>Calificare</span><span class="cooldown-custom-select" data-cooldown-custom-select><select id="cooldown-payment-test" hidden aria-hidden="true" tabindex="-1"><option value="">Alege testul</option>${testOptions}</select><button type="button" class="cooldown-custom-select-trigger" data-cooldown-test-trigger aria-haspopup="listbox" aria-expanded="false" aria-controls="cooldown-payment-test-menu"><span data-cooldown-test-label>Alege testul</span><span class="cooldown-custom-select-chevron" aria-hidden="true">⌄</span></button><span id="cooldown-payment-test-menu" class="cooldown-custom-select-menu" role="listbox" aria-label="Alege calificarea" hidden><button type="button" role="option" data-cooldown-test-option="" data-cooldown-test-label="Alege testul" aria-selected="true"><span>Alege testul</span><span>—</span></button>${customTestOptions}</span></span></label><label><span class="cooldown-field-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2 5 18M15 2l-2 16M2 7h16M1 13h16"/></svg>Număr zile</span><input id="cooldown-payment-days" type="number" min="1" max="5" step="1" inputmode="numeric" value="${escapeHtml(draft.days || '')}" placeholder="3"></label></div><p class="cooldown-payer-status muted" id="cooldown-payer-status" role="status" aria-live="polite">Introdu numărul callsign-ului. Prefixul M- este adăugat automat.</p><dl class="cooldown-payer-details" id="cooldown-payer-details" hidden><div><dt>NUME</dt><dd id="cooldown-payer-name">—</dd></div><div><dt>GRAD</dt><dd id="cooldown-payer-rank">—</dd></div><div><dt>DISCORD ID</dt><dd id="cooldown-payer-discord">—</dd></div><div><dt>PREȚ / ZI</dt><dd id="cooldown-payment-rate">—</dd></div><div><dt>TOTAL</dt><dd id="cooldown-payment-total">—</dd></div></dl><label class="cooldown-payment-model-label"><span class="cooldown-field-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.5h9l3 3v12H4zM13 2.5v3h3M7 9h6M7 12h6M7 15h4"/></svg>Model pentru Discord</span><textarea id="cooldown-payment-model" rows="6" readonly placeholder="Modelul complet va apărea aici după ce alegi callsign-ul, testul și numărul de zile."></textarea></label><div class="cooldown-payment-actions"><button class="primary" id="cooldown-payment-copy" type="button" disabled><span aria-hidden="true">▣</span>Copiază modelul</button><button class="outline site-guide-frame cooldown-reset-button" id="cooldown-payment-reset" type="button"><span aria-hidden="true">↻</span>Resetează formularul</button><span class="muted" id="cooldown-payment-copy-status" role="status" aria-live="polite"></span></div><p class="cooldown-payment-note"><span aria-hidden="true">ⓘ</span>Acest formular doar calculează și generează textul. Nu modifică evidența cooldownurilor și nu trimite mesaje.</p></section>`;
 }
 
 function wireCooldownPaymentsEvents() {
@@ -2974,6 +2977,64 @@ function wireCooldownPaymentsEvents() {
   const copyButton = document.querySelector('#cooldown-payment-copy');
   const resetButton = document.querySelector('#cooldown-payment-reset');
   if (!callsignInput || !testSelect || !daysInput || !payerStatus || !copyStatus || !model || !copyButton || !resetButton) return;
+  const customSelect = document.querySelector('[data-cooldown-custom-select]');
+  const customTrigger = customSelect?.querySelector('[data-cooldown-test-trigger]');
+  const customLabel = customSelect?.querySelector('[data-cooldown-test-label]');
+  const customMenu = customSelect?.querySelector('[role="listbox"]');
+  const customOptions = [...(customSelect?.querySelectorAll('[data-cooldown-test-option]') || [])];
+
+  const syncCustomSelect = () => {
+    const selected = customOptions.find(option => option.dataset.cooldownTestOption === testSelect.value);
+    if (customLabel) customLabel.textContent = selected?.dataset.cooldownTestLabel || 'Alege testul';
+    customOptions.forEach(option => option.setAttribute('aria-selected', String(option === selected)));
+  };
+  const setCustomMenuOpen = open => {
+    if (!customTrigger || !customMenu) return;
+    customMenu.hidden = !open;
+    customTrigger.setAttribute('aria-expanded', String(open));
+    customSelect?.classList.toggle('is-open', open);
+  };
+  if (customTrigger && customMenu) {
+    customTrigger.addEventListener('click', () => {
+      const open = customMenu.hidden;
+      setCustomMenuOpen(open);
+      if (open) customOptions.find(option => option.dataset.cooldownTestOption === testSelect.value)?.focus();
+      if (open) document.addEventListener('pointerdown', event => {
+        if (!customSelect?.contains(event.target)) setCustomMenuOpen(false);
+      }, { once: true });
+    });
+    customTrigger.addEventListener('keydown', event => {
+      if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+      event.preventDefault();
+      setCustomMenuOpen(true);
+      const selected = customOptions.find(option => option.dataset.cooldownTestOption === testSelect.value);
+      (selected || customOptions[0])?.focus();
+    });
+    customOptions.forEach(option => {
+      option.addEventListener('click', () => {
+        testSelect.value = option.dataset.cooldownTestOption;
+        syncCustomSelect();
+        testSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        setCustomMenuOpen(false);
+        customTrigger.focus();
+      });
+      option.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          setCustomMenuOpen(false);
+          customTrigger.focus();
+        }
+      });
+    });
+    customMenu.addEventListener('keydown', event => {
+      if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+      event.preventDefault();
+      const currentIndex = customOptions.indexOf(document.activeElement);
+      const offset = event.key === 'ArrowDown' ? 1 : -1;
+      const nextIndex = (currentIndex + offset + customOptions.length) % customOptions.length;
+      customOptions[nextIndex]?.focus();
+    });
+  }
 
   const update = () => {
     callsignInput.value = callsignInput.value.replace(/\D/g, '');
@@ -3007,6 +3068,7 @@ function wireCooldownPaymentsEvents() {
     model.value = cooldownPaymentMessage(selectedPayer, test, days);
     copyButton.disabled = !model.value;
     if (copyStatus) copyStatus.textContent = '';
+    syncCustomSelect();
   };
   callsignInput.addEventListener('input', update);
   testSelect.addEventListener('change', update);
@@ -3016,6 +3078,7 @@ function wireCooldownPaymentsEvents() {
     testSelect.value = '';
     daysInput.value = '';
     clearCooldownDraft();
+    syncCustomSelect();
     update();
   });
   update();
