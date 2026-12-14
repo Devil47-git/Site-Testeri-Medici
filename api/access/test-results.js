@@ -434,31 +434,28 @@ export function createAdmissionTesterComponents({ testName, testType, testerName
 async function sendAdmissionNotifications(details) {
   const admissionSetting = process.env.DISCORD_ADMISSION_WEBHOOK;
   const testersSetting = process.env.DISCORD_TESTERS_WEBHOOK;
-  const missing = [
-    !admissionSetting && 'DISCORD_ADMISSION_WEBHOOK',
-    !testersSetting && 'DISCORD_TESTERS_WEBHOOK'
-  ].filter(Boolean);
-  if (missing.length) return { sent: false, error: `Lipsesc setările: ${missing.join(', ')}.` };
-
   const admissionWebhook = webhookUrl(admissionSetting);
   const testersWebhook = webhookUrl(testersSetting);
-  const invalid = [
-    !admissionWebhook && 'DISCORD_ADMISSION_WEBHOOK',
-    !testersWebhook && 'DISCORD_TESTERS_WEBHOOK'
-  ].filter(Boolean);
-  if (invalid.length) return { sent: false, error: `URL invalid pentru: ${invalid.join(', ')}.` };
-
   const admissionEmbed = createAdmissionEmbed(details);
-  const deliveries = await Promise.all([
-    sendWebhookMessage(admissionWebhook, admissionEmbed, undefined, webhookIdentity(admissionWebhookName(details))).then(() => null, error => `Canalul de rezultate: ${error.message.startsWith('HTTP ') ? error.message : 'eroare de rețea Discord'}.`),
-    sendWebhookComponents(testersWebhook, createAdmissionTesterComponents(details), [
-      { ...details.identityImage, filename: 'buletin-candidat.jpg' },
-      { ...details.medicalSheetImage, filename: 'fisa-medicala.jpg' },
-      { ...details.drugTestImage, filename: 'drug-test.jpg' }
-    ], details.testerDiscordId, admissionRoleMentions(details.result), webhookIdentity(admissionWebhookName(details))).then(() => null, error => `Canalul testerilor: ${error.message.startsWith('HTTP ') ? error.message : 'eroare de rețea Discord'}.`)
-  ]);
-  const errors = deliveries.filter(Boolean);
-  return { sent: errors.length === 0, error: errors.join(' ') };
+  const deliveries = [];
+  if (!admissionSetting) deliveries.push(Promise.resolve('Lipsește DISCORD_ADMISSION_WEBHOOK.'));
+  else if (!admissionWebhook) deliveries.push(Promise.resolve('URL invalid pentru DISCORD_ADMISSION_WEBHOOK.'));
+  else deliveries.push(sendWebhookMessage(admissionWebhook, admissionEmbed, undefined, webhookIdentity(admissionWebhookName(details))).then(() => null, error => `Canalul de rezultate: ${error.message.startsWith('HTTP ') ? error.message : 'eroare de rețea Discord'}.`));
+  if (!testersSetting) deliveries.push(Promise.resolve('Lipsește DISCORD_TESTERS_WEBHOOK.'));
+  else if (!testersWebhook) deliveries.push(Promise.resolve('URL invalid pentru DISCORD_TESTERS_WEBHOOK.'));
+  else deliveries.push(sendWebhookComponents(testersWebhook, createAdmissionTesterComponents(details), [
+    { ...details.identityImage, filename: 'buletin-candidat.jpg' },
+    { ...details.medicalSheetImage, filename: 'fisa-medicala.jpg' },
+    { ...details.drugTestImage, filename: 'drug-test.jpg' }
+  ], details.testerDiscordId, admissionRoleMentions(details.result), webhookIdentity(admissionWebhookName(details))).then(() => null, error => `Canalul testerilor: ${error.message.startsWith('HTTP ') ? error.message : 'eroare de rețea Discord'}.`));
+  const results = await Promise.all(deliveries);
+  const errors = results.filter(Boolean);
+  const successCount = results.filter(result => result === null).length;
+  return {
+    sent: successCount > 0,
+    partial: successCount > 0 && errors.length > 0,
+    error: errors.join(' ')
+  };
 }
 
 function discordMention(discordId, fallbackName) {

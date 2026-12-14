@@ -2027,6 +2027,14 @@ test('admission Discord message aligns each photo with its text in one container
   assert.match(testResultsSource, /allowed_mentions: roleIds\.length \? \{ \.\.\.mentionPayload\.allowed_mentions, roles: roleIds \} : mentionPayload\.allowed_mentions,[\s\S]*?flags: 1 << 15/);
 });
 
+test('admission notification channels are independent', () => {
+  assert.match(testResultsSource, /if \(!admissionSetting\) deliveries\.push/);
+  assert.match(testResultsSource, /else deliveries\.push\(sendWebhookMessage/);
+  assert.match(testResultsSource, /if \(!testersSetting\) deliveries\.push/);
+  assert.match(testResultsSource, /else deliveries\.push\(sendWebhookComponents/);
+  assert.match(testResultsSource, /const successCount = results\.filter\(result => result === null\)\.length/);
+});
+
 test('ALS result embed contains tester, candidate, callsign, and verdict', () => {
   const embed = createAlsResultEmbed({ testerName: 'Tester', testerDiscordId: '111', candidateName: 'Candidat', candidateDiscordId: '222', result: 'Respins' });
   assert.equal(embed.title, 'Test ALS');
