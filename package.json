@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "googleapis": "^144.0.0",
+    "pg": "^8.16.3",
     "sanitize-html": "2.18.2"
   },
   "overrides": {
