@@ -2,21 +2,15 @@ import '../../lib/config.js';
 import { requireRequester } from '../../lib/request-auth.js';
 import { sameOrigin } from '../../lib/http.js';
 import { normalize, callsignNumber, isLeadershipRow, LEADERSHIP_MAX, normalizeTests } from '../../lib/access/shared.js';
+import { createServiceAccountSheetsClient } from '../../lib/google-sheets.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
 const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:T400';
 const GRANTS_RANGE = process.env.GOOGLE_GRANTS_RANGE || 'GRANTS!A1:F';
 const memberRowsCache = new WeakMap();
 function isLeadership(row) { return isLeadershipRow(row); }
-function authConfig() {
-  if (!process.env.GOOGLE_SERVICE_ACCOUNT_JSON && !process.env.GOOGLE_APPLICATION_CREDENTIALS) throw new Error('Google Sheets service account is not configured');
-}
 async function sheetsClient() {
-  authConfig();
-  const { google } = await import('googleapis');
-  const credentials = process.env.GOOGLE_SERVICE_ACCOUNT_JSON ? JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON) : undefined;
-  const auth = new google.auth.GoogleAuth({ credentials, scopes: ['https://www.googleapis.com/auth/spreadsheets'] });
-  return google.sheets({ version: 'v4', auth });
+  return createServiceAccountSheetsClient();
 }
 const GRANTS_WRITE_HEADER = ['discordId', 'callsign', 'grantedTests', 'updatedAt', 'lastSeen', 'grantMode'];
 function grantRowValues(grant) { return [grant.discordId, grant.callsign, normalizeTests(grant.grantedTests).join('|'), grant.updatedAt, grant.lastSeen || '', grant.grantMode === 'override' ? 'override' : '']; }

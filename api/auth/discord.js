@@ -5,6 +5,7 @@ import { storeDiscordAvatarHash } from '../../lib/access/avatar-store.js';
 import { functionsForDepartmentRow, readFunctionOverrides } from '../../lib/access/function-overrides.js';
 import { SupabaseKV } from '../../lib/storage/supabase-kv.js';
 import { fetchMemberGrants } from '../../lib/public-user.js';
+import { createServiceAccountSheetsClient } from '../../lib/google-sheets.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
 const SHEET_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:T400';
@@ -103,10 +104,7 @@ async function persistAvatarHash(user, discordUser) {
   }
   if (!process.env.GOOGLE_SERVICE_ACCOUNT_JSON && !process.env.GOOGLE_APPLICATION_CREDENTIALS) return;
   try {
-    const { google } = await import('googleapis');
-    const credentials = process.env.GOOGLE_SERVICE_ACCOUNT_JSON ? JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON) : undefined;
-    const auth = new google.auth.GoogleAuth({ credentials, scopes: ['https://www.googleapis.com/auth/spreadsheets'] });
-    const sheets = google.sheets({ version: 'v4', auth });
+    const sheets = await createServiceAccountSheetsClient();
     const existing = await sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: AVATAR_RANGE });
     const rows = Array.isArray(existing.data.values) ? existing.data.values : [];
     const index = rows.findIndex(row => String(row?.[0] || '').trim() === String(discordUser.id));

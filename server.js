@@ -5,7 +5,7 @@ import { URL } from 'node:url';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { google } from 'googleapis';
+import { createServiceAccountSheetsClient } from './lib/google-sheets.js';
 import { isLeadership, gradeGroupFor, catalog, automaticCoreTestsForMember, accessFor } from './lib/access/shared.js';
 import { readTestDefinitions, writeTestDefinitions } from './lib/test-definitions-store.js';
 import { authenticatedDiscordId, setAuthCookie as setSignedAuthCookie, clearAuthCookie } from './lib/auth-session.js';
@@ -116,8 +116,7 @@ function redirect(res, location) { res.writeHead(302, { Location: location }); r
 function json(res, code, data) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(data)); }
 async function sheetMember(discordId) {
   if (!process.env.GOOGLE_SERVICE_ACCOUNT_JSON && !process.env.GOOGLE_APPLICATION_CREDENTIALS) throw new Error('Google Sheets is not configured');
-  const auth = new google.auth.GoogleAuth({ scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'] });
-  const sheets = google.sheets({ version: 'v4', auth });
+  const sheets = await createServiceAccountSheetsClient({ scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'] });
   const result = await sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: SHEET_RANGE });
   const row = (result.data.values || []).slice(1).find(values => String(values?.[19] || '').trim() === String(discordId).trim());
   if (!row) return null;
