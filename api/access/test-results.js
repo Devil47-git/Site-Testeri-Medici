@@ -11,8 +11,8 @@ import { functionsForDepartmentRow, readFunctionOverrides } from '../../lib/acce
 import { addBonusEntries, BONUS_TEST_NAMES, clearBonusEntries, importLegacyBonusEntries, listBonusEntries } from '../../lib/access/bonus-store.js';
 import { LIFETIME_HISTORY_HEADER, isOnOrAfterTestCountReset, lifetimeRowForNewResult, lifetimeRowsForCurrentMembers, lifetimeRowsToAppend, lifetimeTestCounts, specialtyResultWasDelivered } from '../../lib/access/lifetime-test-history.js';
 
-const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
-const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:T400';
+const SHEET_ID = process.env.GOOGLE_SHEETS_ID || process.env.GOOGLE_SHEET_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
+const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || process.env.GOOGLE_SHEET_RANGE || 'LISTA DEPARTAMENT!A1:T400';
 const GRANTS_RANGE = process.env.GOOGLE_GRANTS_RANGE || 'GRANTS!A1:F';
 const RESULTS_RANGE = `${(process.env.GOOGLE_TEST_RESULTS_RANGE || 'TEST_HISTORY!A1:I').split('!')[0]}!A1:I`;
 const LIFETIME_RANGE = `${(process.env.GOOGLE_TEST_LIFETIME_RANGE || 'TEST_LIFETIME!A1:I').split('!')[0]}!A1:I`;
@@ -66,6 +66,9 @@ async function sheetsClient() {
   }
   const { google } = await import('googleapis');
   const credentials = process.env.GOOGLE_SERVICE_ACCOUNT_JSON ? JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON) : undefined;
+  if (typeof credentials?.private_key === 'string') {
+    credentials.private_key = credentials.private_key.replace(/\\n/g, '\n');
+  }
   const auth = new google.auth.GoogleAuth({ credentials, scopes: ['https://www.googleapis.com/auth/spreadsheets'] });
   return google.sheets({ version: 'v4', auth });
 }
@@ -102,6 +105,42 @@ async function ensureResultsSheet(sheets) { return ensureSheet(sheets, sheetTitl
 async function readValues(sheets, range) {
   const result = await sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range });
   return Array.isArray(result.data.values) ? result.data.values : [];
+}
+
+async function readPublicValues(range) {
+  const key = String(process.env.GOOGLE_API_KEY || '').trim();
+  if (!key) throw new Error('GOOGLE_API_KEY is not configured');
+  const response = await withTimeout(
+    fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(range)}?key=${encodeURIComponent(key)}`),
+    HISTORY_WRITE_TIMEOUT_MS,
+    'Google Sheets read timed out'
+  );
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !Array.isArray(data?.values)) throw new Error('Google Sheets read failed');
+  return data.values;
+}
+
+async function readMemberRows(sheets) {
+  if (sheets) {
+    try {
+      return await withTimeout(readValues(sheets, MEMBER_RANGE), HISTORY_WRITE_TIMEOUT_MS, 'Google Sheets member read timed out');
+    } catch (error) {
+      if (!String(process.env.GOOGLE_API_KEY || '').trim()) throw error;
+      console.error('Service account member read failed; falling back to GOOGLE_API_KEY:', error);
+    }
+  }
+  return readPublicValues(MEMBER_RANGE);
+}
+
+async function readGrantRows(sheets) {
+  if (sheets) {
+    try {
+      return await withTimeout(readValues(sheets, GRANTS_RANGE), HISTORY_WRITE_TIMEOUT_MS, 'Google Sheets grants read timed out');
+    } catch (error) {
+      if (!String(process.env.GOOGLE_API_KEY || '').trim()) return [];
+    }
+  }
+  return readPublicValues(GRANTS_RANGE).catch(() => []);
 }
 
 async function ensureTestCountResetRow(sheets) {
@@ -304,14 +343,9 @@ async function importLifetimeRowsForCurrentMembers(sheets) {
   };
 }
 
-async function findRequester(sheets, discordId) {
-  const members = await readValues(sheets, MEMBER_RANGE);
-  return members.slice(1).find(row => String(row[19] || '').trim() === discordId) || null;
-}
-
 async function canRecordTest(sheets, member, discordId, testName) {
   if (isLeadershipRow(member)) return true;
-  const grants = (await readValues(sheets, GRANTS_RANGE).catch(() => [])).slice(1);
+  const grants = (await readGrantRows(sheets)).slice(1);
   const grant = grants.find(row => String(row[0] || '').trim() === discordId);
   const storedGrant = grant ? { grantMode: String(grant[5] || '').trim(), grantedTests: normalizeTests(String(grant[2] || '').split('|')) } : null;
   let overrides = new Map();
@@ -326,8 +360,12 @@ async function canRecordTest(sheets, member, discordId, testName) {
 
 function webhookUrl(value) {
   try {
-    const url = new URL(value);
-    return url.protocol === 'https:' && url.hostname === 'discord.com' && url.pathname.startsWith('/api/webhooks/') ? url.toString() : '';
+    const url = new URL(String(value || '').trim());
+    return url.protocol === 'https:'
+      && ['discord.com', 'discordapp.com', 'ptb.discord.com', 'canary.discord.com'].includes(url.hostname)
+      && url.pathname.startsWith('/api/webhooks/')
+      ? url.toString()
+      : '';
   } catch {
     return '';
   }
@@ -559,11 +597,20 @@ export default async function handler(req, res) {
   if (!discordId) return;
 
   try {
-    const sheets = await sheetsClient();
-    const member = await findRequester(sheets, discordId);
+    let sheets = null;
+    let sheetsInitError = '';
+    try {
+      sheets = await sheetsClient();
+    } catch (error) {
+      sheetsInitError = error.message || 'Google Sheets service account is not configured';
+      console.error('Google Sheets service account unavailable:', error);
+    }
+    const memberRowsRaw = await readMemberRows(sheets);
+    const member = memberRowsRaw.slice(1).find(row => String(row?.[19] || '').trim() === discordId) || null;
     if (!member) return json(res, 403, { error: 'Requester is not a department member' });
 
     if (req.method === 'GET' && req.query?.view === 'bonuses') {
+      if (!sheets) throw new Error(sheetsInitError || 'Google Sheets service account is not configured');
       const requesterCallsign = callsignNumber(member[2]);
       if (requesterCallsign < 1 || requesterCallsign > 20) return json(res, 403, { error: 'Pagina Bonusuri este rezervată conducerii cu callsign între 001 și 020.' });
       const from = String(req.query?.from || '');
@@ -593,11 +640,13 @@ export default async function handler(req, res) {
 
     if (req.method === 'POST') {
       if (req.body?.action === 'import-lifetime-counts') {
+        if (!sheets) throw new Error(sheetsInitError || 'Google Sheets service account is not configured');
         if (!canResetTestCounts(member)) return json(res, 403, { error: 'Importul testelor este rezervat conducerii cu callsign între 001 și 020.' });
         const result = await importLifetimeRowsForCurrentMembers(sheets);
         return json(res, 200, { success: true, ...result });
       }
       if (req.body?.action === 'restore-counts') {
+        if (!sheets) throw new Error(sheetsInitError || 'Google Sheets service account is not configured');
         if (!canResetTestCounts(member)) return json(res, 403, { error: 'Restaurarea testelor este rezervată conducerii cu callsign între 001 și 020' });
         if (!bonusRedis.isConfigured) return json(res, 503, { error: 'Bonusurile de restaurare nu sunt disponibile în stocarea Supabase.' });
         const [dayRows] = await bonusRedis.pipeline([['SMEMBERS', 'site-testeri-medici:bonuses:v1:days']]);
@@ -662,6 +711,7 @@ export default async function handler(req, res) {
         return json(res, 200, { success: true, restored: missingRows.length, preserved: currentRows.length - 1 });
       }
       if (req.body?.action === 'reset-counts') {
+        if (!sheets) throw new Error(sheetsInitError || 'Google Sheets service account is not configured');
         if (!canResetTestCounts(member)) return json(res, 403, { error: 'Resetarea testelor este rezervată conducerii cu callsign între 001 și 020' });
         const resetAt = new Date().toISOString();
         await setTestCountResetAt(sheets, resetAt);
@@ -696,7 +746,7 @@ export default async function handler(req, res) {
         const result = String(req.body?.result || '').trim();
         if (!candidateCallsign) return json(res, 400, { error: 'Testul necesită callsign-ul candidatului.' });
         if (!['Admis', 'Respins'].includes(result)) return json(res, 400, { error: 'Invalid test result' });
-        const candidateRows = (await readValues(sheets, MEMBER_RANGE)).slice(1).filter(Array.isArray);
+        const candidateRows = memberRowsRaw.slice(1).filter(Array.isArray);
         const candidate = candidateForCallsign(candidateRows, candidateCallsign);
         if (!candidate) return json(res, 404, { error: 'Nu a fost găsit un candidat cu acest callsign în coloana C.' });
         const candidateIndex = candidateRows.findIndex(row => callsignNumber(row[2]) === callsignNumber(candidateCallsign));
@@ -710,16 +760,18 @@ export default async function handler(req, res) {
         const cooldownExpiry = result === 'Respins' ? failedTestCooldownExpiry(testName) : '';
         specialtyDetails = { ...specialtyNotificationDetails(candidate, result), cooldownExpiry };
         if (cooldownExpiry && result === 'Admis') {
-          const existingCooldowns = String(candidateRow[18] || '').trim();
-          const cooldownLabel = testName.replace(/^Test\s+/i, '');
-          const cooldownValue = `${existingCooldowns ? `${existingCooldowns} / ` : ''}${cooldownLabel} ${cooldownExpiry}`;
-          const memberSheetRange = MEMBER_RANGE.slice(0, MEMBER_RANGE.lastIndexOf('!'));
-          await sheets.spreadsheets.values.update({
-            spreadsheetId: SHEET_ID,
-            range: `${memberSheetRange}!S${candidateIndex + 2}`,
-            valueInputOption: 'RAW',
-            requestBody: { values: [[cooldownValue]] }
-          });
+          if (sheets) {
+            const existingCooldowns = String(candidateRow[18] || '').trim();
+            const cooldownLabel = testName.replace(/^Test\s+/i, '');
+            const cooldownValue = `${existingCooldowns ? `${existingCooldowns} / ` : ''}${cooldownLabel} ${cooldownExpiry}`;
+            const memberSheetRange = MEMBER_RANGE.slice(0, MEMBER_RANGE.lastIndexOf('!'));
+            await sheets.spreadsheets.values.update({
+              spreadsheetId: SHEET_ID,
+              range: `${memberSheetRange}!S${candidateIndex + 2}`,
+              valueInputOption: 'RAW',
+              requestBody: { values: [[cooldownValue]] }
+            });
+          }
         }
       }
       if (testName === 'Adeverință medicală') {
@@ -749,6 +801,7 @@ export default async function handler(req, res) {
           ? sendSpecialtyNotification(testName, { testerDiscordId: discordId, testerName: String(member[3] || '').trim().slice(0, 100), ...specialtyDetails })
           : Promise.resolve(undefined);
       const sheetWork = (async () => {
+        if (!sheets) throw new Error(sheetsInitError || 'Google Sheets service account is not configured');
         const startedAt = Date.now();
         const rows = await withTimeout(ensureResultsHeader(sheets), HISTORY_WRITE_TIMEOUT_MS, 'Google Sheets history unavailable');
         if (rows.length) {
@@ -834,8 +887,23 @@ export default async function handler(req, res) {
       let certificateNumber;
       let certificateNotification;
       if (certificateDetails) {
-        certificateNumber = await appendMedicalCertificate(sheets, certificateDetails, { discordId, name: String(member[3] || '').trim().slice(0, 100) });
-        certificateNotification = await sendMedicalCertificateNotification(certificateDetails, certificateNumber, discordId);
+        if (sheets) {
+          try {
+            certificateNumber = await withTimeout(
+              appendMedicalCertificate(sheets, certificateDetails, { discordId, name: String(member[3] || '').trim().slice(0, 100) }),
+              HISTORY_WRITE_TIMEOUT_MS,
+              'Google Sheets medical certificate write timed out'
+            );
+          } catch (error) {
+            historySaved = false;
+            historyError = error.message || 'Google Sheets medical certificate write failed';
+            console.error('Medical certificate history write failed; Discord notification remains available:', error);
+          }
+        } else {
+          historySaved = false;
+          historyError ||= sheetsInitError || 'Google Sheets service account is not configured';
+        }
+        certificateNotification = await sendMedicalCertificateNotification(certificateDetails, certificateNumber || '—', discordId);
       }
       return json(res, 200, {
         success: true,
@@ -847,6 +915,7 @@ export default async function handler(req, res) {
       });
     }
 
+    if (!sheets) throw new Error(sheetsInitError || 'Google Sheets service account is not configured');
     const rows = await ensureResultsHeader(sheets);
     let lifetimeRows;
     try {

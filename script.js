@@ -745,7 +745,7 @@ function testRunNotificationStatus(saved) {
   if (saved.historySaved === false) {
     return saved.discordNotificationsSent
       ? `Mesajul Discord a fost trimis, dar numărătoarea nu s-a salvat. ${saved.historyError || ''}`
-      : `Numărătoarea nu s-a salvat și mesajul Discord nu a fost trimis. ${saved.discordNotificationError || saved.historyError || ''}`;
+      : `Numărătoarea nu s-a salvat și mesajul Discord nu a fost trimis. ${[saved.discordNotificationError, saved.historyError].filter(Boolean).join(' ')}`;
   }
   return saved.discordNotificationsSent
     ? 'Notificarea Discord a fost trimisă.'
@@ -4474,15 +4474,15 @@ function wireTestEvents(testName, definition) {
       if (saved.historySaved === false) {
         status = saved.discordNotificationsSent
           ? `Mesajul Discord a fost trimis${saved.discordNotificationsPartial ? ' parțial' : ''}, dar numărătoarea nu s-a salvat. ${saved.historyError || ''}${saved.discordNotificationError ? ` ${saved.discordNotificationError}` : ''}`
-          : `Numărătoarea nu s-a salvat și mesajul Discord nu a fost trimis. ${saved.discordNotificationError || saved.historyError || ''}`;
+          : `Numărătoarea nu s-a salvat și mesajul Discord nu a fost trimis. ${[saved.discordNotificationError, saved.historyError].filter(Boolean).join(' ')}`;
       } else if ((isApplicationTest || isMedicalCertificate || Object.hasOwn({ 'Test ALS': true, 'Test SMULS': true, 'Test MOTO': true, 'Test PILOT': true, 'Test parașutiști': true }, testName)) && !saved.discordNotificationsSent) status = `Rezultatul a fost salvat, dar notificările Discord nu au fost trimise. ${saved.discordNotificationError || 'Verifică setările webhook.'}`;
       else if (saved.discordNotificationsPartial) status = `Rezultatul a fost salvat. Notificarea Discord a fost trimisă doar parțial. ${saved.discordNotificationError || ''}`;
       if (isMedicalCertificate) {
         certificateNumber = saved.certificateNumber;
-        if (saved.discordNotificationsSent) status = `Adeverința cu numărul ${certificateNumber} a fost trimisă.`;
+        if (saved.historySaved !== false && saved.discordNotificationsSent) status = `Adeverința cu numărul ${certificateNumber} a fost trimisă.`;
       }
     }
-    catch (error) { status = `Rezultatul a fost afișat, dar numărătoarea nu s-a salvat: ${error.message}`; }
+    catch (error) { status = `Rezultatul a fost afișat, dar numărătoarea nu s-a salvat și mesajul Discord nu a fost trimis: ${error.message}`; }
     const isSpecialtyTest = ['Test ALS', 'Test SMULS', 'Test MOTO', 'Test PILOT', 'Test parașutiști'].includes(testName);
     const specialtySummary = isSpecialtyTest ? `Callsign: ${candidateInput.value.trim()}\nNume candidat: ${alsCandidateNameInput.value.trim()}\nRezultat: ${result}` : '';
     const summary = isApplicationTest ? admissionCandidateSummary(result) : isMedicalCertificate ? `D.M.L.S. - EVIDENTA MEDICA NR. ${certificateNumber || '—'}\nNume: ${document.querySelector('#certificate-last-name').value.trim()}\nPrenume: ${document.querySelector('#certificate-first-name').value.trim()}\nRezultat: ${result}` : specialtySummary || candidateSummary(member, result) || `Rezultat: ${result}`;
