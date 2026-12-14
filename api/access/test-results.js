@@ -338,7 +338,7 @@ function admissionWebhookName({ testName, testType }) {
 }
 
 async function sendWebhookMessage(url, embed, testerDiscordId, identity = {}) {
-  const response = await fetch(url, {
+  const response = await fetch(webhookWaitUrl(url), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...webhookRequestIdentity(identity), ...discordTesterMentionPayload(testerDiscordId), embeds: [embed] })
@@ -357,7 +357,13 @@ async function sendWebhookImages(url, embeds, images, testerDiscordId, identity 
 export function webhookComponentsUrl(value) {
   const url = new URL(value);
   url.searchParams.set('with_components', 'true');
-  url.searchParams.set('wait', 'false');
+  url.searchParams.set('wait', 'true');
+  return url.toString();
+}
+
+export function webhookWaitUrl(value) {
+  const url = new URL(value);
+  url.searchParams.set('wait', 'true');
   return url.toString();
 }
 
