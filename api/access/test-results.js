@@ -887,10 +887,7 @@ export default async function handler(req, res) {
     return json(res, 200, { counts: visibleCounts, processedCounts: visibleProcessedCounts });
   } catch (error) {
     console.error('Test history failed:', error);
-    return json(res, 500, {
-      error: 'Test history unavailable',
-      ...(req.query?.debug === '1' ? { detail: error.message || String(error) } : {})
-    });
+    return json(res, 500, { error: 'Test history unavailable' });
   }
 }
 
