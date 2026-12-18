@@ -696,6 +696,8 @@ function renderAvailableTestsSubmenu() {
   if (bonusNav) bonusNav.hidden = !hasLeadershipCallsign(currentUser);
   const adventCalendarNav = document.querySelector('#advent-calendar-nav');
   if (adventCalendarNav) adventCalendarNav.hidden = !currentUser?.discordId;
+  const reportsNav = document.querySelector('#reports-nav');
+  if (reportsNav) reportsNav.hidden = !currentUser?.discordId;
   const guideNav = document.querySelector('#guide-nav');
   if (guideNav) guideNav.hidden = !canViewGuide(currentUser);
   renderGuideSubmenu();
@@ -1754,6 +1756,357 @@ async function registerForAdventDay(day, status, button) {
   }
 }
 
+const REPORT_CATEGORIES = [
+  { id: 'plagi', label: 'PLAGI', items: [
+    { code: '2.01', label: 'Dezinfectare și pansament simplu' },
+    { code: '2.02', label: 'Hemostază' },
+    { code: '2.03', label: 'Sutură plagă' },
+    { code: '2.04', label: 'Extragere glonț' },
+    { code: '2.05', label: 'Garou' },
+    { code: '2.06', label: 'Plagă înjunghiată' }
+  ] },
+  { id: 'fracturi', label: 'FRACTURI', items: [
+    { code: '3.01', label: 'Atelă' },
+    { code: '3.02', label: 'Luxație' },
+    { code: '3.03', label: 'Fractură închisă - gips' },
+    { code: '3.04', label: 'Fractură deschisă' },
+    { code: '3.05', label: 'Guler cervical' },
+    { code: '3.06', label: 'Traumatism cranian' },
+    { code: '3.07', label: 'Scaun cu rotile' }
+  ] },
+  { id: 'arsuri', label: 'ARSURI', items: [
+    { code: '4.01–4.03', label: 'Arsuri' },
+    { code: '4.04', label: 'Electrocutare' }
+  ] },
+  { id: 'intox', label: 'INTOX', items: [
+    { code: '5.01', label: 'Intoxicație alimentară' },
+    { code: '5.02', label: 'Intoxicație cu alcool' },
+    { code: '5.03', label: 'Supradoză' },
+    { code: '5.04', label: 'Intoxicație cu fum' },
+    { code: '5.05', label: 'Lavaj gastric' }
+  ] },
+  { id: 'resuscitare', label: 'RESUSCITARE', items: [
+    { code: '6.01', label: 'CPR (cu B.L.S.)' },
+    { code: '6.02', label: 'Defibrilare (cu B.L.S.)' },
+    { code: '6.03', label: 'Intubație' },
+    { code: '6.04', label: 'Oxigenoterapie' }
+  ] },
+  { id: 'chirurgie', label: 'CHIRURGIE', items: [
+    { code: '7.01', label: 'Minoră' },
+    { code: '7.02', label: 'Majoră' },
+    { code: '7.03', label: 'Laparotomie exploratorie' },
+    { code: '7.04', label: 'Amputație' }
+  ] },
+  { id: 'transport', label: 'TRANSPORT', items: [
+    { code: '8.01', label: 'Ambulanță' },
+    { code: '8.02', label: 'Elicopter' },
+    { code: '8.03', label: 'Intervenție la domiciliu' },
+    { code: '8.04', label: 'Descarcerare' }
+  ] }
+];
+const REPORT_PROCEDURE_TEXT = {
+  '2.01': {
+    diagnostic: 'plagă superficială sau cu leziune tegumentară, fără semne evidente de complicație imediată',
+    description: 'Zona afectată a fost examinată atent, iar echipa medicală a îndepărtat corpurile străine vizibile și impuritățile de la suprafața plăgii. Leziunea a fost dezinfectată corespunzător, iar zona a fost acoperită cu un pansament simplu, curat și adecvat, pentru protejarea țesuturilor și prevenirea contaminării.'
+  },
+  '2.02': {
+    diagnostic: 'sângerare externă activă sau risc de hemoragie la nivelul unei plăgi',
+    description: 'Echipa medicală a aplicat presiune locală directă asupra zonei care sângera și a verificat dacă fluxul sângeros a diminuat. După controlul hemoragiei, leziunea a fost protejată și supravegheată pentru confirmarea opririi sângerării și pentru prevenirea reapariției acesteia.'
+  },
+  '2.03': {
+    diagnostic: 'plagă cu discontinuitate tegumentară care necesită aproximarea marginilor',
+    description: 'Marginile plăgii au fost evaluate, curate și pregătite pentru sutură. Echipa medicală a aproximat țesuturile afectate, a realizat sutura necesară și a aplicat un pansament protector, urmărind alinierea corectă a plăgii și menținerea condițiilor de vindecare.'
+  },
+  '2.04': {
+    diagnostic: 'plagă penetrantă cu corp străin metalic sau glonț inclus în țesut',
+    description: 'Zona afectată a fost examinată și stabilizată înaintea intervenției. Glonțul a fost extras cu atenție, iar leziunea rezultată a fost curățată, dezinfectată și pansată, cu urmărirea semnelor de sângerare sau infectare.'
+  },
+  '2.05': {
+    diagnostic: 'hemoragie severă la nivelul unui membru, cu necesitatea controlului circulației periferice',
+    description: 'Echipa medicală a aplicat garoul în zona indicată, între rana și rădăcina membrului, și a verificat oprirea sângerării. Aplicarea a fost consemnată, iar pacientul a fost supravegheat continuu pentru prevenirea agravării leziunii și pentru pregătirea transportului.'
+  },
+  '2.06': {
+    diagnostic: 'plagă înjunghiată cu posibilă afectare profundă a țesuturilor',
+    description: 'Pacientul a fost evaluat pentru localizarea și profunzimea plăgii, iar zona a fost protejată fără a deplasa obiectul penetrant dacă acesta era prezent. Echipa medicală a controlat sângerarea, a acoperit leziunea și a menținut pacientul în supraveghere pentru depistarea rapidă a unei deteriorări.'
+  },
+  '3.01': {
+    diagnostic: 'suspect de leziune osoasă sau traumă la nivelul unui membru, cu necesitatea imobilizării',
+    description: 'Membrul afectat a fost examinat, poziționat în maniera cea mai confortabilă și imobilizat cu o atelă adecvată. Echipa medicală a verificat stabilitatea, alinierea și circulația distală, iar atela a fost fixată pentru prevenirea deplasărilor suplimentare.'
+  },
+  '3.02': {
+    diagnostic: 'luxație articulară cu modificarea poziției normale a articulației',
+    description: 'Articulația afectată a fost evaluată și menținută în poziție de protecție, fără forțare. Echipa medicală a realizat manevra de reducere potrivită, a verificat revenirea articulației la poziția normală și a aplicat imobilizarea necesară pentru stabilizarea zonei.'
+  },
+  '3.03': {
+    diagnostic: 'fractură închisă cu integritatea pielii păstrată',
+    description: 'Zona suspectată de fractură a fost imobilizată cu grijă, iar echipa medicală a verificat circulația, sensibilitatea și motilitatea membrului. După stabilizare, pacientul a fost pregătit pentru aplicarea gipsului, iar zona a fost supravegheată pentru prevenirea unei compresii excesive.'
+  },
+  '3.04': {
+    diagnostic: 'fractură deschisă cu expunerea segmentului osos sau comunicarea plăgii cu focarul fracturii',
+    description: 'Leziunea a fost acoperită și protejată imediat, iar sângerarea a fost controlată fără a forța fragmentul osos. Echipa medicală a imobilizat membrul, a menținut zona în condiții curate și a pregătit pacientul pentru continuarea tratamentului în cadrul spitalului.'
+  },
+  '3.05': {
+    diagnostic: 'suspect de traumă cervicală cu risc de afectare neurologică',
+    description: 'Capul și coloana cervicală au fost menținute în poziție neutră, iar pacientul a fost imobilizat cu guler cervical. Echipa medicală a verificat permanent poziția, respirația și răspunsul neurologic, evitând orice mișcare inutilă a regiunii cervicale.'
+  },
+  '3.06': {
+    diagnostic: 'traumatism cranian cu posibilă afectare neurologică',
+    description: 'Pacientul a fost evaluat din punct de vedere neurologic, iar echipa medicală a verificat nivelul de conștiență, răspunsul la stimul și semnele de deteriorare. Capul a fost menținut stabil, iar pacientul a fost supravegheat continuu pentru identificarea rapidă a unei modificări de stare.'
+  },
+  '3.07': {
+    diagnostic: 'limitație de mobilitate sau traumă care impune transportul în poziție sigură',
+    description: 'Pacientul a fost transferat cu atenție pe scaunul cu rotile, iar poziția acestuia a fost stabilizată înainte de deplasare. Echipa medicală a verificat că pacientul nu este expus unor mișcări suplimentare și a menținut supravegherea pe tot parcursul transportului.'
+  },
+  '4.01–4.03': {
+    diagnostic: 'arsură termică cu afectarea tegumentului și risc de deteriorare tisulară',
+    description: 'Zona arsă a fost evaluată, iar echipa medicală a oprit expunerea la sursa de căldură și a protejat tegumentul afectat. Arsura a fost răcită în mod adecvat, acoperită cu material steril și supravegheată pentru prevenirea infectării și pentru limitarea progresiei leziunii.'
+  },
+  '4.04': {
+    diagnostic: 'leziune produsă prin electrocutare, cu posibilă afectare internă și ritmică',
+    description: 'Pacientul a fost separat de sursa electrică înaintea abordării, iar echipa medicală a verificat respirația, circulația și semnele de traumă. Zona de contact a fost examinată și protejată, iar pacientul a fost supravegheat pentru eventuale modificări ale stării generale.'
+  },
+  '5.01': {
+    diagnostic: 'intoxicație alimentară cu tulburări gastrointestinale și risc de deshidratare',
+    description: 'Echipa medicală a evaluat simptomele, momentul ingerării și posibilele produse implicate. Pacientul a fost menținut în supraveghere, iar măsurile de susținere au fost aplicate pentru stabilizarea stării generale și prevenirea agravării deshidratării.'
+  },
+  '5.02': {
+    diagnostic: 'intoxicație alcoolică cu afectarea nivelului de conștiență și a coordonării',
+    description: 'Pacientul a fost evaluat pentru nivelul de conștiență, respirație și răspuns neurologic. Echipa medicală a menținut căile respiratorii libere, a supravegheat semnele vitale și a prevenit posibilele accidente prin menținerea pacientului într-o poziție sigură.'
+  },
+  '5.03': {
+    diagnostic: 'supradoză medicamentosă sau toxică cu risc de compromitere respiratorie',
+    description: 'Echipa medicală a identificat, dacă a fost posibil, substanta ingerată și timpul expunerii. Pacientul a fost monitorizat, iar măsurile de susținere au fost aplicate pentru menținerea respirației și a circulației până la stabilizarea stării.'
+  },
+  '5.04': {
+    diagnostic: 'intoxicație cu fum, cu posibilă afectare respiratorie',
+    description: 'Pacientul a fost separat de zona cu fum, iar echipa medicală a verificat respirația, tusea, nivelul de conștiență și semnele de dificultate respiratorie. Căile respiratorii au fost menținute libere, iar pacientul a fost supravegheat pentru orice deteriorare.'
+  },
+  '5.05': {
+    diagnostic: 'intoxicație cu ingestie toxică, cu indicația pentru evacuarea conținutului gastric',
+    description: 'Echipa medicală a evaluat pacientul înaintea procedurii și a pregătit instalația necesară pentru lavajul gastric. Procedura a fost realizată cu atenție, iar pacientul a fost supravegheat ulterior pentru detectarea unor complicații și pentru stabilizarea stării generale.'
+  },
+  '6.01': {
+    diagnostic: 'stop cardio-respirator și necesitatea reanimării cardiopulmonare',
+    description: 'Echipa medicală a verificat lipsa răspunsului și a început imediat CPR-ul cu tehnica B.L.S. Compresiile toracice și ventilațiile au fost realizate ritmic, iar pacientul a fost reevaluat periodic pentru verificarea revenirii circulației și a respirației.'
+  },
+  '6.02': {
+    diagnostic: 'aritimie severă sau stop cardiac cu indicația pentru defibrilare',
+    description: 'Pacientul a fost conectat la dispozitivul de defibrilare, iar ritmul cardiac a fost analizat înaintea aplicării șocului. Echipa medicală a administrat defibrilarea conform indicației, apoi a continuat reanimarea și monitorizarea stării pacientului.'
+  },
+  '6.03': {
+    diagnostic: 'insuficiență respiratorie severă cu necesitatea protejării căilor aeriene',
+    description: 'Căile aeriene ale pacientului au fost evaluate, iar echipa medicală a realizat intubația pentru menținerea ventilației. Poziția tubului a fost verificată, iar pacientul a fost conectat la suportul respirator și supravegheat continuu.'
+  },
+  '6.04': {
+    diagnostic: 'insuficiență respiratorie sau scădere a saturației de oxigen',
+    description: 'Pacientul a fost evaluat pentru dificultatea respiratorie, iar echipa medicală a aplicat oxigenoterapia prin dispozitivul adecvat. Fluxul a fost ajustat în funcție de răspuns, iar pacientul a fost supravegheat pentru îmbunătățirea respirației și a nivelului de conștiență.'
+  },
+  '7.01': {
+    diagnostic: 'intervenție chirurgicală minoră, cu afectarea limitată a țesuturilor',
+    description: 'Zona de interes a fost examinată, pregătită și antiseptizată, iar echipa medicală a realizat intervenția chirurgicală minoră cu respectarea condițiilor de asepsie. Leziunea a fost închisă, protejată și supravegheată pentru prevenirea sângerării sau infectării.'
+  },
+  '7.02': {
+    diagnostic: 'afecțiune chirurgicală majoră cu necesitatea unei intervenții complexe',
+    description: 'Pacientul a fost evaluat complet înaintea intervenției, iar echipa medicală a pregătit zona și a realizat procedura chirurgicală majoră conform indicării. Stabilitatea pacientului a fost monitorizată permanent, iar răspunsul la intervenție a fost verificat.'
+  },
+  '7.03': {
+    diagnostic: 'suspect de afecțiune abdominală internă care necesită explorarea cavității',
+    description: 'Pacientul a fost evaluat pentru durere, sensibilitate și semne de afectare abdominală. Echipa medicală a realizat laparotomia exploratorie, a inspectat cavitatea abdominală și a consemnat constatările, urmând stabilizarea pacientului după procedură.'
+  },
+  '7.04': {
+    diagnostic: 'leziune severă sau afectare tisulară ireversibilă cu indicația pentru amputare',
+    description: 'Zona afectată a fost evaluată și stabilizată, iar echipa medicală a realizat amputarea indicată cu respectarea procedurilor chirurgicale. Sângerarea a fost controlată, iar pacientul a fost supravegheat pentru recuperarea post-intervenție și prevenirea complicațiilor.'
+  },
+  '8.01': {
+    diagnostic: 'pacient care necesită transport medical controlat cu ambulanța',
+    description: 'Pacientul a fost stabilizat, poziționat în siguranță și transferat în ambulanță. Echipa medicală a menținut supravegherea pe parcursul transportului, a verificat semnele vitale și a transmis informațiile necesare pentru continuarea tratamentului la spital.'
+  },
+  '8.02': {
+    diagnostic: 'pacient care necesită transport rapid sau acces în zonă dificilă prin elicopter',
+    description: 'Pacientul a fost pregătit pentru transportul aerian, iar echipa medicală a verificat stabilitatea și fixarea acestuia. Pe parcursul zborului, pacientul a fost supravegheat continuu, iar intervențiile necesare au fost menținute pentru evitarea unei deteriorări.'
+  },
+  '8.03': {
+    diagnostic: 'situație medicală care necesită intervenție directă la domiciliul pacientului',
+    description: 'Echipa medicală s-a deplasat la domiciliu, a evaluat pacientul în mediul în care se afla și a aplicat măsurile necesare. După stabilizare, pacientul a fost consiliat și, dacă situația o impunea, pregătit pentru transportul către spital.'
+  },
+  '8.04': {
+    diagnostic: 'pacient aflat într-o zonă dificil accesibilă sau blocat de materiale și structuri',
+    description: 'Echipa medicală a evaluat accesul și riscurile de la locul intervenției, apoi a realizat descarcerarea pacientului fără expunerea acestuia la mișcări suplimentare. După eliberare, pacientul a fost stabilizat și pregătit pentru transportul medical.'
+  }
+};
+const REPORT_HOSPITALS = ['Spital Eclipse', 'Spital Sandy Shore', 'Spital Paleto', 'Spital Roxwood'];
+let reportActiveCategory = 'plagi';
+const reportSelections = new Set();
+function reportResetFields() {
+  const now = new Date();
+  const pad = value => String(value).padStart(2, '0');
+  return {
+    lastName: '',
+    firstName: '',
+    cnp: '',
+    date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+    time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
+    zone: '',
+    hospital: ''
+  };
+}
+let reportFields = reportResetFields();
+function reportOptionKey(categoryId, code) { return `${categoryId}:${code}`; }
+function buildReportText(fields, selectedKeys) {
+  const selected = REPORT_CATEGORIES.flatMap(category => category.items.map(item => ({ categoryId: category.id, ...item })))
+    .filter(item => selectedKeys.has(`${item.categoryId}:${item.code}`));
+  const dateParts = String(fields.date || '').split('-');
+  const date = dateParts.length === 3 ? `${dateParts[2]}.${dateParts[1]}.${dateParts[0]}` : 'Necompletată';
+  const name = [fields.lastName, fields.firstName].map(value => String(value || '').trim()).filter(Boolean).join(' ') || 'Necompletat';
+  const time = fields.time || 'necompletată';
+  const zone = fields.zone || 'necompletată';
+  const hospital = fields.hospital || 'necompletat';
+  const cnp = fields.cnp || 'necompletat';
+  const opening = `La data de ${date}, la ora ${time}, pacientul ${name}, identificat prin CNP ${cnp}, a ajuns în zona ${zone} și a fost evaluat de echipa medicală de la ${hospital}. La examinare, medicii au verificat starea generală, nivelul de conștiență, respirația și circulația pacientului, iar constatările au fost consemnate pentru continuarea asistentei.`;
+  if (!selected.length) {
+    return `${opening}\n\nÎn această etapă, nu a fost selectată nicio intervenție medicală. Raportul trebuie completat cu procedurile aplicate înainte de utilizare, deoarece lipsa acestora nu permite descrierea exactă a diagnosticului și a tratamentului acordat pacientului. Pacientul trebuie reevaluat, iar intervențiile medicale efectuate trebuie selectate pentru completarea finală a raportului.`;
+  }
+  const subjects = ['Personalul medical', 'Medicii', 'Echipa de intervenție', 'Medicii de gardă'];
+  const connectors = ['La examinare', 'În continuare', 'În aceeași etapă', 'Totodată', 'Ulterior'];
+  const interventionNarrative = selected.map((item, index) => {
+    const details = REPORT_PROCEDURE_TEXT[item.code];
+    const diagnostic = details?.diagnostic || 'afecțiune medicală care necesită evaluare și intervenție corespunzătoare';
+    const subject = subjects[index % subjects.length];
+    const description = (details?.description || `Echipa medicală a evaluat situația pacientului și a aplicat măsurile necesare pentru ${item.label.toLocaleLowerCase('ro')}.`)
+      .replace(/^Echipa medicală/, subject)
+      .replace(/a aplicat presiune locală directă/, 'a exercitat presiune locală directă')
+      .replace(/a aplicat garoul/, 'a poziționat garoul')
+      .replace(/a aplicat oxigenoterapia/, 'a administrat oxigenoterapia')
+      .replace(/a aplicat/, 'a pus în practică')
+      .replace(/a realizat/, 'a efectuat')
+      .replace(/a început/, 'a inițiat')
+      .replace(/a menținut/, 'a păstrat');
+    const connector = connectors[index % connectors.length];
+    return `${connector}, s-a constatat ${diagnostic}. ${description}`;
+  }).join('\n\n');
+  const conclusion = selected.length > 1
+    ? 'În urma aplicării tuturor măsurilor selectate, pacientul a fost monitorizat pentru depistarea unei deteriorări, iar echipa medicală a menținut stabilitatea generală. Intervențiile au fost integrate într-un plan unic de asistare, iar pacientul a fost pregătit pentru continuarea observației și pentru eventualul transport către spital.'
+    : 'În urma aplicării măsurii medicale selectate, pacientul a fost monitorizat pentru depistarea unei deteriorări, iar echipa medicală a menținut stabilitatea generală. Intervenția a fost consemnată pentru continuarea observației și pentru eventualul transport către spital.';
+  return `${opening}\n\n${interventionNarrative}\n\n${conclusion}`;
+}
+function renderReportsView() {
+  const activeCategory = REPORT_CATEGORIES.find(category => category.id === reportActiveCategory) || REPORT_CATEGORIES[0];
+  const categoryTabs = REPORT_CATEGORIES.map(category => {
+    const selected = category.items.filter(item => reportSelections.has(reportOptionKey(category.id, item.code))).length;
+    return `<button type="button" role="tab" class="report-category-tab${category.id === activeCategory.id ? ' is-active' : ''}" data-report-category="${category.id}" aria-selected="${category.id === activeCategory.id}">${escapeHtml(category.label)}${selected ? `<span>${selected}</span>` : ''}</button>`;
+  }).join('');
+  const options = activeCategory.items.map(item => {
+    const selected = reportSelections.has(reportOptionKey(activeCategory.id, item.code));
+    return `<button type="button" class="report-option${selected ? ' is-selected' : ''}" data-report-option="${escapeHtml(reportOptionKey(activeCategory.id, item.code))}" aria-pressed="${selected}"><span>${escapeHtml(item.code)}</span><strong>${escapeHtml(item.label)}</strong>${selected ? '<b aria-hidden="true">✓</b>' : ''}</button>`;
+  }).join('');
+  const hospitalOptions = REPORT_HOSPITALS.map(hospital => `<option value="${escapeHtml(hospital)}"${reportFields.hospital === hospital ? ' selected' : ''}>${escapeHtml(hospital)}</option>`).join('');
+  const text = buildReportText(reportFields, reportSelections);
+  return `<section class="panel report-panel"><div class="panel-head report-heading"><div><p class="eyebrow">RAPORT MEDICAL</p><h2>Rapoarte</h2><p class="muted">Selectează intervențiile, completează datele generale și copiezi raportul generat.</p></div><span class="report-selection-count">${reportSelections.size} selectate</span></div><div class="report-category-tabs" role="tablist" aria-label="Categorii medicale">${categoryTabs}</div><div class="report-category-content"><h3>${escapeHtml(activeCategory.label)}</h3><div class="report-options">${options}</div></div><div class="report-form-grid"><section class="report-details"><h3>Date generale</h3>${candidateImageFieldHtml('report-document', 'Fotografie buletin')}<div class="report-fields"><label><span>Nume</span><input id="report-last-name" data-report-field="lastName" value="${escapeHtml(reportFields.lastName)}" autocomplete="family-name"></label><label><span>Prenume</span><input id="report-first-name" data-report-field="firstName" value="${escapeHtml(reportFields.firstName)}" autocomplete="given-name"></label><label><span>CNP</span><input id="report-cnp" data-report-field="cnp" value="${escapeHtml(reportFields.cnp)}" inputmode="numeric"></label><label><span>Data</span><input id="report-date" data-report-field="date" type="date" value="${escapeHtml(reportFields.date)}"></label><label><span>Ora</span><input id="report-time" data-report-field="time" type="time" value="${escapeHtml(reportFields.time)}"></label><label><span>Zona</span><input id="report-zone" data-report-field="zone" value="${escapeHtml(reportFields.zone)}"></label><label class="report-hospital-field"><span>Spital</span><select id="report-hospital" data-report-field="hospital"><option value="">Alege spitalul</option>${hospitalOptions}</select></label></div></section><section class="report-output"><h3>Raport generat</h3><textarea id="report-generated-text" rows="16" readonly>${escapeHtml(text)}</textarea><div class="report-actions"><button type="button" class="primary" id="report-copy" ${reportSelections.size ? '' : 'disabled'}>Copiază raportul</button><button type="button" class="outline" id="report-reset">Șterge raportul</button><span class="muted" id="report-status" role="status" aria-live="polite"></span></div></section></div></section>`;
+}
+function updateReportGeneratedText() {
+  const output = document.querySelector('#report-generated-text');
+  const copyButton = document.querySelector('#report-copy');
+  if (output) output.value = buildReportText(reportFields, reportSelections);
+  if (copyButton) copyButton.disabled = reportSelections.size === 0;
+}
+function wireReportsEvents() {
+  const panel = viewContent.querySelector('.report-panel');
+  if (!panel) return;
+  panel.querySelectorAll('[data-report-category]').forEach(button => button.addEventListener('click', () => {
+    reportActiveCategory = button.dataset.reportCategory;
+    viewContent.innerHTML = renderReportsView();
+    wireReportsEvents();
+  }));
+  panel.querySelectorAll('[data-report-option]').forEach(button => button.addEventListener('click', () => {
+    const key = button.dataset.reportOption;
+    if (reportSelections.has(key)) reportSelections.delete(key);
+    else reportSelections.add(key);
+    viewContent.innerHTML = renderReportsView();
+    wireReportsEvents();
+  }));
+  panel.addEventListener('input', event => {
+    const field = event.target.dataset.reportField;
+    if (!field) return;
+    reportFields[field] = event.target.value;
+    updateReportGeneratedText();
+  });
+  panel.addEventListener('change', event => {
+    const field = event.target.dataset.reportField;
+    if (!field) return;
+    reportFields[field] = event.target.value;
+    updateReportGeneratedText();
+  });
+  const fileInput = panel.querySelector('#report-document');
+  const fileSelect = panel.querySelector('[data-photo-select="report-document"]');
+  const fileName = panel.querySelector('#report-document-file-name');
+  const pasteTarget = panel.querySelector('[data-paste-for="report-document"]');
+  fileSelect?.addEventListener('click', () => fileInput?.click());
+  pasteTarget?.addEventListener('click', event => {
+    event.preventDefault();
+    pasteTarget.focus({ preventScroll: true });
+  });
+  pasteTarget?.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      pasteTarget.focus({ preventScroll: true });
+    }
+  });
+  pasteTarget?.addEventListener('paste', event => {
+    const item = [...(event.clipboardData?.items || [])].find(clipboardItem => clipboardItem.type.startsWith('image/'));
+    const file = item?.getAsFile();
+    if (!file || !fileInput) return;
+    event.preventDefault();
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    fileInput.files = transfer.files;
+    fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  fileInput?.addEventListener('change', async () => {
+    const file = fileInput.files?.[0];
+    if (fileName) fileName.textContent = file?.name || 'No file chosen';
+    setCandidatePhotoPreview('report-document', file);
+    if (!file) {
+      setCandidatePhotoStatus('report-document', 'empty', 'Așteaptă fotografia');
+      return;
+    }
+    setCandidatePhotoStatus('report-document', 'loading', 'Se citește buletinul...');
+    try {
+      const details = await readIdentityCard(file);
+      reportFields.lastName = details.lastName || '';
+      reportFields.firstName = details.firstName || '';
+      reportFields.cnp = details.cnp || '';
+      panel.querySelector('#report-last-name').value = reportFields.lastName;
+      panel.querySelector('#report-first-name').value = reportFields.firstName;
+      panel.querySelector('#report-cnp').value = reportFields.cnp;
+      updateReportGeneratedText();
+      setCandidatePhotoStatus('report-document', 'ready', details.name || details.cnp
+        ? 'Datele au fost completate automat. Verifică-le înainte de continuare.'
+        : 'Fotografie pregătită; completează datele manual.');
+    } catch (error) {
+      console.error('Report identity card OCR failed:', error);
+      setCandidatePhotoStatus('report-document', 'ready', 'Fotografie pregătită; citirea automată nu este disponibilă.');
+    }
+  });
+  panel.querySelector('#report-copy')?.addEventListener('click', async () => {
+    const status = panel.querySelector('#report-status');
+    try {
+      await copyBonusText(buildReportText(reportFields, reportSelections));
+      if (status) status.textContent = 'Raportul a fost copiat.';
+    } catch (error) {
+      if (status) status.textContent = 'Copierea nu a reușit. Selectează textul și copiază-l manual.';
+      console.error('Report clipboard copy failed:', error);
+    }
+  });
+  panel.querySelector('#report-reset')?.addEventListener('click', () => {
+    reportSelections.clear();
+    reportFields = reportResetFields();
+    reportActiveCategory = 'plagi';
+    viewContent.innerHTML = renderReportsView();
+    wireReportsEvents();
+    const status = viewContent.querySelector('#report-status');
+    if (status) status.textContent = 'Raportul a fost șters.';
+  });
+}
 function renderView(view) {
   const overview = document.querySelector('#overview-view');
   const isOverview = view === 'overview';
@@ -1769,6 +2122,7 @@ function renderView(view) {
   else if (view === 'statistics') { viewContent.innerHTML = renderStatisticsView(); renderDashboardData(); }
   else if (view === 'bonuses') { viewContent.innerHTML = renderBonusesView(); wireBonusesEvents(); }
   else if (view === 'advent-calendar') { viewContent.innerHTML = renderAdventCalendarView(); wireAdventCalendarEvents(); loadAdventCalendar(); }
+  else if (view === 'reports') { viewContent.innerHTML = renderReportsView(); wireReportsEvents(); }
   else if (view === 'certifica-trusa') { viewContent.innerHTML = renderCertificaTrusaView(); loadCertificaTrusaContent(); }
   else if (view === 'guide') { viewContent.innerHTML = renderGuideView(); wireGuideContentEvents(); renderGuideSubmenu(); }
   else if (view === 'cooldowns') { viewContent.innerHTML = renderCooldownPaymentsView(); wireCooldownPaymentsEvents(); }
@@ -2334,7 +2688,7 @@ function bulletinGifArtworkHtml(id) {
   return `<img class="bulletin-dot-art" src="/assets/gif.gif" alt="" aria-hidden="true" draggable="false"><img class="candidate-photo-preview" data-photo-preview="${escapeHtml(id)}" alt="Previzualizare ${escapeHtml(id)}" hidden>`;
 }
 function candidateImageFieldHtml(id, label) {
-  const isBulletinPhoto = id === 'candidate-document' || id === 'certificate-document';
+  const isBulletinPhoto = id === 'candidate-document' || id === 'certificate-document' || id === 'report-document';
   const hasArtwork = isBulletinPhoto || ['candidate-medical-sheet', 'candidate-drug-test', 'certificate-medical-sheet'].includes(id);
   const artwork = hasArtwork ? bulletinGifArtworkHtml(id) : '';
   return `<section class="candidate-photo-field" data-photo-field="${id}" data-photo-state="empty"><div class="image-paste-target${hasArtwork ? ' photo-artwork-target' : ''}" data-paste-for="${id}" tabindex="0" aria-label="${label}: selectează sau lipește o fotografie">${artwork}<span class="candidate-photo-spinner" aria-hidden="true"></span></div><div class="candidate-document-upload"><span class="candidate-upload-title">${label}</span><button type="button" class="candidate-file-select" data-photo-select="${id}" aria-label="Selectează ${escapeHtml(label)}">Choose File</button><span class="candidate-file-name" id="${id}-file-name">No file chosen</span><input class="candidate-photo-file-input" id="${id}" type="file" accept="image/*" aria-hidden="true" tabindex="-1"></div><div class="candidate-photo-progress" role="status" aria-live="polite"><span id="${id}-status">Așteaptă fotografia</span></div></section>`;
@@ -3812,7 +4166,7 @@ document.querySelector('#member-functions-modal').addEventListener('click', even
 document.querySelector('#save-member-functions').addEventListener('click', saveMemberFunctions);
 document.querySelector('#use-docs-functions').addEventListener('click', useDocsMemberFunctions);
 document.querySelector('#brand-settings').onclick = () => navigateTo('overview'); document.querySelector('#profile-settings').onclick = () => navigateTo('settings');
-const labels = { overview: 'Profilul tău', testers: 'Testerii departamentului', members: 'Membri', statistics: 'Statistica Teste', cooldowns: 'Cooldown-uri', bonuses: 'Bonusuri', 'advent-calendar': 'Advent Calendar', guide: 'Ghid Spital', 'certifica-trusa': 'Certificat Trusa', settings: 'Setări', bugfix: 'BUG FIXER' };
+const labels = { overview: 'Profilul tău', testers: 'Testerii departamentului', members: 'Membri', statistics: 'Statistica Teste', cooldowns: 'Cooldown-uri', bonuses: 'Bonusuri', 'advent-calendar': 'Advent Calendar', reports: 'Rapoarte', guide: 'Ghid Spital', 'certifica-trusa': 'Certificat Trusa', settings: 'Setări', bugfix: 'BUG FIXER' };
 function navigateTo(view, { push = true } = {}) {
   if (view === 'bonuses' && !hasLeadershipCallsign(currentUser)) view = 'overview';
   if (view === 'advent-calendar' && !currentUser?.discordId) view = 'overview';

@@ -451,6 +451,54 @@ test('attendance UI and scripts are removed', () => {
   assert.doesNotMatch(source, /renderAttendanceView|renderActiveAttendanceView|renderActivityView|loadAttendanceRecords|loadActivityEntries|attendanceCallsignNumber|canViewAttendanceRooms/);
   assert.doesNotMatch(source, /Pontajul tău|Pontaje active|Evidență activitate|Fără pontaj/);
 });
+
+test('reports tab generates a coherent medical report and supports OCR', () => {
+  const buildReportText = new Function(
+    'REPORT_CATEGORIES',
+    'REPORT_PROCEDURE_TEXT',
+    `${extract('buildReportText')}\nreturn buildReportText;`
+  )([
+    { id: 'plagi', label: 'PLAGI', items: [
+      { code: '2.01', label: 'Dezinfectare și pansament simplu' },
+      { code: '2.02', label: 'Hemostază' }
+    ] }
+  ], {
+    '2.01': {
+      diagnostic: 'plagă superficială',
+      description: 'Echipa medicală a dezinfectat și pansat zona afectată.'
+    }
+  });
+  const text = buildReportText({
+    lastName: 'Popescu',
+    firstName: 'Ion',
+    cnp: '1234567890123',
+    date: '2026-12-18',
+    time: '18:51',
+    zone: 'Pula',
+    hospital: 'Spital Eclipse'
+  }, new Set(['plagi:2.01']));
+  assert.match(text, /La data de 18\.12\.2026/);
+  assert.match(text, /pacientul Popescu Ion/);
+  assert.match(text, /echipa medicală de la Spital Eclipse/);
+  assert.match(text, /plagă superficială/);
+  assert.match(text, /dezinfectat și pansat zona afectată/);
+  assert.match(text, /La examinare, s-a constatat plagă superficială/);
+  assert.match(text, /dezinfectat și pansat zona afectată/);
+  assert.doesNotMatch(text, /A fost apreciat|a aplicat|2\.01|2\.02|DIAGNOSTICURI|INTERVENȚII MEDICALE|EVOLUȚIE ȘI CONCLUZIE|RAPORT MEDICAL/);
+  assert.match(indexSource, /data-view="reports"/);
+  assert.match(source, /function renderReportsView\(\)/);
+  assert.match(source, /function wireReportsEvents\(\)/);
+  assert.match(source, /readIdentityCard\(file\)/);
+  assert.match(source, /candidateImageFieldHtml\('report-document', 'Fotografie buletin'\)/);
+  assert.match(source, /id === 'report-document'/);
+  assert.match(source, /<button type="button" class="candidate-file-select"[^>]*>Choose File<\/button>/);
+  assert.match(source, /<span class="candidate-file-name"[^>]*>No file chosen<\/span>/);
+  assert.match(source, /<span id="\$\{id\}-status">Așteaptă fotografia<\/span>/);
+  assert.match(source, /Spital Sandy Shore/);
+  assert.match(source, /Spital Paleto/);
+  assert.match(source, /Spital Roxwood/);
+});
+
 test('normalizeCallsign pads to three digits', () => {
   assert.equal(normalizeCallsign('7'), 'M-007');
   assert.equal(normalizeCallsign('M-7'), 'M-007');
