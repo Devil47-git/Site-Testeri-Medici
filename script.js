@@ -131,23 +131,8 @@ function refreshCurrentView() {
     navigateTo('overview', { push: false });
     return;
   }
-  if (active === 'attendance' && !currentUser?.discordId) {
-    navigateTo('overview', { push: false });
-    return;
-  }
-  if (['active-attendance', 'activity'].includes(active) && !canViewAttendanceRooms(currentUser)) {
-    navigateTo('overview', { push: false });
-    return;
-  }
   if (active === 'testers' && !canViewTestersRoom(currentUser)) {
     navigateTo('overview', { push: false });
-    return;
-  }
-  if (active === 'activity-member') {
-    if (!canViewAttendanceRooms(currentUser)) { navigateTo('overview', { push: false }); return; }
-    const callsign = window.history.state.callsign;
-    const member = directoryMembers.find(item => normalizeCallsign(item.callsign) === callsign);
-    if (member) viewContent.innerHTML = renderActivityMemberView(member);
     return;
   }
   if (active === 'tester-profile') {
@@ -227,33 +212,6 @@ async function loadRemoteGrants() {
   }
   applyGrantsState();
 }
-function startAttendanceDocsCooldown(seconds) {
-  attendanceDocsCooldownUntil = Date.now() + Math.max(1, Number(seconds) || 60) * 1000;
-  if (attendanceDocsCooldownTimer) clearInterval(attendanceDocsCooldownTimer);
-  const updateButton = () => {
-    const button = viewContent.querySelector('#attendance-docs-sync');
-    if (!button) {
-      clearInterval(attendanceDocsCooldownTimer);
-      attendanceDocsCooldownTimer = null;
-      return;
-    }
-    const remaining = Math.max(0, Math.ceil((attendanceDocsCooldownUntil - Date.now()) / 1000));
-    if (!remaining) {
-      clearInterval(attendanceDocsCooldownTimer);
-      attendanceDocsCooldownTimer = null;
-      button.disabled = activeAttendanceBusy || attendanceLoadPending || Boolean(attendanceSyncError) || !sheetSyncAllowedForSelectedAttendance();
-      button.textContent = 'Sincronizează documentul';
-      return;
-    }
-    button.disabled = true;
-    button.textContent = `Sincronizează documentul (${remaining}s)`;
-  };
-  updateButton();
-  attendanceDocsCooldownTimer = setInterval(updateButton, 1000);
-}
-function sheetSyncAllowedForSelectedAttendance() {
-  return attendanceSheetSyncAllowed(activeAttendanceDate);
-}
 async function saveRemoteGrant(callsign, grantedTests, remove = false, targetDiscordId = '', individualRemoval = false) {
   if (!currentUser?.discordId) throw new Error('Sesiunea nu conține Discord ID.');
   const response = await fetch('/api/access/grants', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ requesterId: currentUser.discordId, targetDiscordId, callsign, grantedTests, remove, individualRemoval }) });
@@ -290,26 +248,11 @@ function isLeadershipUser(user) { const cs = callsignNumber(user?.csNum || user?
 function canViewTestersRoom(user) { const cs = callsignNumber(user?.csNum || user?.callsign || user?.callSign); return cs >= 1 && cs <= 399; }
 function canAccessCooldowns(user) { const cs = callsignNumber(user?.csNum || user?.callsign || user?.callSign); return (cs >= 1 && cs <= 299) || canReviewAttendance(user); }
 function canViewGuide(user) { const cs = callsignNumber(user?.csNum || user?.callsign || user?.callSign); return cs >= 1 && cs <= 650; }
-function isExemptFromAttendance(user) { const cs = callsignNumber(user?.csNum || user?.callsign || user?.callSign); return cs >= 1 && cs <= 4; }
 function hasLeadershipCallsign(user) { const cs = callsignNumber(user?.csNum || user?.callsign || user?.callSign); return cs >= 1 && cs <= 20; }
-function isLeadershipAttendanceExempt(member) {
-  const callsign = callsignNumber(member?.csNum || member?.callsign || member?.callSign);
-  const rank = String(member?.rank || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
-  return (callsign >= 1 && callsign <= 4)
-    || (callsign === 0 && ['DIRECTOR GENERAL', 'DIRECTOR ADJUNCT'].some(keyword => rank.includes(keyword)));
-}
 function canReviewAttendance(user) {
   if (hasLeadershipCallsign(user) || user?.canManageAttendance) return true;
   const functions = String(user?.functions || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   return functions.split('|').some(value => ['HR', 'HRAV', 'HRHRAV', 'MANAGERHR', 'RESPONSABILHR'].includes(value.replace(/[^A-Z0-9]/g, '')));
-}
-function attendanceCallsignNumber(user) {
-  const callsigns = [user?.callsign, user?.callSign, user?.csNum].map(callsignNumber).filter(value => value > 0);
-  return callsigns.find(value => value <= 650) || callsigns[0] || 0;
-}
-function canViewAttendanceRooms(user) {
-  const callsign = attendanceCallsignNumber(user);
-  return canReviewAttendance(user) || (callsign >= 1 && callsign <= 650);
 }
 /** @param {Member} member @returns {boolean} */
 function memberIsLeadership(member) { return isLeadershipUser(member); }
@@ -602,10 +545,6 @@ function renderProfileData() {
   if (profileTests) profileTests.innerHTML = profileTestTagsHtml(profile);
   const profileHistory = document.querySelector('#profile-test-history');
   if (profileHistory) profileHistory.innerHTML = testerTestCountGridHtml(profile);
-  const profileAttendance = document.querySelector('#profile-attendance');
-  if (profileAttendance) profileAttendance.innerHTML = renderAttendanceProfilePanel(profile, {
-    loaded: activityDataLoaded
-  });
 }
 function themeStorageKey(user) {
   return `${THEME_STORAGE_PREFIX}${String(user?.discordId || '')}`;
@@ -757,12 +696,6 @@ function renderAvailableTestsSubmenu() {
   if (bonusNav) bonusNav.hidden = !hasLeadershipCallsign(currentUser);
   const adventCalendarNav = document.querySelector('#advent-calendar-nav');
   if (adventCalendarNav) adventCalendarNav.hidden = !currentUser?.discordId;
-  const attendanceNav = document.querySelector('#attendance-nav');
-  if (attendanceNav) attendanceNav.hidden = !currentUser?.discordId || !canViewAttendanceRooms(currentUser);
-  const activityNav = document.querySelector('#activity-nav');
-  if (activityNav) activityNav.hidden = !canViewAttendanceRooms(currentUser);
-  const activeAttendanceNav = document.querySelector('#active-attendance-nav');
-  if (activeAttendanceNav) activeAttendanceNav.hidden = !canViewAttendanceRooms(currentUser);
   const guideNav = document.querySelector('#guide-nav');
   if (guideNav) guideNav.hidden = !canViewGuide(currentUser);
   renderGuideSubmenu();
@@ -1245,7 +1178,7 @@ async function saveMemberFunctions() {
     });
     const payload = await parseApiResponse(response);
     if (!response.ok) throw new Error(payload.error || 'Funcțiile nu au putut fi salvate.');
-    if (!payload.assignment || !Array.isArray(payload.assignment.functionIds) || !Array.isArray(payload.assignment.attendanceTypes)) throw new Error('Răspuns invalid la salvarea funcțiilor.');
+    if (!payload.assignment || !Array.isArray(payload.assignment.functionIds)) throw new Error('Răspuns invalid la salvarea funcțiilor.');
     await loadMembersRoom({ force: true });
     if (membersRoomError) throw new Error(membersRoomError);
     await loadDirectory();
@@ -1266,7 +1199,7 @@ function renderTesterProfileView(member) {
   const removalControls = hasLeadershipCallsign(currentUser) && !hasLeadershipCallsign(member)
     ? `<button class="profile-settings-button" id="profile-test-settings" type="button" aria-label="Gestionează testele" title="Gestionează testele" aria-expanded="false">⚙</button>`
     : '';
-  return `<div class="tester-profile-view"><div class="panel-head"><div><p class="eyebrow">PROFIL TESTER</p><h2>${escapeHtml(name)}</h2></div><button class="outline" id="back-to-testers" type="button">← Înapoi</button></div><div class="profile-layout"><section class="panel profile-card">${removalControls}<div class="profile-identity"><div>${avatarFor(member)}</div><div><h1>${escapeHtml(name)}</h1></div></div><dl class="profile-details"><div><dt>CALLSIGN</dt><dd>${escapeHtml(callsign || '—')}</dd></div><div><dt>NUME</dt><dd>${escapeHtml(member.name || '—')}</dd></div><div><dt>GRAD</dt><dd>${escapeHtml(member.rank || '—')}</dd></div></dl></section><section class="panel profile-certifications"><div class="panel-head"><div><h2>Funcții tester</h2><p class="muted">Certificările și testele alocate contului tău</p></div></div><div class="tags profile-test-tags">${profileTestTagsHtml(member, Boolean(removalControls))}</div><p class="profile-test-removal-status muted" role="status" aria-live="polite"></p></section></div><section class="panel profile-test-history"><div class="panel-head"><div><h2>Statistica Teste</h2></div></div><div class="statistics-test-grid">${testCountGrid}</div></section>${renderAttendanceProfilePanel(member, { loaded: activityDataLoaded })}</div>`;
+  return `<div class="tester-profile-view"><div class="panel-head"><div><p class="eyebrow">PROFIL TESTER</p><h2>${escapeHtml(name)}</h2></div><button class="outline" id="back-to-testers" type="button">← Înapoi</button></div><div class="profile-layout"><section class="panel profile-card">${removalControls}<div class="profile-identity"><div>${avatarFor(member)}</div><div><h1>${escapeHtml(name)}</h1></div></div><dl class="profile-details"><div><dt>CALLSIGN</dt><dd>${escapeHtml(callsign || '—')}</dd></div><div><dt>NUME</dt><dd>${escapeHtml(member.name || '—')}</dd></div><div><dt>GRAD</dt><dd>${escapeHtml(member.rank || '—')}</dd></div></dl></section><section class="panel profile-certifications"><div class="panel-head"><div><h2>Funcții tester</h2><p class="muted">Certificările și testele alocate contului tău</p></div></div><div class="tags profile-test-tags">${profileTestTagsHtml(member, Boolean(removalControls))}</div><p class="profile-test-removal-status muted" role="status" aria-live="polite"></p></section></div><section class="panel profile-test-history"><div class="panel-head"><div><h2>Statistica Teste</h2></div></div><div class="statistics-test-grid">${testCountGrid}</div></section></div>`;
 }
 function wireTesterProfilePage(member) {
   const previousView = window.history.state?.previousView || 'testers';
@@ -1279,11 +1212,6 @@ function wireTesterProfilePage(member) {
     }
   });
   wireProfileTestRemoval(member);
-}
-function refreshTesterProfileAttendance(member) {
-  const profile = { ...member, grantedTests: normalizeGrantBundle([...(member.grantedTests || []), ...docsAssignedTests(member)]) };
-  viewContent.innerHTML = renderTesterProfileView(profile);
-  wireTesterProfilePage(profile);
 }
 function openTesterProfile(member, { push = true, previousView: requestedPreviousView } = {}) {
   if (!hasLeadershipCallsign(currentUser)) return;
@@ -1315,7 +1243,6 @@ function openTesterProfile(member, { push = true, previousView: requestedPreviou
   document.querySelector('#section-label').textContent = 'SITE TESTERI';
   document.querySelector('#page-label').textContent = `Profil: ${memberNameFor(profile)}`;
   wireTesterProfilePage(profile);
-  loadActivityEntries();
 }
 function wireProfileTestRemoval(member) {
   const settings = document.querySelector('#profile-test-settings');
@@ -1460,952 +1387,6 @@ function wireBugFixView() {
     }
   };
   loadDrafts();
-}
-const ATTENDANCE_DAYS = ['Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă', 'Duminică'];
-const ATTENDANCE_DAY_SHORT = ['LUN', 'MAR', 'MIE', 'JOI', 'VIN', 'SÂM', 'DUM'];
-let attendanceTimer = null;
-let attendanceEntriesByDiscordId = {};
-let attendanceDepartmentMembers = [];
-let attendanceReviewStates = {};
-let attendanceAllowedTypes = ['regular'];
-let attendancePermissionsError = '';
-let attendanceRecordsLoaded = false;
-let attendanceLoadPending = false;
-let attendanceSyncError = '';
-let attendanceActionPending = false;
-let attendanceOptimisticStart = null;
-let activeAttendanceDate = attendanceDateKey(Date.now());
-let activeAttendanceMessage = '';
-let activeAttendanceBusy = false;
-let attendanceDocsCooldownUntil = 0;
-let attendanceDocsCooldownTimer = null;
-let activityWeeksByDiscordId = {};
-let activityLoadError = '';
-let activityDataLoaded = false;
-function attendanceStorageKey() { return `medici-attendance-${currentUser?.discordId || normalizeCallsign(currentUser?.callsign) || 'guest'}`; }
-function attendanceEntries() {
-  const memberId = currentUser?.discordId;
-  if (memberId && Object.hasOwn(attendanceEntriesByDiscordId, memberId)) return attendanceEntriesByDiscordId[memberId];
-  const entries = readStored(attendanceStorageKey(), []);
-  return Array.isArray(entries) ? entries.filter(entry => Number.isFinite(Number(entry.start))) : [];
-}
-function attendanceEntriesFor(member) {
-  if (member?.discordId && Object.hasOwn(attendanceEntriesByDiscordId, member.discordId)) return attendanceEntriesByDiscordId[member.discordId];
-  return member?.discordId === currentUser?.discordId ? attendanceEntries() : [];
-}
-function saveAttendanceEntries(entries) {
-  const cleaned = Array.isArray(entries) ? entries.filter(entry => Number.isFinite(Number(entry?.start))) : [];
-  if (currentUser?.discordId) attendanceEntriesByDiscordId[currentUser.discordId] = cleaned;
-  localStorage.setItem(attendanceStorageKey(), JSON.stringify(cleaned));
-}
-function bucharestParts(value = new Date()) {
-  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Bucharest', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(value);
-  return Object.fromEntries(parts.map(part => [part.type, part.value]));
-}
-function attendanceDateKey(value) {
-  const parts = bucharestParts(value);
-  return `${parts.year}-${parts.month}-${parts.day}`;
-}
-function attendanceDayIndex(dateKey) {
-  const [year, month, day] = dateKey.split('-').map(Number);
-  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-  return (weekday + 6) % 7;
-}
-function attendanceWeekStart(dateKey) {
-  const [year, month, day] = dateKey.split('-').map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
-  return date.toISOString().slice(0, 10);
-}
-function attendanceSheetSyncAllowed(dateKey, today = attendanceDateKey(Date.now())) {
-  return attendanceWeekStart(dateKey) === attendanceWeekStart(today)
-    || (attendanceDayIndex(today) === 0 && dateKey === attendanceAddDays(today, -1));
-}
-function attendanceAddDays(dateKey, days) {
-  const [year, month, day] = dateKey.split('-').map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
-function attendanceWeekDates(dateKey = activeAttendanceDate) {
-  const start = attendanceWeekStart(dateKey);
-  return ATTENDANCE_DAYS.map((_, index) => attendanceAddDays(start, index));
-}
-function attendanceMinutes(entry, now = Date.now()) {
-  if (entry.canceled) return 0;
-  const end = attendanceRoundedTimestamp(entry.end == null ? now : entry.end);
-  const start = attendanceRoundedTimestamp(entry.start);
-  return Math.max(0, (end - start) / 60000);
-}
-function roundAttendanceMinutes(value) {
-  return Math.max(0, Math.round(Number(value) / 5) * 5);
-}
-function attendanceRoundedTimestamp(value) {
-  return Math.round(Number(value) / 300000) * 300000;
-}
-function attendanceTypeForEntry(entry) {
-  return entry?.type === 'hr' || entry?.type === 'pr' ? entry.type : 'regular';
-}
-function attendanceTypeLabel(type) {
-  return ({ regular: 'Medical', hr: 'H.R.', pr: 'P.R.' })[type] || 'Medical';
-}
-function attendanceStartAllowed(timestamp = Date.now()) {
-  const parts = bucharestParts(timestamp);
-  const hour = Number(parts.hour);
-  const minute = Number(parts.minute);
-  return hour < 23 || (hour === 23 && minute < 35);
-}
-function attendanceTime(value, roundToFiveMinutes = true) {
-  const timestamp = Number(value);
-  const displayTimestamp = roundToFiveMinutes ? attendanceRoundedTimestamp(timestamp) : timestamp;
-  return new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(displayTimestamp));
-}
-function bucharestDayStart(dateKey) {
-  const [year, month, day] = dateKey.split('-').map(Number);
-  const target = Date.UTC(year, month - 1, day);
-  let timestamp = target;
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    const parts = bucharestParts(timestamp);
-    const represented = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), Number(parts.hour), Number(parts.minute), Number(parts.second));
-    timestamp += target - represented;
-  }
-  return timestamp;
-}
-function attendanceWeekData(dateKey, entries = attendanceEntries(), now = Date.now()) {
-  const start = attendanceWeekStart(dateKey);
-  const minutes = Array(7).fill(0);
-  const counts = Array(7).fill(0);
-  entries.forEach(entry => {
-    if (entry.canceled) return;
-    let cursor = attendanceRoundedTimestamp(entry.start);
-    const end = attendanceRoundedTimestamp(entry.end == null ? now : entry.end);
-    if (!Number.isFinite(cursor) || !Number.isFinite(end) || end <= cursor) return;
-    while (cursor < end) {
-      const entryDate = attendanceDateKey(cursor);
-      const offset = Math.round((Date.parse(`${entryDate}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86400000);
-      const nextDay = bucharestDayStart(attendanceAddDays(entryDate, 1));
-      const segmentEnd = Math.min(end, nextDay);
-      if (offset >= 0 && offset < 7) {
-        minutes[offset] += roundAttendanceMinutes((segmentEnd - cursor) / 60000);
-        counts[offset] += 1;
-      }
-      if (segmentEnd <= cursor) break;
-      cursor = segmentEnd;
-    }
-  });
-  const dailyMinutes = minutes;
-  return { start, minutes: dailyMinutes, counts, total: dailyMinutes.reduce((sum, value) => sum + value, 0), average: dailyMinutes.reduce((sum, value) => sum + value, 0) / 7 };
-}
-function attendanceFormatMinutes(value) {
-  return `${roundAttendanceMinutes(value)} min`;
-}
-function attendanceClosedWeeks(dateKey, entries) {
-  const currentStart = attendanceWeekStart(dateKey);
-  return [1, 2, 3, 4, 5].map(weeksAgo => {
-    const start = attendanceAddDays(currentStart, -weeksAgo * 7);
-    const data = attendanceWeekData(start, entries);
-    return { ...data, end: attendanceAddDays(start, 6), weeksAgo };
-  });
-}
-function attendanceWeekLabel(start, end) {
-  const format = value => new Date(`${value}T12:00:00Z`).toLocaleDateString('ro-RO', { timeZone: 'Europe/Bucharest', day: '2-digit', month: '2-digit', year: 'numeric' });
-  return `${format(start)} – ${format(end)}`;
-}
-function attendanceChartScale(week, targetMinutes = 120) {
-  const target = Number.isFinite(Number(targetMinutes)) && Number(targetMinutes) > 0 ? Number(targetMinutes) : 120;
-  const maximum = Math.max(...week.minutes, 0);
-  return maximum <= target ? target : Math.max(target, Math.ceil(maximum / 60) * 60);
-}
-function attendanceChartHtml(week, title = 'Pontaj săptămânal', targetMinutes = 120) {
-  const width = 920;
-  const left = 36;
-  const right = 18;
-  const top = 14;
-  const bottom = 78;
-  const maxMinutes = attendanceChartScale(week, targetMinutes);
-  const points = week.minutes.map((minutes, index) => ({
-    x: left + (width - left - right) * index / 6,
-    y: bottom - Math.min(minutes, maxMinutes) / maxMinutes * (bottom - top),
-    minutes
-  }));
-  const path = points.slice(1).reduce((value, point, index) => {
-    const previous = points[index];
-    const middle = (previous.x + point.x) / 2;
-    return `${value} C ${middle} ${previous.y}, ${middle} ${point.y}, ${point.x} ${point.y}`;
-  }, `M ${points[0].x} ${points[0].y}`);
-  const markers = points.map((point, index) => `<circle class="attendance-chart-point${point.minutes > 0 ? ' has-minutes' : week.counts[index] ? ' has-entry' : ''}" cx="${point.x}" cy="${point.y}" r="4"><title>${ATTENDANCE_DAY_SHORT[index]}: ${attendanceFormatMinutes(point.minutes)}</title></circle>`).join('');
-  const days = week.minutes.map((minutes, index) => {
-    const hasEntry = week.counts[index] > 0;
-    const value = minutes > 0 ? `${minutes}m` : hasEntry ? '0m' : '–';
-    const state = minutes > 0 ? 'has-minutes' : hasEntry ? 'has-entry' : 'empty';
-    return `<div class="attendance-chart-day ${state}"><strong>${ATTENDANCE_DAY_SHORT[index]}</strong><span>${value}</span></div>`;
-  }).join('');
-  return `<div class="attendance-chart" role="group" aria-label="${escapeHtml(title)}"><svg class="attendance-chart-plot" viewBox="0 0 ${width} 94" role="img" aria-label="Minute pontate pe zile: ${week.minutes.map((minutes, index) => `${ATTENDANCE_DAY_SHORT[index]} ${minutes}`).join(', ')}"><line class="attendance-chart-grid" x1="${left}" y1="${top}" x2="${width - right}" y2="${top}"/><text class="attendance-chart-scale" x="${width - right}" y="10" text-anchor="end">${maxMinutes}m</text><path class="attendance-chart-line" d="${path}"/>${markers}</svg><div class="attendance-chart-days">${days}<div class="attendance-chart-day attendance-chart-total"><strong>TOTAL</strong><span>${week.total}m</span></div></div></div>`;
-}
-function activityWeeksFor(member) {
-  return activityWeeksByDiscordId[member?.discordId] || member?.attendanceWeeks || [];
-}
-function renderAttendanceProfilePanel(member, { loaded = false } = {}) {
-  if (!member?.discordId || (!canViewAttendanceRooms(currentUser) && member.discordId !== currentUser?.discordId)) return '';
-  if (isLeadershipAttendanceExempt(member)) {
-    return `<section class="panel attendance-profile-panel"><div class="panel-head"><div><p class="eyebrow">EVIDENȚA ACTIVITĂȚII</p><h2>Fără pontaj</h2><p class="muted">${escapeHtml(normalizeCallsign(member.callsign))} · ${escapeHtml(member.rank || 'Conducere')}</p></div></div><p class="attendance-profile-status muted">Acest membru al conducerii nu este inclus în evidența de pontaj și nu are minim de minute.</p></section>`;
-  }
-  const weeks = activityWeeksFor(member);
-  const memberLoaded = Object.hasOwn(activityWeeksByDiscordId, member.discordId) || Array.isArray(member.attendanceWeeks);
-  const today = attendanceDateKey(Date.now());
-  const attendanceWeek = attendanceWeekData(today, attendanceEntriesFor(member));
-  const recentEntries = [...attendanceEntriesFor(member)].sort((first, second) => Number(second.start) - Number(first.start)).slice(0, 30);
-  const recentRows = recentEntries.map(entry => {
-    const date = new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(Number(entry.start)));
-    const duration = entry.canceled ? 'Anulat' : entry.end ? attendanceFormatMinutes(attendanceMinutes(entry)) : 'În desfășurare';
-    const clockOut = entry.canceled ? 'Anulat' : entry.end ? attendanceTime(entry.end) : 'În desfășurare';
-    return `<tr><td>${date}</td><td>${attendanceTypeLabel(attendanceTypeForEntry(entry))}</td><td>${attendanceTime(entry.start)}</td><td>${clockOut}${entry.autoClosed ? ' · Închis automat' : ''}</td><td>${duration}</td></tr>`;
-  }).join('');
-  const weekCards = weeks.map(week => `<article class="attendance-week-card"><strong>${escapeHtml(week.label)}</strong><span>${escapeHtml(week.value)}</span></article>`).join('');
-  const stateMessage = activityLoadError
-    ? `Pontajele nu au putut fi încărcate: ${activityLoadError}`
-    : !loaded || !memberLoaded
-        ? 'Se încarcă pontajele...'
-        : weeks.length ? '' : 'Nu au fost găsite pontaje săptămânale în documentul departamentului.';
-  const syncMessage = attendanceSyncError && member.discordId === currentUser?.discordId
-    ? `<p class="attendance-profile-status attendance-profile-error" role="status" aria-live="polite">${escapeHtml(attendanceSyncError)}</p>`
-    : '';
-  const recentState = !loaded
-    ? 'Se încarcă ultimele pontaje...'
-    : recentRows ? '' : 'Nu există pontaje înregistrate.';
-  return `<section class="panel attendance-profile-panel"><div class="panel-head"><div><p class="eyebrow">EVIDENȚA ACTIVITĂȚII</p><h2>Pontaje săptămânale</h2><p class="muted">${attendanceWeekLabel(attendanceWeek.start, attendanceAddDays(attendanceWeek.start, 6))}</p></div><div class="attendance-profile-total"><span>Total săptămâna curentă</span><strong>${attendanceWeek.total}m</strong></div></div>${syncMessage}${attendanceChartHtml(attendanceWeek, 'Pontaj săptămânal', member.attendanceMinimumMinutes)}<div class="attendance-sheet-summary"><h3>Valori din documentul departamentului</h3>${stateMessage ? `<p class="attendance-profile-status muted" role="status" aria-live="polite">${escapeHtml(stateMessage)}</p>` : ''}<div class="attendance-week-grid">${weekCards}</div></div><div class="attendance-history attendance-profile-recent"><div class="panel-head"><div><p class="eyebrow">ULTIMELE 30 DE PONTAJE</p><h3>Evidența ultimelor pontaje făcute</h3></div></div><div class="attendance-recent-table-wrap"><table class="attendance-recent-table"><thead><tr><th>DATA</th><th>TIP</th><th>CLOCK-IN</th><th>CLOCK-OUT</th><th>DURATĂ</th></tr></thead><tbody>${recentRows || `<tr><td colspan="5" class="attendance-recent-empty">${escapeHtml(recentState)}</td></tr>`}</tbody></table></div></div></section>`;
-}
-function attendanceTimerCard(type, label, entries, controlsDisabled, startAllowed) {
-  const matchingEntries = entries.filter(entry => attendanceTypeForEntry(entry) === type);
-  const open = matchingEntries.find(entry => entry.end == null);
-  const latest = open || [...matchingEntries].reverse().find(entry => entry.end != null);
-  const anyOpen = entries.some(entry => entry.end == null);
-  const startText = type === 'regular' ? 'Start pontaj' : `Start pontaj ${type.toUpperCase()}`;
-  const stopText = type === 'regular' ? 'Stop pontaj' : `Stop pontaj ${type.toUpperCase()}`;
-  const statusText = open
-    ? `Pontaj activ de ${attendanceFormatMinutes(attendanceMinutes(open))}, început la ${attendanceTime(open.start)}.`
-    : 'Niciun pontaj activ.';
-  return `<article class="attendance-timer-card attendance-timer-${type}"><div class="attendance-card-heading"><p class="eyebrow">${label}</p><span class="attendance-live-badge${open ? ' is-active' : ''}">${open ? '● PONTAT' : '⊖ NEPONTAT'}</span></div><div class="attendance-model">Clock-IN: <b>${latest ? attendanceTime(latest.start) : 'xx:xx'}</b> / Clock-OUT: <b>${latest?.end ? attendanceTime(latest.end) : ''}</b></div><div class="attendance-actions"><button class="primary" data-attendance-action="start" data-attendance-type="${type}" type="button" ${anyOpen || controlsDisabled || !startAllowed ? 'disabled' : ''}>${startText}</button><button class="outline attendance-stop" data-attendance-action="stop" data-attendance-type="${type}" type="button" ${!open || controlsDisabled ? 'disabled' : ''}>${stopText}</button>${open ? `<button class="outline attendance-cancel-own" data-attendance-action="cancel" data-attendance-type="${type}" type="button" ${controlsDisabled ? 'disabled' : ''}>Anulează pontaj</button>` : ''}</div><p class="attendance-status muted" role="status" aria-live="polite">${escapeHtml(statusText)}</p></article>`;
-}
-function renderAttendanceView() {
-  if (!currentUser?.discordId) return '<section class="panel view-panel"><p class="empty-state">Autentifică-te pentru a vedea pontajul.</p></section>';
-  const now = Date.now();
-  const today = attendanceDateKey(now);
-  const entries = attendanceEntries();
-  const displayEntries = attendanceOptimisticStart ? [...entries, attendanceOptimisticStart] : entries;
-  const open = displayEntries.find(entry => !entry.end);
-  const week = attendanceWeekData(today, displayEntries);
-  const closedWeeks = attendanceClosedWeeks(today, displayEntries);
-  const history = closedWeeks.map(item => `<div class="attendance-history-row"><span>${attendanceWeekLabel(item.start, item.end)}</span><strong>${item.total}m</strong></div>`).join('');
-  const recentEntries = [...displayEntries].sort((first, second) => Number(second.start) - Number(first.start)).slice(0, 30);
-  const recentRows = recentEntries.map(entry => {
-    const date = new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(Number(entry.start)));
-    const duration = entry.canceled ? 'Anulat' : entry.end ? attendanceFormatMinutes(attendanceMinutes(entry)) : 'În desfășurare';
-    const clockOut = entry.canceled ? 'Anulat' : entry.end ? attendanceTime(entry.end) : 'În desfășurare';
-    return `<tr><td>${date}</td><td>${attendanceTypeLabel(attendanceTypeForEntry(entry))}</td><td>${attendanceTime(entry.start)}</td><td>${clockOut}${entry.autoClosed ? ' · Închis automat' : ''}</td><td>${duration}</td></tr>`;
-  }).join('');
-  const startAllowed = attendanceStartAllowed(now);
-  const excludedAttendanceCallsign = Number(callsignNumber(currentUser?.callsign || currentUser?.callSign)) >= 1
-    && Number(callsignNumber(currentUser?.callsign || currentUser?.callSign)) <= 4;
-  const statusText = attendanceLoadPending
-    ? 'Se sincronizează pontajele...'
-    : excludedAttendanceCallsign
-      ? 'Callsignurile 001-004 nu au pontaj.'
-    : attendanceSyncError || (open ? `Pontaj ${attendanceTypeLabel(attendanceTypeForEntry(open))} activ de ${attendanceFormatMinutes(attendanceMinutes(open))}, început la ${attendanceTime(open.start)}.` : startAllowed ? 'Niciun pontaj activ.' : 'Pontajul nu mai poate fi deschis după ora 23:35.');
-  const controlsDisabled = excludedAttendanceCallsign || attendanceLoadPending || !attendanceRecordsLoaded || attendanceActionPending || Boolean(attendanceSyncError);
-  const permissionsMessage = attendancePermissionsError
-    ? `<p class="attendance-permissions-warning muted" role="status">${escapeHtml(attendancePermissionsError)}</p>`
-    : '';
-  const timerCards = [
-    attendanceTimerCard('regular', 'PONTAJUL MEU', displayEntries, controlsDisabled, startAllowed),
-    ...(attendanceAllowedTypes.includes('hr') ? [attendanceTimerCard('hr', 'PONTAJ H.R.', displayEntries, controlsDisabled, startAllowed)] : [])
-  ].join('');
-  const attendanceMember = directoryMembers.find(member => member.discordId === currentUser.discordId) || currentUser;
-  const attendanceTarget = attendanceMember?.attendanceMinimumMinutes;
-  return `<section class="panel attendance-panel"><div class="panel-head"><div><p class="eyebrow">EVIDENȚA PONTAJULUI</p><h2>Pontaj</h2><p class="muted">Alege pontajul potrivit funcției tale. Un singur pontaj poate fi activ la un moment dat.</p></div></div><div class="attendance-top-grid"><div class="attendance-clock-box">${permissionsMessage}<div class="attendance-timers-grid">${timerCards}</div><p class="attendance-status muted" id="attendance-status" role="status" aria-live="polite">${escapeHtml(statusText)}</p></div><div class="attendance-week-box"><div class="panel-head"><div><p class="eyebrow">SĂPTĂMÂNA CURENTĂ</p><h3>${attendanceWeekLabel(week.start, attendanceAddDays(week.start, 6))}</h3></div><div class="attendance-average"><span>Total săptămâna</span><strong>${week.total}m</strong></div></div>${attendanceChartHtml(week, 'Pontaje pe zile pentru săptămâna curentă', attendanceTarget)}<div class="attendance-history"><div class="panel-head"><div><p class="eyebrow">SĂPTĂMÂNILE ANTERIOARE</p></div></div>${history}</div></div></div><div class="attendance-history attendance-recent"><div class="panel-head"><div><p class="eyebrow">ULTIMELE 30 DE PONTAJE</p><h3>Evidența ultimelor pontaje făcute</h3></div></div><div class="attendance-recent-table-wrap"><table class="attendance-recent-table"><thead><tr><th>DATA</th><th>TIP</th><th>CLOCK-IN</th><th>CLOCK-OUT</th><th>DURATĂ</th></tr></thead><tbody>${recentRows || `<tr><td colspan="5" class="attendance-recent-empty">${attendanceSyncError ? escapeHtml(attendanceSyncError) : 'Nu există pontaje înregistrate.'}</td></tr>`}</tbody></table></div></div></section>`;
-}
-function attendanceDateEntries(entries, dateKey) {
-  const startOfDay = bucharestDayStart(dateKey);
-  const endOfDay = bucharestDayStart(attendanceAddDays(dateKey, 1));
-  const now = Date.now();
-  return entries.filter(entry => {
-    const start = Number(entry.start);
-    const end = entry.end == null ? now : Number(entry.end);
-    return start < endOfDay && end > startOfDay;
-  });
-}
-function attendanceMinutesForDateClient(entries, dateKey, now = Date.now()) {
-  const startOfDay = bucharestDayStart(dateKey);
-  const endOfDay = bucharestDayStart(attendanceAddDays(dateKey, 1));
-  return entries.reduce((total, entry) => {
-    if (entry.canceled) return total;
-    const start = Math.max(attendanceRoundedTimestamp(entry.start), startOfDay);
-    const end = Math.min(attendanceRoundedTimestamp(entry.end == null ? now : entry.end), endOfDay);
-    return end > start ? total + (end - start) / 60000 : total;
-  }, 0);
-}
-function attendanceEntryMinutesForDate(entry, dateKey, now = Date.now()) {
-  if (entry.canceled) return 0;
-  const startOfDay = bucharestDayStart(dateKey);
-  const endOfDay = bucharestDayStart(attendanceAddDays(dateKey, 1));
-  const start = Math.max(attendanceRoundedTimestamp(entry.start), startOfDay);
-  const end = Math.min(attendanceRoundedTimestamp(entry.end == null ? now : entry.end), endOfDay);
-  return end > start ? (end - start) / 60000 : 0;
-}
-function renderActiveAttendanceView() {
-  if (!canViewAttendanceRooms(currentUser)) return '<section class="panel view-panel"><p class="empty-state">Camera este disponibilă membrilor cu callsign 001–650.</p></section>';
-  const canReview = canReviewAttendance(currentUser);
-  const now = Date.now();
-  const dates = attendanceWeekDates(activeAttendanceDate);
-  const selectedIndex = attendanceDayIndex(activeAttendanceDate);
-  const today = attendanceDateKey(Date.now());
-  const currentWeekStart = attendanceWeekStart(today);
-  const selectedWeekStart = attendanceWeekStart(activeAttendanceDate);
-  const canGoForward = selectedWeekStart < currentWeekStart;
-  const dayTabs = dates.map((dateKey, index) => {
-    const label = new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', day: '2-digit', month: '2-digit' }).format(new Date(`${dateKey}T12:00:00Z`));
-    return `<button type="button" class="active-attendance-day${dateKey === activeAttendanceDate ? ' is-selected' : ''}" data-attendance-date="${dateKey}" aria-pressed="${dateKey === activeAttendanceDate}" ${dateKey > today || activeAttendanceBusy || attendanceLoadPending ? 'disabled' : ''}><strong>${ATTENDANCE_DAYS[index]}</strong><span>${label}</span></button>`;
-  }).join('');
-  const members = attendanceDepartmentMembers.filter(member => {
-    const callsign = callsignNumber(member.callsign);
-    return callsign >= 1 && callsign <= 650;
-  }).sort((first, second) => callsignNumber(first.callsign) - callsignNumber(second.callsign));
-  const attendanceEntries = members.flatMap(member =>
-    attendanceDateEntries(attendanceEntriesFor(member), activeAttendanceDate).map(entry => ({ member, entry }))
-  ).sort((first, second) => Number(first.entry.start) - Number(second.entry.start));
-  const openEntries = attendanceEntries.filter(({ entry }) => entry.end == null);
-  const closedEntries = attendanceEntries.filter(({ entry }) => entry.end != null);
-  const emptyMessage = attendanceLoadPending ? 'Se încarcă pontajele...' : attendanceSyncError ? escapeHtml(attendanceSyncError) : 'Nu există pontaje în ziua selectată.';
-  const disabled = !attendanceRecordsLoaded || attendanceLoadPending || activeAttendanceBusy || Boolean(attendanceSyncError);
-  const cooldownRemaining = Math.max(0, Math.ceil((attendanceDocsCooldownUntil - Date.now()) / 1000));
-  const dateLabel = `${ATTENDANCE_DAYS[selectedIndex]} ${new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(`${activeAttendanceDate}T12:00:00Z`))}`;
-  const weekLabel = attendanceWeekLabel(selectedWeekStart, attendanceAddDays(selectedWeekStart, 6));
-  const dayTotal = roundAttendanceMinutes(members.reduce((total, member) => total + attendanceMinutesForDateClient(attendanceEntriesFor(member), activeAttendanceDate, now), 0));
-  const sheetSyncAllowed = attendanceSheetSyncAllowed(activeAttendanceDate, today);
-  const actionHeaders = canReview ? '<th>VALIDARE / ANULARE</th><th>EDITARE</th>' : '';
-  const renderAttendanceRows = entries => entries.map(({ member, entry }) => {
-    const validated = entry.validated === true && !entry.canceled;
-    const status = entry.canceled ? 'Anulat' : validated ? 'Validat' : 'Nevalidat';
-    const clockOut = entry.canceled ? 'Anulat' : entry.end == null ? 'În desfășurare' : attendanceTime(entry.end);
-    const duration = entry.canceled ? '0 min' : attendanceFormatMinutes(attendanceEntryMinutesForDate(entry, activeAttendanceDate, now));
-    const attributes = `data-attendance-member="${escapeHtml(member.discordId)}" data-attendance-start="${Number(entry.start)}" ${activeAttendanceBusy || attendanceLoadPending ? 'disabled' : ''}`;
-    const reviewControls = canReview
-      ? `<td class="active-attendance-review-cell"><div class="active-attendance-review"><label class="active-attendance-check active-attendance-validate"><input type="checkbox" data-attendance-review="validated" ${attributes} ${validated ? 'checked' : ''}><span>Validat</span></label><label class="active-attendance-check active-attendance-cancel"><input type="checkbox" data-attendance-review="canceled" ${attributes} ${entry.canceled ? 'checked' : ''}><span>Anulat</span></label></div></td><td class="active-attendance-edit-cell"><button type="button" class="outline active-attendance-edit" data-attendance-edit data-attendance-member="${escapeHtml(member.discordId)}" data-attendance-start="${Number(entry.start)}" ${activeAttendanceBusy || attendanceLoadPending ? 'disabled' : ''}>✏️ Editează</button></td>`
-      : '';
-    return `<tr class="${entry.canceled ? 'is-canceled' : ''}"><td>${escapeHtml(normalizeCallsign(member.callsign))}</td><td>${escapeHtml(member.name || '—')}</td><td>${attendanceTypeLabel(attendanceTypeForEntry(entry))}</td><td>${attendanceTime(entry.start)}</td><td>${clockOut}${entry.autoClosed ? ' · Închis automat' : ''}</td><td>${duration}</td><td><span class="active-attendance-state${entry.canceled ? ' is-canceled' : validated ? ' is-validated' : ''}">${status}</span></td>${reviewControls}</tr>`;
-  }).join('');
-  const attendanceGroup = (title, entries) => `<section class="active-attendance-group"><h3>${title}</h3><div class="attendance-recent-table-wrap"><table class="attendance-recent-table active-attendance-table"><thead><tr><th>CALLSIGN</th><th>NUME</th><th>TIP</th><th>CLOCK-IN</th><th>CLOCK-OUT</th><th>DURATĂ</th><th>STARE</th>${actionHeaders}</tr></thead><tbody>${renderAttendanceRows(entries) || `<tr><td colspan="${canReview ? 9 : 7}" class="attendance-recent-empty">${attendanceLoadPending || attendanceSyncError ? emptyMessage : 'Nu există pontaje aici.'}</td></tr>`}</tbody></table></div></section>`;
-  const syncButton = canReview ? `<button class="primary" id="attendance-docs-sync" type="button" ${disabled || !sheetSyncAllowed || cooldownRemaining ? 'disabled' : ''}>${cooldownRemaining ? `Sincronizează documentul (${cooldownRemaining}s)` : 'Sincronizează documentul'}</button>` : '';
-  return `<section class="panel active-attendance-panel"><div class="panel-head"><div><p class="eyebrow">PONTAJE PE ZILE</p><h2>Pontaje</h2><p class="muted">Fiecare pontaj deschis în ziua selectată este afișat separat, inclusiv sesiunile închise și anulate.</p></div>${syncButton}</div><div class="active-attendance-week-nav"><button type="button" class="outline" data-attendance-week="-1" ${activeAttendanceBusy || attendanceLoadPending ? 'disabled' : ''}>← Săptămâna anterioară</button><strong>${weekLabel}</strong><button type="button" class="outline" data-attendance-week="1" ${!canGoForward || activeAttendanceBusy || attendanceLoadPending ? 'disabled' : ''}>Săptămâna următoare →</button></div><div class="active-attendance-days" role="group" aria-label="Selectează ziua săptămânii">${dayTabs}</div><div class="active-attendance-day-summary"><strong>${escapeHtml(dateLabel)}</strong><span>Total neanulat: ${dayTotal} min</span></div><p class="active-attendance-message muted" id="active-attendance-message" role="status" aria-live="polite">${escapeHtml(activeAttendanceMessage || (attendanceLoadPending ? 'Se sincronizează pontajele...' : !sheetSyncAllowed ? 'Pontajele istorice pot fi consultate; sincronizarea documentului este disponibilă pentru săptămâna curentă și, lunea, pentru duminica precedentă.' : ''))}</p>${attendanceGroup('PONTAJE DESCHISE', openEntries)}${attendanceGroup('PONTAJE ÎNCHISE', closedEntries)}</section>`;
-}
-function refreshActiveAttendanceView() {
-  if (window.history.state?.view !== 'active-attendance') return;
-  viewContent.innerHTML = renderActiveAttendanceView();
-  wireActiveAttendanceEvents();
-}
-function openAttendanceCancellationDialog({ description, requireReason }) {
-  return new Promise(resolve => {
-    document.querySelector('#attendance-cancel-dialog')?.remove();
-    const dialog = document.createElement('dialog');
-    dialog.id = 'attendance-cancel-dialog';
-    dialog.className = 'attendance-edit-dialog attendance-cancel-dialog';
-    dialog.innerHTML = `<form class="attendance-edit-form" novalidate><p class="eyebrow">ANULARE PONTAJ</p><h3>Confirmi anularea?</h3><p class="attendance-cancel-description">${escapeHtml(description)}</p>${requireReason ? '<label for="attendance-cancel-reason">Motivul anulării (obligatoriu)<textarea id="attendance-cancel-reason" minlength="3" maxlength="500" rows="3" placeholder="Scrie motivul anulării"></textarea></label>' : ''}<p class="attendance-edit-error" role="alert"></p><div class="attendance-edit-actions"><button type="button" class="outline" data-cancel-dialog-close>Renunță</button><button type="submit" class="danger-button">Anulează pontajul</button></div></form>`;
-    document.body.append(dialog);
-    const form = dialog.querySelector('form');
-    const reasonInput = dialog.querySelector('#attendance-cancel-reason');
-    const errorBox = dialog.querySelector('.attendance-edit-error');
-    let settled = false;
-    const finish = value => {
-      if (settled) return;
-      settled = true;
-      dialog.close();
-      dialog.remove();
-      resolve(value);
-    };
-    dialog.addEventListener('close', () => {
-      dialog.remove();
-      if (!settled) {
-        settled = true;
-        resolve(null);
-      }
-    });
-    dialog.querySelector('[data-cancel-dialog-close]').addEventListener('click', () => finish(null));
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      const reason = reasonInput?.value.trim() || '';
-      if (requireReason && (reason.length < 3 || reason.length > 500)) {
-        errorBox.textContent = 'Motivul anulării trebuie să aibă între 3 și 500 de caractere.';
-        reasonInput.focus();
-        return;
-      }
-      finish(requireReason ? reason : 'Anulat de membru');
-    });
-    dialog.showModal();
-    reasonInput?.focus();
-  });
-}
-function wireActiveAttendanceEvents() {
-  if (attendanceTimer) clearInterval(attendanceTimer);
-  viewContent.querySelectorAll('[data-attendance-date]').forEach(button => button.addEventListener('click', event => {
-    activeAttendanceDate = event.currentTarget.dataset.attendanceDate;
-    activeAttendanceMessage = '';
-    loadAttendanceRecords(true, { view: 'active', dateKey: activeAttendanceDate });
-    refreshActiveAttendanceView();
-  }));
-  viewContent.querySelectorAll('[data-attendance-week]').forEach(button => button.addEventListener('click', event => {
-    const weekStart = attendanceAddDays(attendanceWeekStart(activeAttendanceDate), Number(event.currentTarget.dataset.attendanceWeek) * 7);
-    const today = attendanceDateKey(Date.now());
-    activeAttendanceDate = weekStart > today ? today : weekStart;
-    activeAttendanceMessage = '';
-    loadAttendanceRecords(true, { view: 'active', dateKey: activeAttendanceDate });
-    refreshActiveAttendanceView();
-  }));
-  viewContent.querySelectorAll('[data-attendance-review]').forEach(input => input.addEventListener('change', async event => {
-    const target = event.currentTarget;
-    const status = target.checked ? target.dataset.attendanceReview : 'unreviewed';
-    const reason = status === 'canceled'
-      ? await openAttendanceCancellationDialog({ description: 'Scrie motivul anulării. Acesta va fi salvat în evidența pontajului.', requireReason: true })
-      : '';
-    if (status === 'canceled' && reason == null) {
-      refreshActiveAttendanceView();
-      return;
-    }
-    updateAttendanceReview(target.dataset.attendanceMember, Number(target.dataset.attendanceStart), status, reason || '');
-  }));
-  viewContent.querySelectorAll('[data-attendance-edit]').forEach(button => button.addEventListener('click', event => openAttendanceEditDialog(event.currentTarget.dataset.attendanceMember, Number(event.currentTarget.dataset.attendanceStart))));
-  viewContent.querySelector('#attendance-docs-sync')?.addEventListener('click', syncSelectedAttendanceDay);
-  attendanceTimer = setInterval(async () => {
-    if (window.history.state?.view !== 'active-attendance') {
-      clearInterval(attendanceTimer);
-      attendanceTimer = null;
-      return;
-    }
-    if (document.visibilityState === 'visible' && !attendanceLoadPending && !activeAttendanceBusy) {
-      await loadAttendanceRecords(true, { render: false, view: 'active', dateKey: activeAttendanceDate });
-    }
-    refreshActiveAttendanceView();
-  }, 5000);
-}
-async function submitAttendanceDocs(action, details = {}) {
-  if (!canReviewAttendance(currentUser) || !currentUser?.discordId) throw new Error('Doar conducerea sau funcția H.R. poate gestiona pontajele.');
-  const response = await fetch('/api/access/attendance', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ requesterId: currentUser.discordId, action, dateKey: details.dateKey || activeAttendanceDate, ...details })
-  });
-  const payload = await parseApiResponse(response);
-  if (!response.ok) {
-    const error = new Error(payload.error || 'Pontajele nu au putut fi sincronizate în document.');
-    error.cooldownSeconds = payload.cooldownSeconds;
-    throw error;
-  }
-  return payload;
-}
-async function updateAttendanceReview(targetDiscordId, entryStart, status, reason = '') {
-  if (activeAttendanceBusy) return;
-  const dateKey = activeAttendanceDate;
-  activeAttendanceBusy = true;
-  activeAttendanceMessage = 'Se actualizează pontajul...';
-  refreshActiveAttendanceView();
-  try {
-    const payload = await submitAttendanceDocs('review-entry', { targetDiscordId, entryStart, status, dateKey, ...(status === 'canceled' ? { reason } : {}) });
-    const entry = attendanceEntriesByDiscordId[targetDiscordId]?.find(item => Number(item.start) === entryStart);
-    if (entry) {
-      entry.canceled = status === 'canceled';
-      entry.validated = status === 'validated';
-      if (!entry.canceled) {
-        delete entry.canceledAt;
-        delete entry.canceledBy;
-      }
-    }
-    const stateLabel = status === 'validated' ? 'validat' : status === 'canceled' ? 'anulat' : 'nevalidat';
-    activeAttendanceMessage = payload.warning || `Pontajul a fost ${stateLabel}; durata acestuia este ${attendanceFormatMinutes(payload.minutes)}.`;
-  } catch (error) {
-    console.error('Attendance review update failed:', error);
-    activeAttendanceMessage = error.message || 'Pontajul nu a putut fi actualizat.';
-  } finally {
-    activeAttendanceBusy = false;
-    refreshActiveAttendanceView();
-  }
-}
-function attendanceInputTime(value) {
-  return attendanceTime(value, false);
-}
-function openAttendanceEditDialog(targetDiscordId, entryStart) {
-  const member = attendanceDepartmentMembers.find(item => item.discordId === targetDiscordId);
-  const entry = attendanceEntriesByDiscordId[targetDiscordId]?.find(item => Number(item.start) === entryStart);
-  if (!member || !entry) return;
-  document.querySelector('#attendance-edit-dialog')?.remove();
-  const dialog = document.createElement('dialog');
-  dialog.id = 'attendance-edit-dialog';
-  dialog.className = 'attendance-edit-dialog';
-  dialog.innerHTML = `<form method="dialog" class="attendance-edit-form"><p class="eyebrow">EDITARE PONTAJ</p><h3>${escapeHtml(member.name || '—')} · ${escapeHtml(normalizeCallsign(member.callsign))}</h3><label>Clock-IN (24h)<input type="text" name="clockIn" inputmode="text" pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]" title="Folosește formatul de 24 de ore HH:MM (ex. 14:30)" placeholder="HH:MM" maxlength="5" required value="${attendanceInputTime(entry.start)}"></label><label>Clock-OUT (24h)<input type="text" name="clockOut" inputmode="text" pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]" title="Folosește formatul de 24 de ore HH:MM (ex. 14:30)" placeholder="HH:MM" maxlength="5" ${entry.end == null ? '' : 'required'} value="${entry.end == null ? '' : attendanceInputTime(entry.end)}"></label><label>Motiv (obligatoriu)<textarea name="reason" required minlength="3" maxlength="500" rows="3" placeholder="Scrie motivul editării"></textarea></label><p class="attendance-edit-error" role="alert"></p><div class="attendance-edit-actions"><button type="button" class="outline" data-edit-cancel>Renunță</button><button type="submit" class="primary">Salvează</button></div></form>`;
-  document.body.append(dialog);
-  const form = dialog.querySelector('form');
-  dialog.querySelector('[data-edit-cancel]').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => dialog.remove());
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    const data = new FormData(form);
-    const reason = String(data.get('reason') || '').trim();
-    const errorBox = form.querySelector('.attendance-edit-error');
-    if (reason.length < 3) { errorBox.textContent = 'Motivul editării este obligatoriu.'; return; }
-    form.querySelector('[type="submit"]').disabled = true;
-    try {
-      const payload = await submitAttendanceDocs('edit-entry', { targetDiscordId, entryStart, clockIn: String(data.get('clockIn') || ''), clockOut: String(data.get('clockOut') || ''), reason });
-      dialog.close();
-      activeAttendanceMessage = payload.warning || `Pontajul a fost editat; durata acestuia este ${attendanceFormatMinutes(payload.minutes)}.`;
-      await loadAttendanceRecords(true, { render: false, view: 'active', dateKey: activeAttendanceDate });
-      refreshActiveAttendanceView();
-    } catch (error) {
-      errorBox.textContent = error.message || 'Pontajul nu a putut fi editat.';
-      form.querySelector('[type="submit"]').disabled = false;
-    }
-  });
-  dialog.showModal();
-}
-function openAttendanceSyncConfirmDialog(dateKey) {
-  return new Promise(resolve => {
-    document.querySelector('#attendance-sync-modal')?.remove();
-    const dayIndex = attendanceDayIndex(dateKey);
-    const dayName = ATTENDANCE_DAYS[dayIndex] || '';
-    const formattedDate = new Intl.DateTimeFormat('ro-RO', { timeZone: 'Europe/Bucharest', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(`${dateKey}T12:00:00Z`));
-    const backdrop = document.createElement('div');
-    backdrop.id = 'attendance-sync-modal';
-    backdrop.className = 'modal-backdrop open';
-    backdrop.innerHTML = `<div class="modal attendance-sync-modal" role="dialog" aria-modal="true" aria-labelledby="attendance-sync-title"><button class="close" type="button" aria-label="Închide" data-sync-cancel>×</button><p class="eyebrow">SINCRONIZARE DOCUMENT</p><h2 id="attendance-sync-title">Confirmi sincronizarea?</h2><p class="muted attendance-sync-subtitle">Pontajele din această zi vor fi scrise în fila <strong>EVIDENTA ACTIVITATE</strong> din Google Sheets.</p><div class="attendance-sync-date-pill"><span>Zi selectată</span><strong>${escapeHtml(dayName ? `${dayName}, ${formattedDate}` : formattedDate)}</strong></div><ul class="attendance-sync-rules"><li>Membrii fără pontaj în ziua selectată vor primi <strong>0</strong>.</li><li>Valorile existente de tip <strong>60+</strong> vor deveni <strong>60+0</strong> (sau cu minutele aferente).</li></ul><div class="attendance-sync-actions"><button type="button" class="outline" data-sync-cancel>Renunță</button><button type="button" class="primary" data-sync-confirm>Sincronizează documentul</button></div></div>`;
-    document.body.append(backdrop);
-    let settled = false;
-    const onKeyDown = event => {
-      if (event.key === 'Escape') finish(false);
-    };
-    const finish = confirmed => {
-      if (settled) return;
-      settled = true;
-      document.removeEventListener('keydown', onKeyDown);
-      backdrop.remove();
-      resolve(confirmed);
-    };
-    document.addEventListener('keydown', onKeyDown);
-    backdrop.addEventListener('click', event => {
-      if (event.target === backdrop) finish(false);
-    });
-    backdrop.querySelectorAll('[data-sync-cancel]').forEach(button => button.addEventListener('click', () => finish(false)));
-    const confirmButton = backdrop.querySelector('[data-sync-confirm]');
-    confirmButton.addEventListener('click', () => finish(true));
-    confirmButton.focus();
-  });
-}
-async function syncSelectedAttendanceDay() {
-  if (activeAttendanceBusy || attendanceDocsCooldownUntil > Date.now()) return;
-  const confirmed = await openAttendanceSyncConfirmDialog(activeAttendanceDate);
-  if (!confirmed) return;
-  const dateKey = activeAttendanceDate;
-  activeAttendanceBusy = true;
-  activeAttendanceMessage = 'Se adaugă pontajele în document...';
-  refreshActiveAttendanceView();
-  try {
-    const payload = await submitAttendanceDocs('sync-docs-all', { dateKey });
-    startAttendanceDocsCooldown(payload.cooldownSeconds || 60);
-    activeAttendanceMessage = `Pontaje sincronizate în document pentru ${ATTENDANCE_DAYS[attendanceDayIndex(dateKey)]}: ${payload.updated}.${payload.warning ? ` ${payload.warning}` : ''}`;
-  } catch (error) {
-    console.error('Department attendance document sync failed:', error);
-    if (Number(error.cooldownSeconds) > 0) startAttendanceDocsCooldown(error.cooldownSeconds);
-    activeAttendanceMessage = error.message || 'Pontajele nu au putut fi sincronizate în document.';
-  } finally {
-    activeAttendanceBusy = false;
-    refreshActiveAttendanceView();
-  }
-}
-function wireAttendanceEvents() {
-  if (attendanceTimer) clearInterval(attendanceTimer);
-  const refresh = () => {
-    const status = document.querySelector('#attendance-status');
-    const open = attendanceEntries().find(entry => !entry.end);
-    if (status && open) status.textContent = `Pontaj activ de ${attendanceFormatMinutes(attendanceMinutes(open))}, început la ${attendanceTime(open.start)}.`;
-  };
-  const submitAction = async (action, button) => {
-    if (attendanceActionPending || !attendanceRecordsLoaded || attendanceLoadPending || attendanceSyncError || button.disabled) return;
-    const cancellationReason = action === 'cancel'
-      ? await openAttendanceCancellationDialog({ description: 'Scrie motivul anulării. Acesta va fi trimis în mesajul Discord.', requireReason: true })
-      : '';
-    if (action === 'cancel' && cancellationReason == null) return;
-    attendanceActionPending = true;
-    if (action === 'start') {
-      attendanceOptimisticStart = {
-        start: Date.now(),
-        end: null,
-        ...(button.dataset.attendanceType && button.dataset.attendanceType !== 'regular' ? { type: button.dataset.attendanceType } : {})
-      };
-    }
-    const actionButtons = [...document.querySelectorAll('[data-attendance-action]')];
-    actionButtons.forEach(actionButton => { actionButton.disabled = true; });
-    const status = document.querySelector('#attendance-status');
-    if (status && action !== 'start') status.textContent = action === 'cancel' ? 'Se anulează pontajul...' : 'Se sincronizează pontajul...';
-    if (action === 'start') refreshAttendanceView();
-    const saved = action === 'cancel'
-      ? await syncAttendanceRemote('cancel', currentUser.discordId, button.dataset.attendanceType || 'regular', cancellationReason)
-      : await syncAttendanceRemote(action, '', button.dataset.attendanceType || 'regular');
-    if (saved) {
-      attendanceOptimisticStart = null;
-      if (action !== 'start') await loadAttendanceRecords(false, { render: false });
-      attendanceActionPending = false;
-      refreshAttendanceView();
-      const refreshedStatus = document.querySelector('#attendance-status');
-      if (refreshedStatus && saved.warning) refreshedStatus.textContent = saved.warning;
-    }
-    else {
-      attendanceOptimisticStart = null;
-      attendanceActionPending = false;
-      refreshAttendanceView();
-    }
-  };
-  document.querySelectorAll('[data-attendance-action]').forEach(button => button.addEventListener('click', event => submitAction(event.currentTarget.dataset.attendanceAction, event.currentTarget)));
-  document.querySelectorAll('[data-cancel-attendance]').forEach(button => button.addEventListener('click', async event => {
-    const targetDiscordId = event.currentTarget.dataset.cancelAttendance;
-    const reason = await openAttendanceCancellationDialog({ description: 'Motivul anulării va fi salvat în evidența pontajului.', requireReason: true });
-    if (reason == null) return;
-    event.currentTarget.disabled = true;
-    const saved = await syncAttendanceRemote('cancel', targetDiscordId, 'regular', reason);
-    if (saved) {
-      await loadAttendanceRecords(false, { render: false });
-      refreshAttendanceView();
-      const status = document.querySelector('#attendance-status');
-      if (status && saved.warning) status.textContent = saved.warning;
-    } else {
-      const status = document.querySelector('#attendance-status');
-      if (status) status.textContent = attendanceSyncError;
-      event.currentTarget.disabled = false;
-    }
-  }));
-  attendanceTimer = setInterval(() => {
-    if (window.history.state?.view !== 'attendance') {
-      clearInterval(attendanceTimer);
-      attendanceTimer = null;
-      return;
-    }
-    if (!attendanceLoadPending) loadAttendanceRecords(false);
-    else refresh();
-  }, 30000);
-  refresh();
-}
-function refreshAttendanceView() {
-  if (window.history.state?.view !== 'attendance') return;
-  viewContent.innerHTML = renderAttendanceView();
-  wireAttendanceEvents();
-}
-async function syncAttendanceRemote(action, targetDiscordId = '', attendanceType = 'regular', reason = '') {
-  if (!currentUser?.discordId) return false;
-  try {
-    const response = await fetch('/api/access/attendance', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ requesterId: currentUser.discordId, action, targetDiscordId, ...(action === 'start' || action === 'stop' ? { attendanceType } : {}), ...(action === 'cancel' ? { reason } : {}) }) });
-    const payload = await parseApiResponse(response);
-    if (!response.ok) throw new Error(payload.error || 'Pontajul nu a putut fi sincronizat.');
-    if (action !== 'cancel') {
-      if (!Array.isArray(payload.entries)) throw new Error('Răspunsul de sincronizare a pontajului este invalid.');
-      saveAttendanceEntries(payload.entries);
-    }
-    attendanceRecordsLoaded = true;
-    attendanceSyncError = '';
-    return { warning: payload.warning || '' };
-  } catch (error) {
-    console.error('Attendance sync failed:', error);
-    attendanceSyncError = error.message || 'Pontajul nu a putut fi sincronizat.';
-    return false;
-  }
-}
-async function loadAttendancePermissions() {
-  if (!currentUser?.discordId) return;
-  attendanceAllowedTypes = ['regular'];
-  attendancePermissionsError = '';
-  try {
-    const requesterId = encodeURIComponent(currentUser.discordId);
-    const response = await fetch(`/api/access/functions?requesterId=${requesterId}`);
-    const payload = await parseApiResponse(response);
-    if (!response.ok) throw new Error(payload.error || 'Funcțiile membrului nu au putut fi verificate.');
-    if (!Array.isArray(payload.assignments)) throw new Error('Răspuns invalid la verificarea funcțiilor membrului.');
-    const assignment = payload.assignments.find(item => item.discordId === currentUser.discordId);
-    if (!Array.isArray(assignment?.attendanceTypes)) throw new Error('Funcțiile pentru pontaj nu au fost găsite în coloana K.');
-    attendanceAllowedTypes = assignment.attendanceTypes;
-  } catch (error) {
-    console.error('Attendance function permissions could not be loaded:', error);
-    const fallbackFunctions = String(currentUser?.functions || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const fallbackHasHr = fallbackFunctions.split('|').some(value => ['HR', 'HRAV', 'HRHRAV', 'MANAGERHR', 'RESPONSABILHR'].includes(value.replace(/[^A-Z0-9]/g, '')));
-    attendanceAllowedTypes = fallbackHasHr ? ['regular', 'hr'] : ['regular'];
-    attendancePermissionsError = fallbackHasHr ? '' : (error.message || 'Funcțiile membrului nu au putut fi verificate.');
-  }
-  if (window.history.state?.view === 'attendance') refreshAttendanceView();
-}
-async function loadAttendanceRecords(allMembers = false, { render = true, view, dateKey } = {}) {
-  if (!currentUser?.discordId) return;
-  attendanceLoadPending = true;
-  attendanceRecordsLoaded = false;
-  attendanceSyncError = '';
-  try {
-    const attendanceView = view || (allMembers ? 'activity' : 'own');
-    const requester = encodeURIComponent(currentUser.discordId);
-    const dateQuery = attendanceView === 'active' ? `&date=${encodeURIComponent(dateKey || attendanceDateKey(Date.now()))}` : '';
-    const response = await fetch(`/api/access/attendance?requesterId=${requester}&view=${attendanceView}${dateQuery}`);
-    const payload = await parseApiResponse(response);
-    if (!response.ok) throw new Error(payload.error || 'Pontajele nu au putut fi încărcate.');
-    if (payload.configured === false) throw new Error('Pontajele online nu sunt configurate.');
-    if (allMembers) {
-      if (!payload.entries || typeof payload.entries !== 'object' || Array.isArray(payload.entries)) throw new Error('Răspunsul cu pontajele departamentului este invalid.');
-      attendanceEntriesByDiscordId = Object.fromEntries(Object.entries(payload.entries).map(([id, entries]) => [id, Array.isArray(entries) ? entries : []]));
-      attendanceDepartmentMembers = Array.isArray(payload.members) ? payload.members : [];
-      if (attendanceView === 'active') attendanceReviewStates = payload.reviewStates && typeof payload.reviewStates === 'object' && !Array.isArray(payload.reviewStates) ? payload.reviewStates : {};
-      saveAttendanceEntries(attendanceEntriesByDiscordId[currentUser.discordId] || []);
-    } else {
-      if (!Array.isArray(payload.entries)) throw new Error('Răspunsul cu pontajul personal este invalid.');
-      saveAttendanceEntries(payload.entries);
-    }
-  } catch (error) {
-    console.error('Attendance records load failed:', error);
-    attendanceSyncError = error.message || 'Pontajele nu au putut fi încărcate.';
-  } finally {
-    attendanceLoadPending = false;
-    attendanceRecordsLoaded = true;
-  }
-  if (!render) return;
-  refreshAttendanceView();
-  refreshActiveAttendanceView();
-  if (window.history.state?.view === 'tester-profile') {
-    const member = testers.find(item => normalizeCallsign(item.callsign) === window.history.state.callsign) || directoryMembers.find(item => normalizeCallsign(item.callsign) === window.history.state.callsign);
-    if (member) refreshTesterProfileAttendance(member);
-  }
-  renderProfileData();
-}
-async function loadActivityEntries() {
-  if (!currentUser?.discordId) return;
-  activityLoadError = '';
-  const status = document.querySelector('#activity-status');
-  const requester = encodeURIComponent(currentUser.discordId);
-  try {
-    const response = await fetch(`/api/access/directory?requesterId=${requester}&view=activity`);
-    const payload = await parseApiResponse(response);
-    if (!response.ok) throw new Error(payload.error || 'Pontajele din document nu au putut fi încărcate.');
-    if (!Array.isArray(payload.members)) throw new Error('Răspunsul documentului departamentului este invalid.');
-    directoryMembers = payload.members;
-    activityWeeksByDiscordId = Object.fromEntries(payload.members.map(member => [member.discordId, member.attendanceWeeks || []]));
-  } catch (error) {
-    console.error('Activity records load failed:', error);
-    activityLoadError = error.message || 'Pontajele nu au putut fi încărcate.';
-    if (status) status.textContent = `Pontajele nu au putut fi sincronizate: ${error.message}`;
-  }
-  activityDataLoaded = true;
-  await loadAttendanceRecords(true, { render: false, view: 'active', dateKey: attendanceDateKey(Date.now()) });
-  if (window.history.state?.view === 'activity') renderActivityViewPreservingScroll();
-  else if (window.history.state?.view === 'activity-member') {
-    const member = directoryMembers.find(item => normalizeCallsign(item.callsign) === window.history.state.callsign);
-    if (member) viewContent.innerHTML = renderActivityMemberView(member);
-  } else if (window.history.state?.view === 'tester-profile') {
-    const member = testers.find(item => normalizeCallsign(item.callsign) === window.history.state.callsign) || directoryMembers.find(item => normalizeCallsign(item.callsign) === window.history.state.callsign);
-    if (member) refreshTesterProfileAttendance(member);
-  }
-  if (window.history.state?.view === 'activity') scheduleActivityAttendanceRefresh();
-  renderProfileData();
-}
-function scheduleActivityAttendanceRefresh() {
-  if (attendanceTimer) clearInterval(attendanceTimer);
-  attendanceTimer = setInterval(async () => {
-    if (window.history.state?.view !== 'activity') {
-      clearInterval(attendanceTimer);
-      attendanceTimer = null;
-      return;
-    }
-    if (attendanceLoadPending) return;
-    await loadAttendanceRecords(true, { render: false, view: 'active', dateKey: attendanceDateKey(Date.now()) });
-    if (window.history.state?.view === 'activity') renderActivityViewPreservingScroll();
-  }, 30000);
-}
-async function loadOwnActivityEntries() {
-  if (!currentUser?.discordId) return;
-  activityLoadError = '';
-  try {
-    const response = await fetch(`/api/access/directory?requesterId=${encodeURIComponent(currentUser.discordId)}&view=attendance`);
-    const payload = await parseApiResponse(response);
-    if (!response.ok) throw new Error(payload.error || 'Pontajele din document nu au putut fi încărcate.');
-    const member = Array.isArray(payload.members) ? payload.members.find(item => item.discordId === currentUser.discordId) : null;
-    if (!member) throw new Error('Rândul tău nu a fost găsit în documentul departamentului.');
-    activityWeeksByDiscordId[currentUser.discordId] = member.attendanceWeeks || [];
-    currentUser.attendanceMinimumMinutes = member.attendanceMinimumMinutes;
-  } catch (error) {
-    console.error('Own attendance load failed:', error);
-    activityLoadError = error.message || 'Pontajele nu au putut fi încărcate.';
-  }
-  activityDataLoaded = true;
-  await loadAttendanceRecords(false, { render: false });
-  renderProfileData();
-}
-let activitySearch = '';
-let activityShowWeeks = false;
-function attendanceLeaveCode(value) {
-  const code = String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
-  if (code === 'CVV' || code === 'CCV') return 'CVV';
-  if (/^(?:CO|CO[\s-]*CIVIL|CONCEDIU)$/.test(code)) return 'CO';
-  return '';
-}
-function activityDayCells(member, today, target) {
-  const leadershipExempt = isLeadershipAttendanceExempt(member);
-  const docDays = Array.isArray(member.attendanceDays) ? member.attendanceDays : [];
-  const live = attendanceWeekData(today, attendanceEntriesFor(member)).minutes;
-  const todayIndex = attendanceDayIndex(today);
-  return ATTENDANCE_DAYS.map((_, index) => {
-    const raw = docDays.length === 7 ? String(docDays[index]?.value ?? '').trim() : '';
-    const leaveCode = docDays.length === 7 ? attendanceLeaveCode(raw) : '';
-    if (leadershipExempt) {
-      return `<td class="activity-day-value ${leaveCode ? 'is-leave' : ''}${index === todayIndex ? ' is-today' : ''}"><strong>${leaveCode || '—'}</strong></td>`;
-    }
-    const isLeave = Boolean(leaveCode);
-    const parsed = parseFloat(raw.replace(',', '.'));
-    const hasDoc = docDays.length === 7;
-    const text = isLeave ? leaveCode : hasDoc
-      ? raw && Number.isFinite(parsed) ? String(roundAttendanceMinutes(parsed)) : (raw || '0')
-      : String(live[index] || 0);
-    const minutes = hasDoc ? (Number.isFinite(parsed) ? parsed : 0) : (live[index] || 0);
-    const numeric = !hasDoc || (raw !== '' && /^[\d.,]+$/.test(raw));
-    const state = target ? (minutes >= target ? 'meets-minimum' : 'below-minimum') : '';
-    const percent = target ? Math.min(100, Math.round(minutes / target * 100)) : 0;
-    return `<td class="activity-day-value ${isLeave ? 'is-leave' : state}${index === todayIndex ? ' is-today' : ''}"><strong>${escapeHtml(text)}${numeric && !isLeave ? ' min' : ''}</strong>${target && !isLeave ? `<span class="activity-bar"><i style="width:${percent}%"></i></span>` : ''}</td>`;
-  }).join('');
-}
-function activityWeekMetrics(value, dailyMinimum) {
-  const raw = String(value || '').trim();
-  if (attendanceLeaveCode(raw)) {
-    return { leaveDays: 7, percentage: null, average: null };
-  }
-  const match = raw.match(/^(\d+(?:[.,]\d+)?)\s*(?:\/\s*(\d+)\s*(CO|CVV|CCV))?$/i);
-  if (!match || !dailyMinimum) return { leaveDays: 0, percentage: null, average: null };
-  const minutes = Number(match[1].replace(',', '.'));
-  const leaveDays = Math.min(7, Number(match[2] || 0));
-  if (leaveDays === 7) return { leaveDays, percentage: null, average: null };
-  const average = minutes;
-  return { leaveDays, average, percentage: average / dailyMinimum * 100 };
-}
-function activityWeekCell(value, dailyMinimum) {
-  const raw = String(value || '—').trim() || '—';
-  const metrics = activityWeekMetrics(raw, dailyMinimum);
-  const standaloneLeave = attendanceLeaveCode(raw);
-  if (metrics.leaveDays === 7) return `<td class="activity-history-value is-leave"><strong>${standaloneLeave}</strong></td>`;
-  const state = metrics.percentage == null
-    ? ''
-    : metrics.percentage < 50
-      ? 'is-below-minimum'
-      : metrics.percentage < 100
-        ? 'is-half-minimum'
-        : 'is-meets-minimum';
-  const valueParts = raw.match(/^(\d+(?:[.,]\d+)?)\s*(?:\/\s*(\d+)\s*(CO|CVV|CCV))?$/i);
-  const displayedValue = valueParts
-    ? `${escapeHtml(valueParts[1])}${Number(valueParts[2] || 0) ? `<span class="activity-week-leave">+${escapeHtml(valueParts[2])} ${attendanceLeaveCode(valueParts[3])}</span>` : ''}`
-    : escapeHtml(raw);
-  const average = metrics.average == null ? '' : `<small class="activity-week-average">Medie ${Math.round(metrics.average)} min · ${Math.round(metrics.percentage)}%</small>`;
-  return `<td class="activity-history-value ${state}"${metrics.percentage == null ? '' : ` title="Media: ${Math.round(metrics.average)} min din ${dailyMinimum} min pe ${7 - metrics.leaveDays} zile lucrate"`}><strong>${displayedValue}</strong>${average}</td>`;
-}
-function renderActivityView() {
-  if (!canViewAttendanceRooms(currentUser)) return '<section class="panel view-panel"><p class="empty-state">Camera este disponibilă membrilor cu callsign 001–650.</p></section>';
-  const members = sortMembers(directoryMembers.filter(member => String(member?.name || '').trim() && callsignNumber(member.callsign) >= 1 && callsignNumber(member.callsign) <= 650));
-  const weeks = members.find(member => member.attendanceWeeks?.length)?.attendanceWeeks || [];
-  const today = attendanceDateKey(Date.now());
-  const weekStart = attendanceWeekStart(today);
-  const todayIndex = attendanceDayIndex(today);
-  const dayHeaders = ATTENDANCE_DAYS.map((day, index) => {
-    const date = attendanceAddDays(weekStart, index).split('-').reverse().slice(0, 2).join('.');
-    return `<th class="${index === todayIndex ? 'is-today' : ''}"><span>${day}</span><small>${date}</small></th>`;
-  }).join('');
-  const headers = activityShowWeeks ? weeks.map(week => {
-    const match = String(week.label || '').match(/CW\s*(\d+)(?:\s*\(([^)]+)\))?/i);
-    return `<th class="activity-week-header">${match
-      ? `<span>Săpt. ${escapeHtml(match[1])}</span>${match[2] ? `<small>${escapeHtml(match[2])}</small>` : ''}`
-      : `<span>${escapeHtml(String(week.label || '').replace(/^TOTAL\s*\/\s*ZI\s*/i, 'Săptămânal '))}</span>`}</th>`;
-  }).join('') : '';
-  const rankGroups = new Map();
-  members.forEach(member => {
-    const rank = String(member.rank || '').trim() || 'Fără grad';
-    const key = rank.toLowerCase();
-    if (!rankGroups.has(key)) rankGroups.set(key, { rank, members: [] });
-    rankGroups.get(key).members.push(member);
-  });
-  const rankGroupsSorted = [...rankGroups.values()].sort((first, second) => {
-    const firstIndex = MEMBER_GRADE_ORDER.findIndex(grade => grade.toLocaleLowerCase('ro') === first.rank.toLocaleLowerCase('ro'));
-    const secondIndex = MEMBER_GRADE_ORDER.findIndex(grade => grade.toLocaleLowerCase('ro') === second.rank.toLocaleLowerCase('ro'));
-    if (firstIndex >= 0 || secondIndex >= 0) {
-      return (firstIndex < 0 ? MEMBER_GRADE_ORDER.length : firstIndex) - (secondIndex < 0 ? MEMBER_GRADE_ORDER.length : secondIndex);
-    }
-    return first.rank.localeCompare(second.rank, 'ro');
-  });
-  const visibleWeeks = activityShowWeeks ? weeks : [];
-  const columnCount = visibleWeeks.length + 9;
-  const dayColumnWidth = visibleWeeks.length ? 6 : 75 / ATTENDANCE_DAYS.length;
-  const weekColumnWidth = visibleWeeks.length ? 33 / visibleWeeks.length : 0;
-  const tableColumns = `<colgroup><col style="width:19%"><col style="width:6%">${ATTENDANCE_DAYS.map(() => `<col style="width:${dayColumnWidth}%">`).join('')}${visibleWeeks.map(() => `<col style="width:${weekColumnWidth}%">`).join('')}</colgroup>`;
-  const rows = rankGroupsSorted.map(group => `<tr class="activity-group-row"><th colspan="${columnCount}">${escapeHtml(group.rank)} <span>${group.members.length}</span></th></tr>` + group.members.map(member => {
-    const values = activityWeeksFor(member);
-    const target = Number(member.attendanceMinimumMinutes) || 0;
-    const exemptFromAttendance = isLeadershipAttendanceExempt(member);
-    const search = normalizeCallsign(member.callsign) + ' ' + member.name + ' ' + (member.rank || '');
-    return `<tr data-activity-search="${escapeHtml(search.toLowerCase())}"><td class="activity-member"><button class="activity-member-link" type="button" data-activity-member="${escapeHtml(normalizeCallsign(member.callsign))}" aria-label="Vezi pontajele pentru ${escapeHtml(member.name)}">${avatarFor(member)}<span><small><b class="activity-callsign">${escapeHtml(normalizeCallsign(member.callsign))}</b></small><strong title="${escapeHtml(member.name)}">${escapeHtml(member.name)}</strong></span></button></td><td class="activity-minimum">${target ? `${target} min` : '—'}</td>${activityDayCells(member, today, target)}${visibleWeeks.map((week, index) => exemptFromAttendance ? '<td class="activity-history-value"><strong>—</strong></td>' : activityWeekCell(values[index]?.value || '—', target)).join('')}</tr>`;
-  }).join('')).join('');
-  const statusText = activityLoadError ? `Nu s-au putut încărca datele: ${activityLoadError}` : attendanceSyncError ? `Pontajele live nu s-au putut actualiza: ${attendanceSyncError}` : members.length ? `${members.length} membri afișați (001–650).` : 'Lista departamentului se încarcă...';
-  return `<section class="panel activity-panel"><div class="panel-head activity-head"><div><p class="eyebrow">LISTA DEPARTAMENT</p><h2>Evidență activitate</h2><p class="muted">Minutele pe zile și totalurile săptămânale sunt preluate din documentul departamentului.</p></div><div class="activity-tools"><button class="outline site-guide-frame activity-weeks-toggle" id="activity-weeks-toggle" type="button" aria-pressed="${activityShowWeeks}">${activityShowWeeks ? 'Ascunde totalurile săptămânale' : 'Arată totalurile săptămânale'}</button><input class="activity-search" id="activity-search" type="search" placeholder="Caută după nume, callsign sau grad" value="${escapeHtml(activitySearch)}" aria-label="Caută membru"></div></div><p class="activity-status muted" id="activity-status" role="status" aria-live="polite">${escapeHtml(statusText)}</p><div class="activity-table-wrap"><table class="activity-table">${tableColumns}<thead><tr><th>MEMBRU</th><th>MINIM</th>${dayHeaders}${headers}</tr></thead><tbody>${rows || `<tr><td colspan="${weeks.length + 9}">Nu există membri disponibili.</td></tr>`}</tbody></table></div></section>`;
-}
-function applyActivitySearch() {
-  const query = activitySearch.trim().toLowerCase();
-  document.querySelectorAll('.activity-table tbody tr[data-activity-search]').forEach(row => { row.hidden = Boolean(query) && !row.dataset.activitySearch.includes(query); });
-  document.querySelectorAll('.activity-table .activity-group-row').forEach(header => {
-    let next = header.nextElementSibling;
-    let visible = false;
-    while (next && !next.classList.contains('activity-group-row')) { if (!next.hidden) visible = true; next = next.nextElementSibling; }
-    header.hidden = !visible;
-  });
-}
-function renderActivityViewPreservingScroll() {
-  const currentTable = viewContent.querySelector('.activity-table-wrap');
-  const tableScrollTop = currentTable?.scrollTop || 0;
-  const tableScrollLeft = currentTable?.scrollLeft || 0;
-  const pageScrollX = window.scrollX;
-  const pageScrollY = window.scrollY;
-  viewContent.innerHTML = renderActivityView();
-  applyActivitySearch();
-  const nextTable = viewContent.querySelector('.activity-table-wrap');
-  if (nextTable) {
-    nextTable.scrollTop = tableScrollTop;
-    nextTable.scrollLeft = tableScrollLeft;
-  }
-  if (window.scrollX !== pageScrollX || window.scrollY !== pageScrollY) {
-    window.scrollTo({ top: pageScrollY, left: pageScrollX, behavior: 'instant' });
-  }
-}
-document.addEventListener('click', event => {
-  if (!event.target.closest?.('#activity-weeks-toggle')) return;
-  activityShowWeeks = !activityShowWeeks;
-  renderActivityViewPreservingScroll();
-});
-document.addEventListener('input', event => {
-  if (event.target?.id !== 'activity-search') return;
-  activitySearch = event.target.value;
-  applyActivitySearch();
-});function renderActivityMemberView(member) {
-  return `<section class="panel activity-member-panel"><div class="panel-head"><div><p class="eyebrow">PONTAJE MEMBRU</p><h2>${escapeHtml(member.name || 'Membru')}</h2><p class="muted">${escapeHtml(normalizeCallsign(member.callsign))} · ${escapeHtml(member.rank || '—')}</p></div><button class="outline" type="button" data-back-to-activity>← Înapoi la evidență</button></div>${renderAttendanceProfilePanel(member, { loaded: activityDataLoaded })}</section>`;
-}
-function openActivityMember(member, { push = true, previousView: requestedPreviousView } = {}) {
-  if (!canViewAttendanceRooms(currentUser)) return;
-  const callsign = normalizeCallsign(member.callsign);
-  const currentState = window.history.state || {};
-  const previousView = requestedPreviousView || (currentState.view === 'activity-member' ? currentState.previousView : document.querySelector('.nav-item.active')?.dataset.view || 'activity');
-  const canReturnHistory = push && previousView === 'activity';
-  const routeState = { view: 'activity-member', callsign, previousView, canReturnHistory };
-  const route = `#activity-member-${encodeURIComponent(callsign)}`;
-  if (push) window.history.pushState(routeState, '', route);
-  else window.history.replaceState(routeState, '', route);
-  saveActiveRoute(routeState);
-  document.querySelector('#overview-view').hidden = true;
-  document.querySelector('#overview-view').style.display = 'none';
-  viewContent.hidden = false;
-  viewContent.style.display = 'block';
-  viewContent.innerHTML = renderActivityMemberView(member);
-  document.querySelector('#section-label').textContent = 'SITE TESTERI';
-  document.querySelector('#page-label').textContent = `Pontaje: ${member.name || normalizeCallsign(member.callsign)}`;
-  document.querySelectorAll('.nav-item').forEach(item => item.classList.toggle('active', item.dataset.view === 'activity'));
-  loadActivityEntries();
 }
 function testQuestionEditorHtml(question, index) {
   return `<fieldset class="test-editor-question"><legend>Întrebarea ${index + 1}</legend><label>Întrebare<textarea data-question-text rows="2">${escapeHtml(question?.text || '')}</textarea></label><label>Răspuns<textarea data-question-answer rows="2">${escapeHtml(question?.answer || '')}</textarea></label><button type="button" class="outline danger-button" data-remove-question="${index}">Șterge întrebarea</button></fieldset>`;
@@ -2776,7 +1757,6 @@ async function registerForAdventDay(day, status, button) {
 function renderView(view) {
   const overview = document.querySelector('#overview-view');
   const isOverview = view === 'overview';
-  document.querySelector('#app')?.classList.toggle('activity-wide', view === 'activity');
   viewContent.hidden = isOverview;
   overview.hidden = !isOverview;
   viewContent.style.display = isOverview ? 'none' : 'block';
@@ -2789,9 +1769,6 @@ function renderView(view) {
   else if (view === 'statistics') { viewContent.innerHTML = renderStatisticsView(); renderDashboardData(); }
   else if (view === 'bonuses') { viewContent.innerHTML = renderBonusesView(); wireBonusesEvents(); }
   else if (view === 'advent-calendar') { viewContent.innerHTML = renderAdventCalendarView(); wireAdventCalendarEvents(); loadAdventCalendar(); }
-  else if (view === 'attendance') { attendanceAllowedTypes = ['regular']; attendancePermissionsError = ''; attendanceRecordsLoaded = false; viewContent.innerHTML = renderAttendanceView(); wireAttendanceEvents(); loadAttendanceRecords(false); loadAttendancePermissions(); }
-  else if (view === 'active-attendance') { activeAttendanceMessage = ''; viewContent.innerHTML = renderActiveAttendanceView(); wireActiveAttendanceEvents(); loadAttendanceRecords(true, { view: 'active', dateKey: activeAttendanceDate }); }
-  else if (view === 'activity') { viewContent.innerHTML = renderActivityView(); loadActivityEntries(); }
   else if (view === 'certifica-trusa') { viewContent.innerHTML = renderCertificaTrusaView(); loadCertificaTrusaContent(); }
   else if (view === 'guide') { viewContent.innerHTML = renderGuideView(); wireGuideContentEvents(); renderGuideSubmenu(); }
   else if (view === 'cooldowns') { viewContent.innerHTML = renderCooldownPaymentsView(); wireCooldownPaymentsEvents(); }
@@ -4710,19 +3687,6 @@ document.querySelector('#invite-btn').onclick = async () => {
   finally { button.disabled = false; button.innerHTML = 'Salvează accesul →'; }
 };
 viewContent.addEventListener('click', event => {
-  const memberButton = event.target.closest('[data-activity-member]');
-  if (memberButton && canViewAttendanceRooms(currentUser)) {
-    const callsign = normalizeCallsign(memberButton.dataset.activityMember);
-    const member = directoryMembers.find(item => normalizeCallsign(item.callsign) === callsign);
-    if (member) openActivityMember(member);
-    return;
-  }
-  if (event.target.closest('[data-back-to-activity]')) {
-    const state = window.history.state || {};
-    if (state.canReturnHistory) window.history.back();
-    else navigateTo('activity', { push: false });
-    return;
-  }
   const button = event.target.closest('[data-statistics-member]');
   if (!button) return;
   if (!hasLeadershipCallsign(currentUser) && normalizeCallsign(currentUser?.callsign || currentUser?.callSign) !== normalizeCallsign(button.dataset.statisticsMember)) return;
@@ -4848,15 +3812,12 @@ document.querySelector('#member-functions-modal').addEventListener('click', even
 document.querySelector('#save-member-functions').addEventListener('click', saveMemberFunctions);
 document.querySelector('#use-docs-functions').addEventListener('click', useDocsMemberFunctions);
 document.querySelector('#brand-settings').onclick = () => navigateTo('overview'); document.querySelector('#profile-settings').onclick = () => navigateTo('settings');
-const labels = { overview: 'Profilul tău', testers: 'Testerii departamentului', members: 'Membri', statistics: 'Statistica Teste', cooldowns: 'Cooldown-uri', bonuses: 'Bonusuri', 'advent-calendar': 'Advent Calendar', attendance: 'Pontaje', 'active-attendance': 'Pontaje active', activity: 'Evidență activitate', guide: 'Ghid Spital', 'certifica-trusa': 'Certificat Trusa', settings: 'Setări', bugfix: 'BUG FIXER' };
+const labels = { overview: 'Profilul tău', testers: 'Testerii departamentului', members: 'Membri', statistics: 'Statistica Teste', cooldowns: 'Cooldown-uri', bonuses: 'Bonusuri', 'advent-calendar': 'Advent Calendar', guide: 'Ghid Spital', 'certifica-trusa': 'Certificat Trusa', settings: 'Setări', bugfix: 'BUG FIXER' };
 function navigateTo(view, { push = true } = {}) {
   if (view === 'bonuses' && !hasLeadershipCallsign(currentUser)) view = 'overview';
   if (view === 'advent-calendar' && !currentUser?.discordId) view = 'overview';
   if (view === 'certifica-trusa' && !hasLeadershipCallsign(currentUser)) view = 'overview';
   if (view === 'bugfix' && !hasLeadershipCallsign(currentUser)) view = 'overview';
-  if (view === 'attendance' && !currentUser?.discordId) view = 'overview';
-  if (view === 'active-attendance' && !canViewAttendanceRooms(currentUser)) view = 'overview';
-  if (view === 'activity' && !canViewAttendanceRooms(currentUser)) view = 'overview';
   if (view === 'guide' && !canViewGuide(currentUser)) view = 'overview';
   if (view === 'testers' && !canViewTestersRoom(currentUser)) view = 'overview';
   if (view === 'cooldowns' && !canAccessCooldowns(currentUser)) view = 'overview';
@@ -4880,7 +3841,6 @@ function navigateTo(view, { push = true } = {}) {
   document.querySelector('.sidebar').classList.remove('open');
   renderView(view);
   animatePageTransition(view);
-  if (view === 'overview') loadOwnActivityEntries();
 }
 document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => navigateTo(btn.dataset.view)));
 document.querySelector('#guide-submenu')?.addEventListener('click', event => {
@@ -4925,10 +3885,6 @@ availableTestsSubmenu.addEventListener('click', event => {
 window.addEventListener('popstate', event => {
   if (!currentUser) return;
   if (event.state?.view === 'test' && event.state.testName) return openTest(event.state.testName, { push: false, previousView: event.state.previousView });
-  if (event.state?.view === 'activity-member') {
-    const member = directoryMembers.find(item => normalizeCallsign(item.callsign) === event.state.callsign);
-    return member ? openActivityMember(member, { push: false, previousView: event.state.previousView }) : navigateTo('activity', { push: false });
-  }
   if (event.state?.view === 'tester-profile') {
     const member = testers.find(item => normalizeCallsign(item.callsign) === event.state.callsign) || directoryMembers.find(item => normalizeCallsign(item.callsign) === event.state.callsign);
     return member ? openTesterProfile(member, { push: false }) : navigateTo('testers', { push: false });
@@ -4937,16 +3893,6 @@ window.addEventListener('popstate', event => {
 });
 window.addEventListener('hashchange', () => {
   if (!currentUser || window.location.hash.startsWith('#test-')) return;
-  const activityMemberMatch = window.location.hash.match(/^#activity-member-(.+)$/);
-  if (activityMemberMatch) {
-    let callsign;
-    try { callsign = normalizeCallsign(decodeURIComponent(activityMemberMatch[1])); }
-    catch { return navigateTo('activity', { push: false }); }
-    const member = directoryMembers.find(item => normalizeCallsign(item.callsign) === callsign);
-    if (member) openActivityMember(member, { push: false, previousView: 'activity' });
-    else navigateTo('activity', { push: false });
-    return;
-  }
   const memberProfileMatch = window.location.hash.match(/^#tester-profile-(.+)$/);
   if (memberProfileMatch) {
     const callsign = decodeURIComponent(memberProfileMatch[1]);
@@ -5033,11 +3979,10 @@ function applyUser(user){
 function showAuthError(message){authError.textContent=message;authError.classList.add('show')}
 async function enterApp(user) {
   const requestedRoute = routeFromLocation(window.location.hash) || validSavedRoute(readStored(activeRouteStorageKey(user), null));
-  const requestedActivityCallsign = requestedRoute?.view === 'activity-member' ? requestedRoute.callsign : '';
   const requestedProfileCallsign = requestedRoute?.view === 'tester-profile' ? requestedRoute.callsign : '';
   const requestedTestName = requestedRoute?.view === 'test' ? requestedRoute.testName : '';
   const requestedView = labels[requestedRoute?.view] ? requestedRoute.view : '';
-  const hasRequestedRoute = Boolean(requestedActivityCallsign || requestedProfileCallsign || requestedTestName || requestedView);
+  const hasRequestedRoute = Boolean(requestedProfileCallsign || requestedTestName || requestedView);
   if (!hasRequestedRoute) window.history.replaceState({ view: 'overview' }, '', `${window.location.pathname}#overview`);
   applyUser(user);
   markPresence();
@@ -5054,14 +3999,8 @@ async function enterApp(user) {
     await fetchGlobalTestDefinitions();
     await loadDirectory();
     await loadRemoteGrants();
-    if (requestedActivityCallsign && canViewAttendanceRooms(currentUser)) await loadActivityEntries();
-    else await loadOwnActivityEntries();
     if (navigationRevision !== initialNavigationRevision) return;
-    if (requestedActivityCallsign && canViewAttendanceRooms(currentUser)) {
-      const member = directoryMembers.find(item => normalizeCallsign(item.callsign) === requestedActivityCallsign);
-      if (member) openActivityMember(member, { push: false, previousView: requestedRoute.previousView || 'activity' });
-      else navigateTo('activity', { push: false });
-    } else if (requestedProfileCallsign) {
+    if (requestedProfileCallsign) {
       const member = testers.find(item => normalizeCallsign(item.callsign) === requestedProfileCallsign) || directoryMembers.find(item => normalizeCallsign(item.callsign) === requestedProfileCallsign);
       if (member) openTesterProfile(member, { push: false, previousView: requestedRoute.previousView || 'testers' });
       else navigateTo('testers', { push: false });

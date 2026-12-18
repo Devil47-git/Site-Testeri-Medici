@@ -76,12 +76,6 @@ const load = new Function(
 )(catalog, definitions, testSummaryDefinitions, residentTesterPattern, leadershipMax);
 
 const { callsignNumber, callsignLimitForTest, callsignWithinTestLimit, bonusTesterCallsign, bonusClipboardValues, bonusRowGroups, normalizeCallsign, cooldownPaymentAmount, cooldownPaymentMaxDays, cooldownPaymentPayerForCallsign, cooldownPaymentMessage, isAdmissionChecklistReminder, testNameFromHash, routeFromLocation, validSavedRoute, isLeadershipUser, canReviewAttendance, memberIsLeadership, leadershipTitleForCallsign, automaticTesterTests, allowedForUser, memberHasTestAccess, memberHasGrade, memberIsTester, memberCanGiveTest, docsAssignedTests, processedTestGroups, processedTestBadgesHtml, sortMembers, avatarUrlForMember, testTagClass, gradeGroupFor, testerAccessHtml, profileTestTagsHtml, mergeTestDefinitions, admissionChecklistHtml, admissionConsentHtml, admissionChecksComplete, motoChecksComplete, pilotLicenseChecklistHtml, alsChecklistHtml, alsChecksComplete, alsCaseListHtml, smulsChecklistHtml, smulsChecksComplete, smulsCaseListHtml, memberStatus, testerFunctionsForDisplay, isTestFailed, canUseAdmittedVerdict, startVerdictButtonCooldown, maxWrongForTest, cachedUserWithinSession, questionItemHtml, evaluationStageHtml, parseIdentityCardText, mergeIdentityCardDetails, displayTestName, departmentCalendarDate, latestCompleteBonusPeriodIndex, activeBonusPeriodIndex, bonusPeriodFor, memberAccessTests, plausibleIdentityDetails, identityCardCrop } = load;
-const attendanceDisplay = new Function(
-  `${extract('escapeHtml')}\n${extract('attendanceLeaveCode')}\n${extract('activityWeekMetrics')}\n${extract('activityWeekCell')}\n${extract('attendanceChartScale')}\nreturn { attendanceLeaveCode, activityWeekMetrics, activityWeekCell, attendanceChartScale };`,
-)();
-const attendanceTimeDisplay = new Function(
-  `${extract('attendanceRoundedTimestamp')}\n${extract('attendanceMinutes')}\n${extract('roundAttendanceMinutes')}\n${extract('attendanceFormatMinutes')}\n${extract('attendanceTime')}\nreturn { attendanceMinutes, attendanceFormatMinutes, attendanceTime };`,
-)();
 const idleTesterRowsRenderer = new Function(
   'rows',
   'testerGroups',
@@ -300,35 +294,6 @@ test('member room omits members without a rank or grade group', () => {
   assert.match(source, /const memberCount = departmentMembers\.filter\(memberHasGrade\)\.length/);
 });
 
-test('CVV keeps its label while using the same weekly calculation as CO', () => {
-  const { attendanceLeaveCode, activityWeekMetrics, activityWeekCell } = attendanceDisplay;
-  assert.equal(attendanceLeaveCode('CVV'), 'CVV');
-  assert.equal(attendanceLeaveCode('CCV'), 'CVV');
-  assert.equal(attendanceLeaveCode('CO'), 'CO');
-  assert.deepEqual(activityWeekMetrics('138/5CVV', 80), activityWeekMetrics('138/5CO', 80));
-  assert.match(activityWeekCell('138/5CVV', 80), /\+5 CVV/);
-  assert.match(activityWeekCell('138/5CCV', 80), /\+5 CVV/);
-  assert.match(activityWeekCell('138/2CO', 80), /\+2 CO/);
-  assert.match(activityWeekCell('CVV', 80), />CVV<\/strong>/);
-});
-
-test('attendance duration and clock labels round to five minutes', () => {
-  const { attendanceMinutes, attendanceFormatMinutes, attendanceTime } = attendanceTimeDisplay;
-  const start = Date.parse('2026-01-03T22:50:00Z');
-  const end = Date.parse('2026-01-03T23:17:45Z');
-  assert.equal(attendanceFormatMinutes(attendanceMinutes({ start, end })), '30 min');
-  assert.equal(attendanceTime(start), '00:50');
-  assert.equal(attendanceTime(end), '01:20');
-  assert.equal(attendanceTime(Date.parse('2026-01-03T22:02:00Z')), '00:00');
-  assert.equal(attendanceTime(Date.parse('2026-01-03T22:03:00Z')), '00:05');
-  assert.equal(attendanceTime(end, false), '01:17');
-  const screenshotStart = Date.parse('2026-01-03T22:03:00Z');
-  const screenshotEnd = Date.parse('2026-01-03T22:47:00Z');
-  assert.equal(attendanceTime(screenshotStart), '00:05');
-  assert.equal(attendanceTime(screenshotEnd), '00:45');
-  assert.equal(attendanceFormatMinutes(attendanceMinutes({ start: screenshotStart, end: screenshotEnd })), '40 min');
-});
-
 test('tester directory polling avoids filtering when legacy result containers are absent', () => {
   idleTesterRowsRenderer([]);
   assert.match(source, /window\.setInterval\(markPresence, 30000\)/);
@@ -342,92 +307,11 @@ test('radio code columns stay wide enough for their codes in dark mode', () => {
   assert.match(guide, /radio-assistance-table th:first-child,[\s\S]*?width: 68px !important;[\s\S]*?white-space: nowrap !important/);
 });
 
-test('historical weekly attendance values are treated as already calculated averages', () => {
-  const { activityWeekMetrics, activityWeekCell } = attendanceDisplay;
-  assert.deepEqual(activityWeekMetrics('131', 80), { leaveDays: 0, average: 131, percentage: 163.75 });
-  assert.deepEqual(activityWeekMetrics('182', 80), { leaveDays: 0, average: 182, percentage: 227.5 });
-  assert.match(activityWeekCell('131', 80), /activity-history-value is-meets-minimum/);
-  assert.match(activityWeekCell('182', 80), /activity-history-value is-meets-minimum/);
-  assert.match(activityWeekCell('153/5CO', 80), /Medie 153 min · 191%/);
-});
-
-test('historical weekly attendance colors use red below 50%, yellow below 100%, and green from 100%', () => {
-  const { activityWeekCell } = attendanceDisplay;
-  assert.match(activityWeekCell('39.9', 80), /activity-history-value is-below-minimum/);
-  assert.match(activityWeekCell('40', 80), /activity-history-value is-half-minimum/);
-  assert.match(activityWeekCell('79.9', 80), /activity-history-value is-half-minimum/);
-  assert.match(activityWeekCell('80', 80), /activity-history-value is-meets-minimum/);
-});
-
-test('activity directory members open an attendance detail page for department members', () => {
-  assert.match(source, /data-activity-member="\$\{escapeHtml\(normalizeCallsign\(member\.callsign\)\)\}"/);
-  assert.match(source, /function renderActivityMemberView\(member\)/);
-  assert.match(source, /activityWeeksFor\(member\)/);
-  assert.match(source, /if \(memberButton && canViewAttendanceRooms\(currentUser\)\)/);
-  assert.match(source, /function openActivityMember\(member, \{ push = true, previousView: requestedPreviousView \} = \{\}\)/);
-  assert.match(source, /view: 'activity-member', callsign/);
-  assert.match(storageSource, /view: 'activity-member', callsign: decodeURIComponent/);
-});
-
-test('member profiles and activity table show weekly values from the department sheet', () => {
-  assert.match(indexSource, /<section id="profile-attendance"><\/section>/);
-  assert.match(source, /function renderAttendanceProfilePanel\(member, \{ loaded = false \} = \{\}\)/);
-  assert.match(source, /if \(!member\?\.discordId \|\| \(!canViewAttendanceRooms\(currentUser\) && member\.discordId !== currentUser\?\.discordId\)\) return ''/);
-  assert.match(source, /renderAttendanceProfilePanel\(profile, \{\s*loaded: activityDataLoaded/);
-  assert.match(source, /renderAttendanceProfilePanel\(member, \{ loaded: activityDataLoaded \}\)/);
-  assert.match(source, /async function loadOwnActivityEntries\(\)[\s\S]*?view=attendance/);
-  assert.match(source, /async function loadActivityEntries\(\)[\s\S]*?view=activity/);
-  assert.match(source, /if \(view === 'overview'\) loadOwnActivityEntries\(\)/);
-  assert.match(source, /const headers = activityShowWeeks \? weeks\.map\(week =>/);
-  assert.doesNotMatch(source, /data-attendance-manual-form|manual-add|manual-update|manual-delete/);
-  const directorySource = readFileSync(join(here, '..', 'api', 'access', 'directory.js'), 'utf8');
-  assert.match(directorySource, /attendanceWeeksFromRows/);
-  assert.match(directorySource, /const ATTENDANCE_RANGE = process\.env\.GOOGLE_ATTENDANCE_RANGE/);
-  assert.match(directorySource, /attendanceWeeks: activityView \? attendanceByCallsign\.get/);
-  assert.doesNotMatch(directorySource, /if \(attendanceView && !canReviewAttendance\) return json\(res, 403/);
-  assert.match(directorySource, /attendanceMember = members\.find\(row => String\(row\[19\] \|\| ''\)\.trim\(\) === requesterId\)/);
-  assert.match(source, /function attendanceChartHtml\(week, title = 'Pontaj săptămânal', targetMinutes = 120\)/);
-  assert.match(source, /ULTIMELE 30 DE PONTAJE/);
-  assert.match(source, /const recentEntries = \[\.\.\.attendanceEntriesFor\(member\)\]/);
-  assert.match(source, /attendance-profile-recent/);
-  assert.match(source, /attendance-chart-total/);
-  const attendanceApi = readFileSync(join(here, '..', 'api', 'access', 'attendance.js'), 'utf8');
-  assert.match(attendanceApi, /req\.query\?\.view === 'own'/);
-});
-
-test('attendance sheet sync allows the previous Sunday only on Monday', () => {
-  const attendanceSheetSyncAllowed = new Function(
-    `${extract('attendanceDayIndex')}\n${extract('attendanceWeekStart')}\n${extract('attendanceAddDays')}\n${extract('attendanceSheetSyncAllowed')}\nreturn attendanceSheetSyncAllowed`
-  )();
-  assert.equal(attendanceSheetSyncAllowed('2026-03-01', '2026-03-02'), true);
-  assert.equal(attendanceSheetSyncAllowed('2026-02-28', '2026-03-02'), false);
-  assert.equal(attendanceSheetSyncAllowed('2026-03-01', '2026-03-03'), false);
-  assert.equal(attendanceSheetSyncAllowed('2026-03-04', '2026-03-02'), true);
-});
-
-test('attendance chart scale follows the member minimum while still fitting higher totals', () => {
-  const { attendanceChartScale } = attendanceDisplay;
-  assert.equal(attendanceChartScale({ minutes: [20, 0, 0, 0, 0, 0, 0] }, 80), 80);
-  assert.equal(attendanceChartScale({ minutes: [80, 0, 0, 0, 0, 0, 0] }, 80), 80);
-  assert.equal(attendanceChartScale({ minutes: [20, 0, 0, 0, 0, 0, 0] }, 100), 100);
-  assert.equal(attendanceChartScale({ minutes: [20, 0, 0, 0, 0, 0, 0] }, 120), 120);
-  assert.equal(attendanceChartScale({ minutes: [130, 0, 0, 0, 0, 0, 0] }, 80), 180);
-});
-
-test('attendance loading for the activity directory requests department-wide entries with active view', () => {
-  assert.match(source, /loadAttendanceRecords\(true, \{ render: false, view: 'active', dateKey: attendanceDateKey\(Date\.now\(\)\) \}\)/);
-  assert.match(source, /data-attendance-action="cancel"/);
-  assert.match(source, /Anulează pontaj/);
-});
-
 test('sidebar follows the requested navigation order', () => {
   const nav = indexSource.match(/<nav>([\s\S]*?)<\/nav>/)?.[1] || '';
   const itemPositions = [
     'data-view="overview"',
     'data-view="members"',
-    'id="attendance-nav"',
-    'id="active-attendance-nav"',
-    'id="activity-nav"',
     'id="available-tests-toggle"',
     'data-view="testers"',
     'data-view="statistics"',
@@ -437,62 +321,6 @@ test('sidebar follows the requested navigation order', () => {
   ].map(item => nav.indexOf(item));
   assert.ok(itemPositions.every(position => position >= 0));
   assert.deepEqual(itemPositions, [...itemPositions].sort((first, second) => first - second));
-});
-
-test('starting attendance uses the saved response without an extra read request', () => {
-  const attendanceEvents = extract('wireAttendanceEvents');
-  assert.match(attendanceEvents, /attendanceActionPending \|\| !attendanceRecordsLoaded/);
-  assert.match(attendanceEvents, /actionButtons\.forEach\(actionButton => \{ actionButton\.disabled = true; \}\)/);
-  assert.match(attendanceEvents, /attendanceOptimisticStart = \{/);
-  assert.match(attendanceEvents, /if \(action === 'start'\) refreshAttendanceView\(\)/);
-  assert.match(source, /const displayEntries = attendanceOptimisticStart \? \[\.\.\.entries, attendanceOptimisticStart\] : entries/);
-  assert.match(source, /attendanceActionPending \|\| Boolean\(attendanceSyncError\)/);
-  assert.match(attendanceEvents, /if \(action !== 'start'\) await loadAttendanceRecords\(false, \{ render: false \}\)/);
-});
-
-test('activity table uses the available page width without a forced horizontal minimum', () => {
-  assert.match(source, /classList\.toggle\('activity-wide', view === 'activity'\)/);
-  assert.match(source, /<colgroup><col style="width:19%"><col style="width:6%">/);
-  assert.match(source, /tableColumns/);
-  assert.match(styleSource, /\.page-wrap\.activity-wide\{width:100%;max-width:none/);
-  assert.match(styleSource, /\.activity-wide \.activity-panel \.activity-table-wrap\{overflow-x:hidden;overflow-y:auto\}/);
-  assert.match(styleSource, /\.activity-wide \.activity-panel \.activity-table\{width:100%;min-width:0;table-layout:fixed\}/);
-  assert.match(styleSource, /\.activity-wide \.activity-panel \.activity-table thead th\.activity-week-header\{min-width:0/);
-  assert.match(styleSource, /\.activity-wide \.activity-panel \.activity-table \.activity-history-value\{min-width:0/);
-});
-
-test('activity table refreshes preserve page and table scroll positions', () => {
-  const table = { scrollTop: 620, scrollLeft: 12 };
-  let pageScrollX = 0;
-  let pageScrollY = 480;
-  const nextTable = { scrollTop: 0, scrollLeft: 0 };
-  const viewContent = {
-    querySelector: () => table,
-    set innerHTML(value) {
-      this.rendered = value;
-      this.querySelector = () => nextTable;
-    }
-  };
-  const browser = {
-    get scrollX() { return pageScrollX; },
-    get scrollY() { return pageScrollY; },
-    scrollTo({ left, top }) { pageScrollX = left; pageScrollY = top; }
-  };
-  const render = () => '<section>activity</section>';
-  const refresh = new Function(
-    'viewContent',
-    'window',
-    'renderActivityView',
-    'applyActivitySearch',
-    `${extract('renderActivityViewPreservingScroll')}\nreturn renderActivityViewPreservingScroll;`,
-  )(viewContent, browser, render, () => { pageScrollY = 0; });
-
-  refresh();
-
-  assert.equal(viewContent.rendered, '<section>activity</section>');
-  assert.equal(nextTable.scrollTop, 620);
-  assert.equal(nextTable.scrollLeft, 12);
-  assert.equal(pageScrollY, 480);
 });
 
 test('member cards group by rank and stack callsign above the name', () => {
@@ -511,13 +339,6 @@ test('member cards group by rank and stack callsign above the name', () => {
   assert.match(memberCard, /member-room-detail/);
   assert.match(source, /member-room-function-content"><div class="member-function-badges">/);
   assert.doesNotMatch(source, /<span>FUNCȚII<\/span>|Caută după nume, callsign sau funcție|Atribuie funcții|Nicio funcție atribuită/);
-  assert.match(source, /<small><b class="activity-callsign">[\s\S]*?<\/b><\/small><strong title="\$\{escapeHtml\(member\.name\)\}">\$\{escapeHtml\(member\.name\)\}<\/strong>/);
-  assert.doesNotMatch(source, /class="activity-rank"/);
-  assert.match(styleSource, /\.activity-panel \.activity-member-link>span\{display:flex;flex:1;flex-direction:column;align-items:flex-start;justify-content:center;min-height:38px;min-width:0;text-align:left/);
-  assert.match(styleSource, /\.activity-panel \.activity-member-link\{gap:10px;width:190px;max-width:100%;margin:0 auto;justify-content:flex-start\}/);
-  assert.match(styleSource, /\.activity-panel \.activity-member-link strong\{max-width:100%;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap/);
-  assert.match(styleSource, /@media\(max-width:760px\)\{\.activity-wide \.activity-panel \.activity-table-wrap\{overflow-x:auto\}\.activity-wide \.activity-panel \.activity-table\{min-width:1120px\}\}/);
-  assert.match(styleSource, /\.activity-panel \.activity-table \.activity-group-row th\{position:static;text-align:center/);
   assert.match(styleSource, /\.member-room-name-line\{display:flex;flex:1;flex-direction:column;align-items:flex-start/);
   assert.match(styleSource, /\.member-room-card\{grid-template-columns:minmax\(190px,1\.1fr\) minmax\(90px,\.55fr\) minmax\(110px,\.65fr\) minmax\(110px,\.65fr\)/);
 });
@@ -625,45 +446,11 @@ test('Certifica Trusa is listed and accessible only for callsigns 001 through 02
   assert.match(source, /fetch\('\/api\/guide\?section=certifica-trusa'/);
   assert.match(source, /if \(event\.target\.closest\('\[data-certifica-trusa\]'\)\) return navigateTo\('certifica-trusa'\)/);
 });
-test('attendance rooms are available to all department members but review actions stay restricted', () => {
-  const permissionsSource = source.match(/function renderAvailableTestsSubmenu\(\) \{[\s\S]*?^\}/m)?.[0] || '';
-  const navigationSource = source.match(/function navigateTo\(view, \{ push = true \} = \{\}\) \{[\s\S]*?^\}/m)?.[0] || '';
-  assert.match(permissionsSource, /bonusNav\.hidden = !hasLeadershipCallsign\(currentUser\)/);
-  assert.match(permissionsSource, /attendanceNav\.hidden = !currentUser\?\.discordId \|\| !canViewAttendanceRooms\(currentUser\)/);
-  assert.match(permissionsSource, /activeAttendanceNav\.hidden = !canViewAttendanceRooms\(currentUser\)/);
-  assert.match(permissionsSource, /activityNav\.hidden = !canViewAttendanceRooms\(currentUser\)/);
-  assert.match(navigationSource, /view === 'bonuses' && !hasLeadershipCallsign\(currentUser\)/);
-  assert.match(navigationSource, /view === 'active-attendance' && !canViewAttendanceRooms\(currentUser\)/);
-  assert.match(navigationSource, /view === 'activity' && !canViewAttendanceRooms\(currentUser\)/);
-  const testResultsSource = readFileSync(join(here, '..', 'api', 'access', 'test-results.js'), 'utf8');
-  assert.match(testResultsSource, /requesterCallsign < 1 \|\| requesterCallsign > 20/);
-  assert.match(indexSource, /data-view="attendance"[\s\S]*data-view="active-attendance"[\s\S]*data-view="activity"/);
-  const attendanceViewSource = source.match(/function renderAttendanceView\(\) \{[\s\S]*?^\}/m)?.[0] || '';
-  const activeAttendanceViewSource = source.match(/function renderActiveAttendanceView\(\) \{[\s\S]*?^\}/m)?.[0] || '';
-  assert.doesNotMatch(attendanceViewSource, /Pontaje active în acest moment/);
-  assert.match(activeAttendanceViewSource, /<h2>Pontaje<\/h2>/);
-  assert.match(activeAttendanceViewSource, /const canReview = canReviewAttendance\(currentUser\)/);
-  assert.match(activeAttendanceViewSource, /const actionHeaders = canReview \? '<th>VALIDARE \/ ANULARE<\/th><th>EDITARE<\/th>' : ''/);
-  assert.match(activeAttendanceViewSource, /const syncButton = canReview \?/);
-  assert.doesNotMatch(activeAttendanceViewSource, /Pontaje active în acest moment|START|Anulează/);
-  assert.match(source, /function openAttendanceCancellationDialog\(\{ description, requireReason \}\)/);
-  assert.match(source, /openAttendanceCancellationDialog\(\{ description: 'Scrie motivul anulării\./);
-  assert.doesNotMatch(source, /window\.prompt\('Scrie motivul anulării pontajului/);
-  assert.match(source, /updateAttendanceReview\(targetDiscordId, entryStart, status, reason = ''\)/);
-  assert.match(source, /\.\.\.\(action === 'cancel' \? \{ reason \} : \{\}\)/);
-  assert.match(source, /function renderActiveAttendanceView\(\)/);
-  assert.match(source, /function canViewAttendanceRooms\(user\)/);
-  assert.match(source, /function attendanceMinutesForDateClient\(/);
-  assert.match(source, /submitAttendanceDocs\('sync-docs-all'/);
+test('attendance UI and scripts are removed', () => {
+  assert.doesNotMatch(indexSource, /data-view="attendance"|data-view="active-attendance"|data-view="activity"|id="profile-attendance"/);
+  assert.doesNotMatch(source, /renderAttendanceView|renderActiveAttendanceView|renderActivityView|loadAttendanceRecords|loadActivityEntries|attendanceCallsignNumber|canViewAttendanceRooms/);
+  assert.doesNotMatch(source, /Pontajul tău|Pontaje active|Evidență activitate|Fără pontaj/);
 });
-
-test('attendance room access resolves callsign from any valid user field', () => {
-  const getAttendanceCallsign = new Function('callsignNumber', `${extract('attendanceCallsignNumber')}; return attendanceCallsignNumber;`)(accessCallsignNumber);
-  assert.equal(getAttendanceCallsign({ csNum: 0, callsign: 'M-106' }), 106);
-  assert.equal(getAttendanceCallsign({ csNum: 700, callsign: 'M-106' }), 106);
-  assert.equal(getAttendanceCallsign({ csNum: 700, callsign: 'M-701' }), 701);
-});
-
 test('normalizeCallsign pads to three digits', () => {
   assert.equal(normalizeCallsign('7'), 'M-007');
   assert.equal(normalizeCallsign('M-7'), 'M-007');
