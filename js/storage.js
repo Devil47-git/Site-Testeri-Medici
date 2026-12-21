@@ -170,7 +170,7 @@ function cooldownPaymentAmount(test, days) {
   return Number.isSafeInteger(amount) ? amount : null;
 }
 function cooldownPaymentMaxDays(test) {
-  return ['ALS', 'BLS', 'RADIO'].includes(test) ? 3 : Object.hasOwn(COOLDOWN_PAYMENT_RATES, test) ? 5 : 0;
+  return ['ALS', 'BLS', 'RADIO', 'MDT'].includes(test) ? 3 : Object.hasOwn(COOLDOWN_PAYMENT_RATES, test) ? 5 : 0;
 }
 function cooldownPaymentPayerForCallsign(callsign, members) {
   const number = callsignNumber(callsign);

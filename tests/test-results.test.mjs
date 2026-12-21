@@ -132,7 +132,7 @@ test('medical certificate sends Discord notification even when Google service ac
     GOOGLE_API_KEY: 'test-public-key',
     DISCORD_MEDICAL_CERTIFICATES_WEBHOOK: 'https://discord.com/api/webhooks/444/cert-token'
   }, async webhookCalls => {
-    const { statusCode, payload } = await invokeHandler('100002', {
+    const { statusCode, payload } = await invokeHandler('100001', {
       testName: 'Adeverință medicală',
       lastName: 'Popescu',
       firstName: 'Ion',

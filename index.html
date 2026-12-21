@@ -42,20 +42,19 @@
                 <div class="nav-submenu" id="available-tests-submenu" hidden></div>
                 <button class="nav-item" data-view="testers"><span class="nav-ico">📋</span><span class="nav-label">Testeri</span><em id="tester-count">0</em></button>
                 <button class="nav-item" data-view="statistics"><span class="nav-ico">📊</span> Statistica Testeri</button>
+                <button class="nav-item" id="reports-nav" data-view="reports" type="button" hidden><span class="nav-ico">🩺</span> Rapoarte</button>
                 <button class="nav-item" data-view="cooldowns" type="button"><span class="nav-ico">⏳</span> Cooldown-uri</button>
                 <button class="nav-item" id="bonuses-nav" data-view="bonuses" type="button" hidden><span class="nav-ico">🎁</span> Bonusuri</button>
                 <button class="nav-item" id="advent-calendar-nav" data-view="advent-calendar" type="button" hidden><span class="nav-ico">🎄</span> Advent Calendar</button>
-                <button class="nav-item" id="guide-nav" data-view="guide" type="button" hidden><span class="nav-ico">📖</span> Ghid Spital <span class="nav-chevron" aria-hidden="true">⌄</span></button>
+                <button class="nav-item" id="guide-nav" data-view="guide" type="button" aria-expanded="false" aria-controls="guide-submenu" hidden><span class="nav-ico">📖</span> Ghid Spital <span class="nav-chevron" aria-hidden="true">⌄</span></button>
                 <div class="nav-submenu" id="guide-submenu" hidden></div>
-                <button class="nav-item" id="mdt-guide-nav" data-view="mdt-guide" type="button" hidden><span class="nav-ico">💻</span> Ghid MDT <span class="nav-chevron" aria-hidden="true">⌄</span></button>
-                <div class="nav-submenu" id="mdt-guide-submenu" hidden></div>
-                <button class="nav-item" id="reports-nav" data-view="reports" type="button" hidden><span class="nav-ico">🩺</span> Rapoarte</button>
+                <button class="nav-item" id="mdt-guide-nav" data-view="mdt-guide" type="button" aria-expanded="false" hidden><span class="nav-ico">💻</span> Ghid MDT</button>
             </nav>
             <div class="christmas-medic-mascot"><img src="/assets/christmas-medic-mascot.svg" alt="Spiriduș medical verde, îmbrăcat în roșu, cu trusă medicală"></div>
             <div class="sidebar-theme-footer"><span aria-hidden="true">⌁</span><div><b id="sidebar-theme-title">Sistem medical</b><small id="sidebar-theme-subtitle">v2.0.0 – Eclipse</small></div></div>
         </aside>
         <main class="main-content">
-            <header class="topbar"><button class="mobile-menu">☰</button>
+            <header class="topbar"><button class="mobile-menu">☰</button><button class="sidebar-toggle-btn" id="sidebar-toggle" type="button" title="Ascunde / Afișează bara laterală" aria-label="Ascunde / Afișează bara laterală" aria-pressed="false">◧</button>
                 <label class="theme-search"><span aria-hidden="true">⌕</span><input id="theme-nav-search" type="search" placeholder="Caută în panel..." autocomplete="off"></label>
                 <div class="crumb"><span class="site-tester-brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><path class="brand-shield" d="M20 3.5 33 8v10.5c0 8.2-5.5 14.1-13 18-7.5-3.9-13-9.8-13-18V8l13-4.5Z"/><path class="brand-pulse" d="M9.5 21h6l2.5-5 4 10 3-6h5.5"/></svg></span><b id="section-label">Panel Medici</b> <span>&gt;</span> <b id="page-label">Profilul tău</b></div>
                 <div class="topbar-title" aria-hidden="true">Panel Medici</div>

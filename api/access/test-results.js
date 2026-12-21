@@ -337,6 +337,7 @@ async function importLifetimeRowsForCurrentMembers(sheets) {
 
 async function canRecordTest(sheets, member, discordId, testName) {
   if (isLeadershipRow(member)) return true;
+  if (testName === 'Adeverință medicală') return false;
   const grants = (await readGrantRows(sheets)).slice(1);
   const grant = grants.find(row => String(row[0] || '').trim() === discordId);
   const storedGrant = grant ? { grantMode: String(grant[5] || '').trim(), grantedTests: normalizeTests(String(grant[2] || '').split('|')) } : null;

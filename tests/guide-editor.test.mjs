@@ -118,7 +118,7 @@ test('guide API reports Google Sheets network failures as an upstream error', as
   }
 });
 
-test('Certificat Trusa content is returned only to leadership', async () => {
+test('Certificat Prim Ajutor content is returned only to leadership', async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async url => String(url).startsWith('https://sheets.googleapis.com/')
     ? new Response(JSON.stringify({ values: departmentRows() }), { status: 200 })

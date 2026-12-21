@@ -18,6 +18,8 @@ const storageSource = readFileSync(join(here, '..', 'js', 'storage.js'), 'utf8')
 const source = scriptSource;
 const styleSource = readFileSync(join(here, '..', 'style.css'), 'utf8');
 const indexSource = readFileSync(join(here, '..', 'index.html'), 'utf8');
+const mdtGuideSource = readFileSync(join(here, '..', 'js', 'mdt-guide.js'), 'utf8');
+const reportsAppSource = readFileSync(join(here, '..', 'assets', 'puls-1.5.4.html'), 'utf8');
 const speedInsightsSource = readFileSync(join(here, '..', 'js', 'speed-insights.js'), 'utf8');
 const packageConfig = JSON.parse(readFileSync(join(here, '..', 'package.json'), 'utf8'));
 const packageLock = JSON.parse(readFileSync(join(here, '..', 'package-lock.json'), 'utf8'));
@@ -62,7 +64,7 @@ const srcs = names.map(extract).join('\n');
 const pattern = source.match(/^const RESIDENT_TESTER_PATTERN = .*$/m)?.[0] || 'const RESIDENT_TESTER_PATTERN = /TESTER/;';
 const normalizeTextSrc = extract('normalizeText');
 const escapeHtmlSrc = extract('escapeHtml');
-const fullSrc = `${pattern}\nfunction callsignNumber(value) { return Number(String(value).replace(/\\D/g, '')) || 0; }\n${testCallsignLimitsSource}\nfunction isLeadershipUser(user) { if (user?.forceNonLeadershipTest) return false; const cs = callsignNumber(user?.csNum || user?.callsign || user?.callSign); return Boolean(user?.accessLevel === 'leadership' || user?.isConducere || user?.isLeadership || (cs >= 1 && cs <= 20)); }\nfunction isLeadershipRow() { return false; }\nfunction hasLeadershipCallsign(user) { const cs = callsignNumber(user?.csNum || user?.callsign || user?.callSign); return cs >= 1 && cs <= 20; }\nconst AUTH_SCHEMA_VERSION = 6;\nconst coreTests = ['Test admitere', 'Test transfer', 'Adeverință medicală'];\nconst labels = { overview: 'Profilul tău', testers: 'Testeri', statistics: 'Statistica Teste', cooldowns: 'Cooldownuri preluate', bonuses: 'Bonusuri', settings: 'Setări' };\nconst COOLDOWN_PAYMENT_RATES = { RADIO: 25000, BLS: 30000, ALS: 30000, SMULS: 30000, PILOT: 30000, MOTO: 25000, REZIDENTIAT: 35000, PARASUTIST: 30000 };\nconst COOLDOWN_PAYMENT_LABELS = { RADIO: 'RADIO', BLS: 'BLS', ALS: 'ALS', SMULS: 'SMULS', PILOT: 'PILOT', MOTO: 'MOTO', REZIDENTIAT: 'REZIDENTIAT', PARASUTIST: 'PARAȘUTIST' };\nconst admissionRequirements = ['Verificarea ținutei', 'Verificarea tatuajelor faciale', 'Verificarea cazierului', 'Minimum 50 de ore jucate', 'Controlul cu stetoscopul (amănunțit, în salon)', 'Drug-testul'];\nconst BONUS_ANCHOR_UTC = Date.UTC(2026, 8, 21);\nconst BONUS_PERIOD_MS = 14 * 24 * 60 * 60 * 1000;\nconst motoRequirements = ['Grad Medic-Rezident', 'Certificat S.M.U.L.S.', 'Permis Categoria A'];\nconst alsRequirements = ['Verificare BLS', 'Verificare Radio', 'Au trecut minimum 3 zile de la promovarea ultimului test Radio sau BLS', 'Permis categoria B'];\n${normalizeTextSrc}\n${escapeHtmlSrc}\n${srcs}`;
+const fullSrc = `${pattern}\nfunction callsignNumber(value) { return Number(String(value).replace(/\\D/g, '')) || 0; }\n${testCallsignLimitsSource}\nfunction isLeadershipUser(user) { if (user?.forceNonLeadershipTest) return false; const cs = callsignNumber(user?.csNum || user?.callsign || user?.callSign); return Boolean(user?.accessLevel === 'leadership' || user?.isConducere || user?.isLeadership || (cs >= 1 && cs <= 20)); }\nfunction isLeadershipRow() { return false; }\nfunction hasLeadershipCallsign(user) { const cs = callsignNumber(user?.csNum || user?.callsign || user?.callSign); return cs >= 1 && cs <= 20; }\nconst AUTH_SCHEMA_VERSION = 6;\nconst coreTests = ['Test admitere', 'Test transfer', 'Adeverință medicală'];\nconst labels = { overview: 'Profilul tău', testers: 'Testeri', statistics: 'Statistica Teste', cooldowns: 'Cooldownuri preluate', bonuses: 'Bonusuri', settings: 'Setări' };\nconst COOLDOWN_PAYMENT_RATES = { RADIO: 25000, BLS: 30000, ALS: 30000, SMULS: 30000, PILOT: 30000, MOTO: 25000, MDT: 10000, REZIDENTIAT: 35000, PARASUTIST: 30000 };\nconst COOLDOWN_PAYMENT_LABELS = { RADIO: 'RADIO', BLS: 'BLS', ALS: 'ALS', SMULS: 'SMULS', PILOT: 'PILOT', MOTO: 'MOTO', MDT: 'MDT', REZIDENTIAT: 'REZIDENTIAT', PARASUTIST: 'PARAȘUTIST' };\nconst admissionRequirements = ['Verificarea ținutei', 'Verificarea tatuajelor faciale', 'Verificarea cazierului', 'Minimum 50 de ore jucate', 'Controlul cu stetoscopul (amănunțit, în salon)', 'Drug-testul'];\nconst BONUS_ANCHOR_UTC = Date.UTC(2026, 8, 21);\nconst BONUS_PERIOD_MS = 14 * 24 * 60 * 60 * 1000;\nconst motoRequirements = ['Grad Medic-Rezident', 'Certificat S.M.U.L.S.', 'Permis Categoria A'];\nconst alsRequirements = ['Verificare BLS', 'Verificare Radio', 'Au trecut minimum 3 zile de la promovarea ultimului test Radio sau BLS', 'Permis categoria B'];\n${normalizeTextSrc}\n${escapeHtmlSrc}\n${srcs}`;
 const testSummaryDefinitions = [['Test SMULS'], ['Test MOTO'], ['Test PILOT'], ['Test ALS'], ['Test parașutiști']];
 const residentTesterPattern = /TESTER/i;
 const leadershipMax = 20;
@@ -91,7 +93,7 @@ test('guide loads through the authenticated API with local media and an authoriz
   assert.doesNotMatch(source, /fetch\(['"]\/assets\/guide\/index\.html/);
   assert.doesNotMatch(source, /GUIDE_CONTENT|Acordarea primului ajutor este foarte importantă/);
   assert.match(source, /guideSections = sectionLabels\.length \? sectionLabels : GUIDE_SECTIONS\.filter/);
-  assert.match(source, /submenu\.hidden = window\.history\.state\?\.view !== 'guide'/);
+  assert.match(source, /submenu\.hidden = !onGuide \|\| !guideSubmenuOpen/);
   assert.doesNotMatch(source.match(/document\.querySelector\('#guide-submenu'\)\?\.addEventListener\('click',[\s\S]*?\n\}\);/)?.[0] || '', /hasLeadershipCallsign\(currentUser\)/);
   assert.match(source, /guideLoadError = error\.message/);
   assert.match(serverSource, /assets\/guide\/index\.html/);
@@ -491,7 +493,9 @@ test('reports tab generates a coherent medical report and supports OCR', () => {
   assert.match(source, /function renderReportsView\(\)/);
   assert.match(source, /function wireReportsEvents\(\)/);
   assert.match(source, /puls-report-panel/);
-  assert.match(source, /src="\/assets\/puls-1\.5\.4\.html"/);
+  assert.match(source, /src="\/assets\/puls-1\.5\.4\.html\?theme=/);
+  assert.match(reportsAppSource, /data-theme="standard"/);
+  assert.doesNotMatch(reportsAppSource, />PULS(?:\s|<)/i);
   assert.match(source, /function renderMdtGuideView\(\)/);
   assert.match(source, /SITE OVERWATCH/);
 });
@@ -637,7 +641,10 @@ test('cooldown payment model calculates daily rates and formats a Discord mentio
   assert.equal(cooldownPaymentMaxDays('ALS'), 3);
   assert.equal(cooldownPaymentMaxDays('BLS'), 3);
   assert.equal(cooldownPaymentMaxDays('RADIO'), 3);
+  assert.equal(cooldownPaymentMaxDays('MDT'), 3);
   assert.equal(cooldownPaymentMaxDays('PILOT'), 5);
+  assert.equal(cooldownPaymentAmount('MDT', 3), 30000);
+  assert.equal(cooldownPaymentAmount('MDT', 4), null);
   assert.equal(cooldownPaymentAmount('ALS', 4), null);
   assert.equal(cooldownPaymentAmount('RADIO', 4), null);
   assert.equal(cooldownPaymentAmount('PILOT', 6), null);
@@ -662,6 +669,13 @@ test('cooldown qualification picker uses a theme-aware custom menu', () => {
   assert.match(styleSource, /body\.dark-mode \.cooldown-custom-select-trigger/);
   assert.match(styleSource, /body\.eclipse-theme\.dark-mode \.cooldown-custom-select-menu/);
   assert.match(styleSource, /body\.christmas-theme\.dark-mode \.cooldown-custom-select-trigger/);
+});
+
+test('guide navigation tabs can be collapsed and reopened', () => {
+  assert.match(source, /btn\.dataset\.view === 'guide' && window\.history\.state\?\.view === 'guide'[\s\S]*guideSubmenuOpen = !guideSubmenuOpen/);
+  assert.match(source, /btn\.dataset\.view === 'mdt-guide' && window\.history\.state\?\.view === 'mdt-guide'[\s\S]*mdtGuideTabsOpen = !mdtGuideTabsOpen/);
+  assert.match(mdtGuideSource, /tabsOpen \? '' : 'hidden'/);
+  assert.match(styleSource, /\.mdt-pills\[hidden\]\{display:none\}/);
 });
 
 test('parachutism photos are equal-sized thumbnails that open in the image viewer', () => {
@@ -859,6 +873,13 @@ test('allowedForUser filters to known, defined tests only', () => {
   assert.deepEqual(allowed, ['Test MOTO']);
 });
 
+test('medical certificate access is limited to leadership', () => {
+  const member = { csNum: 105, grantedTests: ['Adeverință medicală'] };
+  assert.equal(allowedForUser(member).includes('Adeverință medicală'), false);
+  assert.equal(allowedForUser({ csNum: 2 }).includes('Adeverință medicală'), true);
+  assert.match(testResultsSource, /if \(testName === 'Adeverință medicală'\) return false;/);
+});
+
 test('leadership access lists include matching testers but exclude leadership', () => {
   assert.equal(memberHasTestAccess({ functions: 'TESTER' }, 'Test admitere'), false);
   assert.equal(memberHasTestAccess({ functions: 'A.L.S.' }, 'Test ALS'), false);
@@ -982,7 +1003,7 @@ test('callsigns 100-299 automatically receive the Tester bundle, excluding leade
   assert.deepEqual(accessFor(300, '', 'Medic Specialist', '').grantedTests, []);
   assert.deepEqual(automaticCoreTestsForMember(205, 'Director Adjunct', ''), []);
   assert.deepEqual(accessFor(205, '', 'Director Adjunct', '').grantedTests, []);
-  assert.deepEqual(allowedForUser({ csNum: 150, grantMode: 'override', grantedTests: [] }), coreTests);
+  assert.deepEqual(allowedForUser({ csNum: 150, grantMode: 'override', grantedTests: [] }), coreTests.filter(test => test !== 'Adeverință medicală'));
   assert.deepEqual(allowedForUser({ csNum: 4, rank: 'Director Adjunct', grantedTests: [] }), catalog);
   assert.deepEqual(automaticTesterTests({ csNum: 205, isLeadership: true }), []);
   assert.equal(memberIsTester({ csNum: 150, grantMode: 'override', grantedTests: [] }), true);

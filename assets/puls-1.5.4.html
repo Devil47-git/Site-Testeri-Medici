@@ -1,4 +1,4 @@
-<!doctype html><html lang="ro"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNyIgaGVpZ2h0PSIzNyIgdmlld0JveD0iMCAwIDQwIDQwIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHJ4PSIxMSIgZmlsbD0iI2U4Mzk1NSIvPjxwYXRoIGQ9Ik00IDIxSDEyTDE2IDEwTDIyIDMwTDI2IDE3TDI5IDIxSDM2IiBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIuNiIvPjwvc3ZnPg=="><title>PULS • Rapoarte EMS</title>
+<!doctype html><html lang="ro"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNyIgaGVpZ2h0PSIzNyIgdmlld0JveD0iMCAwIDQwIDQwIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHJ4PSIxMSIgZmlsbD0iI2U4Mzk1NSIvPjxwYXRoIGQ9Ik00IDIxSDEyTDE2IDEwTDIyIDMwTDI2IDE3TDI5IDIxSDM2IiBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIuNiIvPjwvc3ZnPg=="><title>Rapoarte Medicale • Spitalul Eclipse</title>
 <style>*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#61414c transparent}
 :root{color-scheme:dark;--red:#ff6674;--line:#3a3036;--grey:#beb2b9;--pad:clamp(14px,1.35vw,25px);--gap:clamp(12px,1.2vw,22px)}
 body{margin:0;background:radial-gradient(ellipse 52% 47% at 79% 0,#661627,transparent),#0c0b0e;color:#fbf6f7;font:14px Inter,Arial,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column;--edge:clamp(16px,2.7vw,72px)}
@@ -198,7 +198,44 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
-<body><header><svg width="37" height="37" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#e83955"/><path d="M4 21H12L16 10L22 30L26 17L29 21H36" fill="none" stroke="white" stroke-width="2.6"/></svg><strong>PULS</strong></header>
+<style id="medici-theme-overrides">
+body[data-theme="standard"]{--red:#ff6674;--line:#38445e;--grey:#a5b2c9;background:radial-gradient(ellipse 52% 47% at 79% 0,#253659,transparent),#151925;color:#edf0fa}
+body[data-theme="standard"] header,body[data-theme="standard"] .jump{background:#151925ee;border-bottom-color:#30374a}
+body[data-theme="standard"] section,body[data-theme="standard"] dialog{background:linear-gradient(165deg,#232c3e,#19202e 265px);border-color:#38445e}
+body[data-theme="standard"] button{background:#242c3d;border-color:#38445e}
+body[data-theme="standard"] button[aria-pressed=true],body[data-theme="standard"] #list button[aria-pressed=true]{background:linear-gradient(105deg,#2b4785,#1e2f59);border-color:#638cff;color:#dce8ff}
+body[data-theme="standard"] #list button{background:#1d2535}
+body[data-theme="standard"] input,body[data-theme="standard"] textarea,body[data-theme="standard"] select{background:#121722;border-color:#38445e}
+body[data-theme="standard"] h2 b,body[data-theme="standard"] [aria-pressed=true] i{background:#3a202a;color:#ff9ea9}
+body[data-theme="standard"] [aria-pressed=true] em,body[data-theme="standard"] #copy,body[data-theme="standard"] #finish{background:linear-gradient(105deg,#398bff,#a82b37);border-color:#ff6674;color:#fff}
+body[data-theme="standard"] #reset{background:#1d2535;border-color:#79404a}
+body[data-theme="standard"] header .brand-box{fill:#398bff}
+
+body[data-theme="eclipse"]{--red:#63a4ff;--line:#1f355c;--grey:#8da3c7;background:radial-gradient(ellipse 52% 47% at 79% 0,#102a5c,transparent),#060b17;color:#e7edf9}
+body[data-theme="eclipse"] header,body[data-theme="eclipse"] .jump{background:#060b17ee;border-bottom-color:#1d2940}
+body[data-theme="eclipse"] section,body[data-theme="eclipse"] dialog{background:linear-gradient(165deg,#0d1b33,#081224 265px);border-color:#1f355c}
+body[data-theme="eclipse"] button{background:#10213d;border-color:#1f355c}
+body[data-theme="eclipse"] button[aria-pressed=true],body[data-theme="eclipse"] #list button[aria-pressed=true]{background:linear-gradient(105deg,#18438c,#0f2a59);border-color:#398bff;color:#dceaff}
+body[data-theme="eclipse"] #list button{background:#0b172c}
+body[data-theme="eclipse"] input,body[data-theme="eclipse"] textarea,body[data-theme="eclipse"] select{background:#060d1a;border-color:#1f355c}
+body[data-theme="eclipse"] h2 b,body[data-theme="eclipse"] [aria-pressed=true] i{background:#14356b;color:#7cb5ff}
+body[data-theme="eclipse"] [aria-pressed=true] em,body[data-theme="eclipse"] #copy,body[data-theme="eclipse"] #finish{background:linear-gradient(105deg,#398bff,#1d5fd6);border-color:#5ca2ff;color:#fff}
+body[data-theme="eclipse"] #reset{background:#0d1b33;border-color:#2c4d85}
+body[data-theme="eclipse"] header .brand-box{fill:#398bff}
+
+body[data-theme="christmas"]{--red:#e7c779;--line:#325741;--grey:#a9c7b4;background:radial-gradient(ellipse 52% 47% at 79% 0,#1f472e,transparent),#0c1a12;color:#e5f2e9}
+body[data-theme="christmas"] header,body[data-theme="christmas"] .jump{background:#0c1a12ee;border-bottom-color:#2a4a36}
+body[data-theme="christmas"] section,body[data-theme="christmas"] dialog{background:linear-gradient(165deg,#183022,#102218 265px);border-color:#325741}
+body[data-theme="christmas"] button{background:#183022;border-color:#325741}
+body[data-theme="christmas"] button[aria-pressed=true],body[data-theme="christmas"] #list button[aria-pressed=true]{background:linear-gradient(105deg,#7d2731,#4b1a21);border-color:#e65d68;color:#ffe6e8}
+body[data-theme="christmas"] #list button{background:#14281c}
+body[data-theme="christmas"] input,body[data-theme="christmas"] textarea,body[data-theme="christmas"] select{background:#0b1810;border-color:#325741}
+body[data-theme="christmas"] h2 b,body[data-theme="christmas"] [aria-pressed=true] i{background:#244832;color:#e7c779}
+body[data-theme="christmas"] [aria-pressed=true] em,body[data-theme="christmas"] #copy,body[data-theme="christmas"] #finish{background:linear-gradient(105deg,#d64552,#a82b37);border-color:#e65d68;color:#fff}
+body[data-theme="christmas"] #reset{background:#183022;border-color:#46b978}
+body[data-theme="christmas"] header .brand-box{fill:#c93b47}
+</style>
+<body><header><svg width="37" height="37" viewBox="0 0 40 40"><rect class="brand-box" width="40" height="40" rx="11" fill="#398bff"/><path d="M4 21H12L16 10L22 30L26 17L29 21H36" fill="none" stroke="white" stroke-width="2.6"/></svg><strong>ECLIPSE MEDICAL</strong><small class="end">GHID &amp; RAPOARTE SPITAL</small></header>
 <div class=title><h1>Raport de intervenție</h1>
 <svg viewBox="0 0 760 70" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id=fade><stop stop-color="#df1839" stop-opacity="0"/><stop offset=".55" stop-color="#ff4e64"/><stop offset="1" stop-color="#ff4e64" stop-opacity="0"/></linearGradient></defs><path d="M0 35H245l14 -9 12 13 13 -33 15 57 12 -33 15 5H448l14 -9 10 14 12 -21 15 34 10 -18H760" fill="none" stroke="url(#fade)" stroke-width="2"/></svg>
 <button id=reset><b>+</b> Raport nou</button></div>
@@ -214,7 +251,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div id="severity"><strong>Cod de gravitate RP *</strong><div><button id="level0">Verde</button><button id="level1">Galben</button><button id="level2">Roșu</button></div><small id="hintCode" role="status"></small></div>
 <div id=paper><div id=titlePanel><div class=row><b>Triaj</b><button class=end id=copyTitle disabled>Copiază triajul</button></div><div id=reportTitle aria-live=polite></div><label id=reasonChoice hidden>Motiv principal<select id=titleReason></select></label></div><div id=review role=status></div><div id=output></div><small id=words></small></div>
 <div class=actions><button id=edit>Editează</button><button id=copy>Copiază raportul</button></div></section></main>
-<footer><b style="color:#ff8490">PULS 1.5.4</b> * Câmp obligatoriu<span class=end>Doar pentru joc • Datele pacientului se șterg la reîncărcare</span></footer>
+<footer><b style="color:var(--red)">Departamentul Medical Eclipse Tower</b> * Câmp obligatoriu<span class=end>Ghid &amp; Rapoarte Spital • Datele pacientului se șterg la reîncărcare</span></footer>
 <dialog id="ocr" aria-labelledby="ocrTitle"><h2 id="ocrTitle">Verifică datele din buletin</h2>
 <canvas id="cardPreview"></canvas>
 <canvas id="zoomID" style="width:100%;display:block;margin-top:8px;max-height:68px;object-fit:contain"></canvas><p id="reading" role="status"></p>
@@ -233,6 +270,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div id=changed hidden><p>Ai schimbat datele intervenției. Versiunea editată nu include ultimele modificări. Actualizează textul înainte de copiere.</p><button id=refresh>Înlocuiește cu raportul actual</button></div>
 <textarea id=draft aria-label="Versiune editabilă"></textarea><div class=row><button id=closeEditor>Închide</button><button class=end id=finish>Copiază textul</button></div></dialog>
 <script>
+(()=>{const t=new URLSearchParams(location.search).get('theme');if(['standard','eclipse','christmas'].includes(t))document.body.dataset.theme=t;window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='medici-theme-change'&&['standard','eclipse','christmas'].includes(e.data.theme))document.body.dataset.theme=e.data.theme;});})();
 const $=s=>document.querySelector(s), cats=['Toate','Consult','Plăgi','Fracturi','Arsuri','Intoxicații','Resuscitare','Chirurgie','Transport']
 const data=`Consultație generală|Echipa medicală a efectuat o consultație generală pentru evaluarea stării pacientului.
 Consultație de specialitate|Pacientul a beneficiat de o consultație de specialitate.

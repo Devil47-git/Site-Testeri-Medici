@@ -2110,6 +2110,7 @@ body.christmas-theme.dark-mode .cooldown-custom-select-menu button[aria-selected
 .mdt-guide-panel>.panel-head h2{color:var(--mdt-heading);font-size:22px}
 .mdt-guide-panel>.panel-head .muted{color:var(--mdt-muted)}
 .mdt-pills{display:flex;flex-wrap:wrap;gap:8px}
+.mdt-pills[hidden]{display:none}
 .mdt-pill{
   padding:7px 12px;
   border:1px solid var(--mdt-card-border);
@@ -2269,3 +2270,132 @@ body:not(.dark-mode):not(.eclipse-theme):not(.christmas-theme) .mdt-guide-panel{
 /* PULS 1.5.4 iframe în tabul Rapoarte */
 .puls-report-panel{padding:0;overflow:hidden}
 .puls-reports-frame{display:block;width:100%;height:calc(100vh - 115px);min-height:760px;border:0;border-radius:14px;background:#0c0b0e}
+
+/* Ascundere bară laterală (desktop + mobil) */
+.sidebar-toggle-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:34px;
+  height:34px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--surface-alt,rgba(255,255,255,.04));
+  color:var(--ink);
+  font-size:16px;
+  cursor:pointer;
+  flex:none;
+  transition:border-color .15s,background .15s,color .15s;
+}
+.sidebar-toggle-btn:hover,.sidebar-toggle-btn:focus-visible{border-color:var(--purple,#638cff)}
+body.sidebar-collapsed .sidebar{display:none}
+body.sidebar-collapsed .app-shell{grid-template-columns:1fr}
+body.sidebar-collapsed .main-content{width:100%;max-width:none}
+@media(max-width:960px){.sidebar-toggle-btn{display:none}}
+
+/* Ghid Spital — sincronizat cu tema activă (Standard, Eclipse, Crăciun, Light) */
+.guide-panel.guide-theme-active{
+  --surface-alt:#242c3d;
+  --surface-border:#38445e;
+  --surface-text:#e2e8f5;
+  border-color:#2f3a52;
+  background:linear-gradient(145deg,#1b2232,#151b28);
+  color:#e2e8f5;
+}
+.guide-theme-active>.panel-head h2{color:#f4f7ff}
+.guide-theme-active>.panel-head .muted,.guide-theme-active .guide-editor-status{color:#a5b2c9}
+.guide-theme-active .guide-heading .eyebrow{color:#78a6e8}
+.guide-theme-active .guide-official-content{
+  border-color:#38445e;
+  border-radius:18px;
+  background:#1c2434;
+  color:#e2e8f5;
+  font-family:'Segoe UI',Arial,sans-serif;
+  box-shadow:0 4px 20px rgba(0,0,0,.22);
+}
+.guide-theme-active .guide-official-content h1,
+.guide-theme-active .guide-official-content h2,
+.guide-theme-active .guide-official-content h3,
+.guide-theme-active .guide-official-content h4{color:#8eb8ff!important;font-family:'Segoe UI',Arial,sans-serif}
+.guide-theme-active .guide-official-content p,
+.guide-theme-active .guide-official-content li,
+.guide-theme-active .guide-official-content span,
+.guide-theme-active .guide-official-content td{font-size:14px;line-height:1.7;color:#e2e8f5}
+.guide-theme-active .guide-official-content strong,
+.guide-theme-active .guide-official-content b{color:#b7d1ff}
+.guide-theme-active .guide-official-content .card,
+.guide-theme-active .guide-official-content .info-card,
+.guide-theme-active .guide-official-content .content-card,
+.guide-theme-active .guide-official-content table{border-color:#38445e;border-radius:16px;background:#242c3d;box-shadow:0 3px 14px rgba(0,0,0,.18)}
+.guide-theme-active .guide-official-content th{background:#2d374e;color:#f4f7ff}
+.guide-theme-active .guide-official-content .jaf-btn{border-color:#3c507a;border-radius:14px;background:#29334a;color:#e2e8f5!important}
+.guide-theme-active .guide-official-content .jaf-btn:hover,
+.guide-theme-active .guide-official-content .jaf-btn:focus-visible,
+.guide-theme-active .guide-official-content .jaf-btn.active{border-color:#638cff;background:#2b4785;color:#fff!important}
+.guide-theme-active .guide-official-content [style*="background"]{background:var(--surface-alt)!important;border-color:var(--surface-border)!important;color:var(--surface-text)!important}
+
+body.eclipse-theme .guide-panel.guide-theme-active{
+  --surface-alt:#0d1b33;
+  --surface-border:#1f355c;
+  --surface-text:#dce7fb;
+  border-color:#1e345a;
+  background:linear-gradient(145deg,#08152b,#061021);
+  color:#dce7fb;
+}
+body.eclipse-theme .guide-theme-active .guide-heading .eyebrow{color:#63a4ff}
+body.eclipse-theme .guide-theme-active .guide-official-content{border-color:#1f355c;background:#0a162b;color:#dce7fb}
+body.eclipse-theme .guide-theme-active .guide-official-content h1,
+body.eclipse-theme .guide-theme-active .guide-official-content h2,
+body.eclipse-theme .guide-theme-active .guide-official-content h3,
+body.eclipse-theme .guide-theme-active .guide-official-content h4{color:#63a4ff!important}
+body.eclipse-theme .guide-theme-active .guide-official-content .card,
+body.eclipse-theme .guide-theme-active .guide-official-content .info-card,
+body.eclipse-theme .guide-theme-active .guide-official-content .content-card,
+body.eclipse-theme .guide-theme-active .guide-official-content table{border-color:#1f355c;background:#0d1b33}
+body.eclipse-theme .guide-theme-active .guide-official-content th{background:#122546;color:#f1f6ff}
+body.eclipse-theme .guide-theme-active .guide-official-content .jaf-btn{border-color:#1f355c;background:#10213d;color:#dce7fb!important}
+body.eclipse-theme .guide-theme-active .guide-official-content .jaf-btn.active{border-color:#398bff;background:#1d4ed8;color:#fff!important}
+
+body.christmas-theme .guide-panel.guide-theme-active{
+  --surface-alt:#183022;
+  --surface-border:#325741;
+  --surface-text:#e5f2e9;
+  border-color:#355d45;
+  background:linear-gradient(145deg,#12271b,#0e1e15);
+  color:#e5f2e9;
+}
+body.christmas-theme .guide-theme-active .guide-heading .eyebrow{color:#e7c779}
+body.christmas-theme .guide-theme-active .guide-official-content{border-color:#325741;background:#102218;color:#e5f2e9}
+body.christmas-theme .guide-theme-active .guide-official-content h1,
+body.christmas-theme .guide-theme-active .guide-official-content h2,
+body.christmas-theme .guide-theme-active .guide-official-content h3,
+body.christmas-theme .guide-theme-active .guide-official-content h4{color:#e7c779!important}
+body.christmas-theme .guide-theme-active .guide-official-content strong,
+body.christmas-theme .guide-theme-active .guide-official-content b{color:#f5dc9c}
+body.christmas-theme .guide-theme-active .guide-official-content .card,
+body.christmas-theme .guide-theme-active .guide-official-content .info-card,
+body.christmas-theme .guide-theme-active .guide-official-content .content-card,
+body.christmas-theme .guide-theme-active .guide-official-content table{border-color:#325741;background:#183022}
+body.christmas-theme .guide-theme-active .guide-official-content th{background:#1f3d2b;color:#fff6dc}
+body.christmas-theme .guide-theme-active .guide-official-content .jaf-btn{border-color:#325741;background:#183022;color:#e5f2e9!important}
+body.christmas-theme .guide-theme-active .guide-official-content .jaf-btn.active{border-color:#e65d68;background:#a8323e;color:#fff!important}
+
+body:not(.dark-mode):not(.eclipse-theme):not(.christmas-theme) .guide-panel.guide-theme-active{
+  --surface-alt:#ffffff;
+  --surface-border:#d2dceb;
+  --surface-text:#2c3a50;
+  border-color:#d2dceb;
+  background:#f6f9fe;
+  color:#2c3a50;
+}
+body:not(.dark-mode):not(.eclipse-theme):not(.christmas-theme) .guide-theme-active>.panel-head h2{color:#172742}
+body:not(.dark-mode):not(.eclipse-theme):not(.christmas-theme) .guide-theme-active>.panel-head .muted{color:#5a6b85}
+body:not(.dark-mode):not(.eclipse-theme):not(.christmas-theme) .guide-theme-active .guide-official-content{border-color:#d2dceb;background:#fff;color:#2c3a50}
+body:not(.dark-mode):not(.eclipse-theme):not(.christmas-theme) .guide-theme-active .guide-official-content p,
+body:not(.dark-mode):not(.eclipse-theme):not(.christmas-theme) .guide-theme-active .guide-official-content li,
+body:not(.dark-mode):not(.eclipse-theme):not(.christmas-theme) .guide-theme-active .guide-official-content span,
+body:not(.dark-mode):not(.eclipse-theme):not(.christmas-theme) .guide-theme-active .guide-official-content td{color:#2c3a50}
+body:not(.dark-mode):not(.eclipse-theme):not(.christmas-theme) .guide-theme-active .guide-official-content h1,
+body:not(.dark-mode):not(.eclipse-theme):not(.christmas-theme) .guide-theme-active .guide-official-content h2,
+body:not(.dark-mode):not(.eclipse-theme):not(.christmas-theme) .guide-theme-active .guide-official-content h3,
+body:not(.dark-mode):not(.eclipse-theme):not(.christmas-theme) .guide-theme-active .guide-official-content h4{color:#245ab1!important}

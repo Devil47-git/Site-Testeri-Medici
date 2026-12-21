@@ -16,6 +16,11 @@ import { CERTIFICATE_TRUSA_CONTENT } from '../lib/medical-materials.js';
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
 const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:T400';
 const GUIDE_OVERRIDE_KEY = 'panel-medici:guide:overrides';
+const MDT_GUIDE_SECTIONS = new Set([
+  'introducere', 'acces-mdt', 'dashboard', 'dispecerat', 'harta-live',
+  'cautare', 'fise-interventie', 'certificate', 'consult-farmacie',
+  'personal-pontaj', 'explicatii-foto'
+]);
 const MAX_GUIDE_SECTION_LENGTH = 1000000;
 const guideRedis = new SupabaseKV();
 const safeStyleValue = /^(?!.*(?:url\s*\(|expression\s*\(|javascript:|@import|behavior\s*:|-moz-binding)).*$/i;
@@ -147,9 +152,23 @@ export default async function handler(req, res) {
       if (access.errorStatus) return json(res, access.errorStatus, { error: access.error });
       if (req.query?.section === 'certifica-trusa') {
         if (callsignNumber(access.member[2]) > LEADERSHIP_MAX) {
-          return json(res, 403, { error: 'Doar conducerea poate accesa materialul Certificat Trusa.' });
+          return json(res, 403, { error: 'Doar conducerea poate accesa materialul Certificat Prim Ajutor.' });
         }
         return json(res, 200, { content: CERTIFICATE_TRUSA_CONTENT });
+      }
+      if (req.query?.section === 'mdt-overrides') {
+        let overrides = {};
+        try {
+          const allOverrides = await readGuideOverrides();
+          overrides = Object.fromEntries(
+            Object.entries(allOverrides)
+              .filter(([key]) => key.startsWith('mdt:') && MDT_GUIDE_SECTIONS.has(key.slice(4)))
+              .map(([key, value]) => [key.slice(4), value])
+          );
+        } catch (error) {
+          console.error('MDT guide overrides could not be loaded:', error);
+        }
+        return json(res, 200, { overrides });
       }
       let overrides = {};
       try {
@@ -171,7 +190,8 @@ export default async function handler(req, res) {
     if (access.errorStatus) return json(res, access.errorStatus, { error: access.error });
     const section = typeof req.body?.section === 'string' ? req.body.section.trim() : '';
     const content = req.body?.content;
-    if (!validSections.has(section)) return json(res, 400, { error: 'Invalid guide section' });
+    const isMdtSection = section.startsWith('mdt:') && MDT_GUIDE_SECTIONS.has(section.slice(4));
+    if (!validSections.has(section) && !isMdtSection) return json(res, 400, { error: 'Invalid guide section' });
     if (typeof content !== 'string' || content.length > MAX_GUIDE_SECTION_LENGTH) {
       return json(res, 413, { error: 'Guide section content is invalid or too large' });
     }

@@ -9,7 +9,8 @@
     ['fise-interventie', '6. Fișe de Intervenție', 'Teren, Consultație, Control, pași, reguli și Operație Facială.'],
     ['certificate', '7. Certificate & Port-Armă', 'Filtre, examinări, aviz port-armă și test psihologic.'],
     ['consult-farmacie', '8. Consult & Stresocalmin', 'Stetoscop, doze medicamente, gips și notă medicală.'],
-    ['personal-pontaj', '9. Personal, Pontaj & Conducere', 'Norma minimă zilnică, atribuții administrative și cooldown.']
+    ['personal-pontaj', '9. Personal, Pontaj & Conducere', 'Norma minimă zilnică, atribuții administrative și cooldown.'],
+    ['explicatii-foto', '📸 Explicații Foto', 'Capturi explicative din noul sistem MDT al medicilor.']
   ];
 
   const SECTION_BODY = {
@@ -18,7 +19,7 @@
         <span class="mdt-callout-ico" aria-hidden="true">⚠️</span>
         <div>
           <strong>Notă importantă</strong>
-          <p>Noul MDT (Mobile Data Terminal) al medicilor a fost refăcut complet de la zero. Datele și fișele din vechiul MDT nu se transferă în cel nou, iar departamentele, certificările și callsign-urile pornesc de la zero pentru toată lumea.</p>
+          <p>Noul MDT (Mobile Data Terminal) al medicilor a fost refăcut complet de la zero. Datele și fișele din vechiul MDT nu se transferă în cel nou, iar departamentele, certificările și callsign-urile trebuie configurate din nou pentru toți utilizatorii.</p>
         </div>
       </div>
       <div class="mdt-toc-grid">
@@ -70,11 +71,11 @@
         </article>
         <article class="mdt-card">
           <h3>🗺 Harta <small>(stânga-jos)</small></h3>
-          <p>Acces rapid către Harta Live. <em>Notă:</em> vizualizarea diferă în funcție de grad — cei de la gradul <strong>100+</strong> văd echipajele, codurile 5 și altele; cei <strong>sub 100</strong> văd harta cu apeluri.</p>
+          <p>Acces rapid către Harta Live. <em>Notă:</em> vizualizarea diferă în funcție de grad — medicii cu gradul <strong>100+</strong> pot vedea echipajele și codurile 5, iar medicii cu gradul <strong>sub 100</strong> văd harta cu apelurile.</p>
         </article>
         <article class="mdt-card">
           <h3>💬 Chat</h3>
-          <p>Fereastra rapidă de chat; apăsând pe butonul de extindere intri în modul <strong>Chatul Full</strong>.</p>
+          <p>Fereastra rapidă de chat; butonul de extindere deschide chatul în modul pe tot ecranul.</p>
         </article>
         <article class="mdt-card mdt-card-wide">
           <h3>⚡ Acțiuni Rapide <small>(dreapta-jos)</small></h3>
@@ -82,7 +83,7 @@
             <li><strong>Fișă Intervenție Nouă (+):</strong> Deschide direct formularul pentru o fișă nouă.</li>
             <li><strong>Certificat Medical (+):</strong> Acces rapid la secțiunea de certificate.</li>
             <li><strong>Personal (+):</strong> Vizualizarea personalului spitalului.</li>
-            <li><strong>Acțiune Rapidă (+):</strong> Deschide meniul echipajului tău, unde poți da cele 2 coduri disponibile pentru medici (<strong>Cod 5</strong> – Medic în pericol și <strong>Cod 78</strong> – Cere întăriri) și îți poți schimba statusul în <strong>Disponibil</strong> sau <strong>Pauză (ocupat)</strong>.</li>
+            <li><strong>Acțiune Rapidă (+):</strong> Deschide meniul echipajului tău, unde poți transmite cele două coduri disponibile pentru medici (<strong>Cod 5</strong> – Medic în pericol și <strong>Cod 78</strong> – Cere întăriri) și îți poți schimba statutul în <strong>Disponibil</strong> sau <strong>Pauză (ocupat)</strong>.</li>
           </ul>
         </article>
       </div>
@@ -115,7 +116,7 @@
         <span class="mdt-callout-ico" aria-hidden="true">📌</span>
         <div>
           <strong>Alocarea apelurilor și grupuri</strong>
-          <p>Este interzis refuzul alocării unui apel fără un motiv bine întemeiat. Dacă echipa are mai mult de 2 membri și unul trebuie să facă o admitere (ex.), este obligat să părăsească echipa până la finalizarea acesteia și să se pună pe status <strong>Ocupat</strong>. Dacă nu aveți cu cine forma echipaj, sunteți <strong>OBLIGAȚI</strong> să vă faceți echipaj singur (rămâne obligatoriu <strong>Grup singur</strong>). Gradul <strong>600</strong> nu creează grup și rămâne pe spital fără grup.</p>
+          <p>Este interzis refuzul alocării unui apel fără un motiv bine întemeiat. Dacă echipa are mai mult de doi membri și unul dintre ei trebuie să susțină o admitere, acesta părăsește echipa până la finalizarea probei și își setează statusul <strong>Ocupat</strong>. Dacă nu aveți cu cine forma un echipaj, sunteți <strong>OBLIGAȚI</strong> să formați unul chiar și singuri (rămâne obligatoriu <strong>Grup singur</strong>). Gradul <strong>600</strong> nu creează grup și rămâne la spital fără grup.</p>
         </div>
       </div>
     `,
@@ -183,10 +184,10 @@
         <article class="mdt-card">
           <h3>⚖ Reguli Importante</h3>
           <ul class="mdt-list">
-            <li><strong>Facturare automată:</strong> Suma totală se retrage automat din banii pacientului sau din bancă. Dacă pacientul nu are bani, rămâne dator spitalului și va plăti la următoarea intrare pe server.</li>
-            <li><strong>Verificare fișe:</strong> Fișele brancardierilor și asistentelor sunt verificate de un Medic-Primar sau un grad mai mare. Gradul <strong>100+</strong> poate aproba și edita fișe medicale.</li>
-            <li><strong>Legarea de apel:</strong> Fișele trebuie create direct din apel, astfel încât să fie link-uite cu acesta.</li>
-            <li><strong>Salvare Draft:</strong> Atunci când sunteți la apel și nu aveți timp să completați fișa, o puteți salva ca Draft sau o puteți completa și mai târziu; important este să salvați datele pacientului.</li>
+            <li><strong>Facturare automată:</strong> Suma totală se retrage automat din banii pacientului sau din contul bancar. Dacă pacientul nu are suficienți bani, rămâne dator spitalului și va plăti la următoarea conectare la server.</li>
+            <li><strong>Verificarea fișelor:</strong> Fișele brancardierilor și asistentelor sunt verificate de un medic primar sau de un medic cu grad superior. Medicii cu gradul <strong>100+</strong> pot aproba și edita fișe medicale.</li>
+            <li><strong>Asocierea cu apelul:</strong> Fișele trebuie create direct din apel, astfel încât să fie asociate cu acesta.</li>
+            <li><strong>Salvarea ca draft:</strong> Dacă sunteți la un apel și nu aveți timp să completați fișa, o puteți salva ca draft și o puteți completa mai târziu; important este să salvați datele pacientului.</li>
             <li><strong>Mai mulți pacienți:</strong> Dacă sunt mai mulți pacienți la același apel, se va întocmi câte o fișă medicală separată pentru fiecare, cu procedurile aferente.</li>
           </ul>
         </article>
@@ -194,8 +195,8 @@
       <div class="mdt-callout mdt-callout-info">
         <span class="mdt-callout-ico" aria-hidden="true">💉</span>
         <div>
-          <strong>Evidența Fișei de Operație Facială (Discord)</strong>
-          <p>Evidența fișei de operație facială rămâne pe Discord (camera <code>「💉」𝐎𝐩𝐞𝐫𝐚𝐭𝐢𝐞-𝐅𝐚𝐜𝐢𝐚𝐥𝐚</code>) și o să efectuați o fișă de tip consultație — atenție, nu adăugați taxe suplimentare în MDT-ul din joc!</p>
+          <strong>Evidența fișei de operație facială (Discord)</strong>
+          <p>Evidența fișei de operație facială rămâne pe Discord (canalul <code>「💉」𝐎𝐩𝐞𝐫𝐚𝐭𝐢𝐞-𝐅𝐚𝐜𝐢𝐚𝐥𝐚</code>). Întocmiți o fișă de tip Consultație; nu adăugați taxe suplimentare în MDT-ul din joc.</p>
           <div class="mdt-template-box">
             <strong>Model postare Discord:</strong>
             <ul>
@@ -261,7 +262,7 @@
     'personal-pontaj': `
       <div class="mdt-card-grid">
         <article class="mdt-card">
-          <h3>⏱ Normă Minimă Zilnică de Pontaj (pe grade)</h3>
+          <h3>⏱ Norma minimă zilnică de pontaj (în funcție de grad)</h3>
           <div class="mdt-table-wrap">
             <table class="mdt-table">
               <thead>
@@ -279,19 +280,70 @@
         <article class="mdt-card">
           <h3>🏛 Atribuții Administrative în MDT</h3>
           <ul class="mdt-list">
-            <li><strong>HR &amp; Conducere:</strong> Acordă departamentele, certificările, callsign-urile, concediile, notele disciplinare și gradele în MDT corespunzătoare funcțiilor din subdepartamente.</li>
-            <li><strong>Director-General:</strong> Realizează promovările, retrogradările (funcționează și când medicul este offline), angajările (persoana angajată trebuie să accepte) și concedierile. De asemenea, are acces la jurnalul complet cu tot ce se face în MDT.</li>
+            <li><strong>HR și conducerea:</strong> Gestionează în MDT departamentele, certificările, callsign-urile, concediile, notele disciplinare și gradele, în funcție de rolurile din subdepartamente.</li>
+            <li><strong>Directorul General:</strong> Realizează promovări, retrogradări (inclusiv când medicul este offline), angajări (persoana angajată trebuie să accepte) și concedieri. De asemenea, are acces la jurnalul complet al activității din MDT.</li>
             <li><strong>Conducere:</strong> Administrează anunțurile, permisiunile pe grade, tratamentele, departamentele și testele.</li>
             <li><strong>Poza de profil:</strong> Medicii își pot adăuga propria poză de profil direct în MDT.</li>
-            <li><strong>Cooldown MDT:</strong> Cooldown <strong>3 zile</strong>, <code>10k/zi → 30k</code> suma totală.</li>
+            <li><strong>Cooldown MDT:</strong> Perioada este de <strong>3 zile</strong>. Se pot plăti maximum <code>10.000$ pe zi</code>, pentru un total de <code>30.000$</code>.</li>
           </ul>
+        </article>
+      </div>
+    `,
+    'explicatii-foto': `
+      <div class="mdt-callout mdt-callout-info">
+        <span class="mdt-callout-ico" aria-hidden="true">📸</span>
+        <div>
+          <strong>Explicații vizuale ale interfeței MDT</strong>
+          <p>Această secțiune este dedicată capturilor care explică utilizarea MDT-ului: Dashboard, Dispecerat, Hartă Live, Căutare, Fișe de Intervenție și Certificate. Conducerea poate folosi butonul <strong>Editează secțiunea</strong> pentru a actualiza explicațiile și pentru a adăuga imaginile direct aici.</p>
+        </div>
+      </div>
+      <div class="mdt-card-grid">
+        <article class="mdt-card">
+          <h3>🖥️ 1. Dashboard &amp; Acțiuni Rapide</h3>
+          <p>Afișează notificările din colțul dreapta-sus, statisticile din ultima săptămână, chatul integrat și butoanele rapide (Fișă nouă, Certificat, Personal, Cod 5 / Cod 78).</p>
+        </article>
+        <article class="mdt-card">
+          <h3>🚑 2. Dispecerat &amp; Formare Echipaje</h3>
+          <p>Zona de creare a echipajului (<code>+ ECHIPAJ NOU</code>), alocare apeluri 112 (<code>Y</code> / <code>N</code>) și legarea directă a fișei de apel prin butonul <strong>Creează Fișă</strong>.</p>
+        </article>
+        <article class="mdt-card">
+          <h3>🗺 3. Harta Live &amp; Căutare Rapidă</h3>
+          <p>Vizualizarea în timp real a echipajelor, apelurilor active și spitalului, alături de bara de căutare cu prefixe (<code>@NUME</code>, <code>NR:</code>, <code>F:</code>, <code>C:</code>, <code>N:</code>).</p>
+        </article>
+        <article class="mdt-card">
+          <h3>📋 4. Fișe, Certificate &amp; Note Medicale</h3>
+          <p>Completarea fișelor (Teren / Consultație / Control), emiterea avizului port-armă (valabil 30 de zile) și înregistrarea administrării de <strong>Stresocalmin</strong> ca Notă Medicală.</p>
         </article>
       </div>
     `
   };
 
   window.MDT_GUIDE_SECTIONS = MDT_GUIDE_SECTIONS;
-  window.renderMdtGuideContent = function renderMdtGuideContent(sectionKey) {
+  window.mdtGuideOverrides = {};
+  window.mdtGuideOverridesLoaded = false;
+  let mdtOverridesPromise = null;
+
+  window.loadMdtGuideOverrides = async function loadMdtGuideOverrides() {
+    if (window.mdtGuideOverridesLoaded) return false;
+    if (mdtOverridesPromise) return mdtOverridesPromise;
+    mdtOverridesPromise = (async () => {
+      try {
+        const response = await fetch('/api/guide?section=mdt-overrides', { credentials: 'same-origin' });
+        if (!response.ok) return false;
+        const payload = await response.json().catch(() => null);
+        if (payload?.overrides && typeof payload.overrides === 'object') {
+          window.mdtGuideOverrides = payload.overrides;
+          window.mdtGuideOverridesLoaded = true;
+          return Object.keys(payload.overrides).length > 0;
+        }
+      } catch {}
+      window.mdtGuideOverridesLoaded = true;
+      return false;
+    })();
+    return mdtOverridesPromise;
+  };
+
+  window.renderMdtGuideContent = function renderMdtGuideContent(sectionKey, { canEdit = false, tabsOpen = true } = {}) {
     const index = Math.max(0, MDT_GUIDE_SECTIONS.findIndex(([id]) => id === sectionKey));
     const [id, title, subtitle] = MDT_GUIDE_SECTIONS[index] || MDT_GUIDE_SECTIONS[0];
     const prev = index > 0 ? MDT_GUIDE_SECTIONS[index - 1] : null;
@@ -299,12 +351,21 @@
     const pills = MDT_GUIDE_SECTIONS.map(([key, label]) => `
       <button type="button" class="mdt-pill${key === id ? ' is-active' : ''}" data-mdt-section="${key}">${label}</button>
     `).join('');
+    const editor = canEdit
+      ? `<div class="guide-editor-toolbar">
+          <button type="button" class="outline" data-mdt-edit-action="start">Editează secțiunea</button>
+          <button type="button" class="primary" data-mdt-edit-action="save" hidden>Salvează modificările</button>
+          <button type="button" class="outline" data-mdt-edit-action="cancel" hidden>Anulează</button>
+          <span class="guide-editor-status mdt-editor-status" role="status" aria-live="polite"></span>
+        </div>`
+      : '';
     const pager = `
       <div class="mdt-pager">
         ${prev ? `<button type="button" class="outline" data-mdt-section="${prev[0]}">← ${prev[1]}</button>` : '<span></span>'}
         ${next ? `<button type="button" class="primary" data-mdt-section="${next[0]}">${next[1]} →</button>` : '<span></span>'}
       </div>
     `;
+    const bodyHtml = window.mdtGuideOverrides?.[id] || SECTION_BODY[id] || SECTION_BODY.introducere;
     return `
       <section class="panel guide-panel mdt-guide-panel">
         <div class="panel-head">
@@ -313,10 +374,11 @@
             <h2>${title}</h2>
             <p class="muted">${subtitle}</p>
           </div>
+          ${editor}
         </div>
-        <div class="mdt-pills" role="tablist" aria-label="Secțiuni Ghid MDT">${pills}</div>
+        <div class="mdt-pills" role="tablist" aria-label="Secțiuni Ghid MDT" ${tabsOpen ? '' : 'hidden'}>${pills}</div>
         <article class="mdt-guide-body" data-mdt-active-section="${id}">
-          ${SECTION_BODY[id] || SECTION_BODY.introducere}
+          ${bodyHtml}
         </article>
         ${pager}
       </section>

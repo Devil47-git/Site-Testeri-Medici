@@ -23,6 +23,7 @@ const COOLDOWN_PAYMENT_RATES = {
   SMULS: 10000,
   PILOT: 10000,
   MOTO: 10000,
+  MDT: 10000,
   REZIDENTIAT: 20000,
   PARASUTIST: 20000
 };
@@ -33,6 +34,7 @@ const COOLDOWN_PAYMENT_LABELS = {
   SMULS: 'SMULS',
   PILOT: 'PILOT',
   MOTO: 'MOTO',
+  MDT: 'MDT',
   REZIDENTIAT: 'REZIDENTIAT',
   PARASUTIST: 'PARAȘUTIST'
 };
@@ -61,6 +63,7 @@ let processedTestCounts = {};
 let selectedBonusPeriodIndex = null;
 let selectedGuideSection = 'introducere';
 let selectedMdtGuideSection = 'introducere';
+let mdtGuideTabsOpen = true;
 let guideContent = {};
 let guideContentPromise = null;
 let guideSections = [];
@@ -252,7 +255,7 @@ function bonusTesterCallsign(value) {
 function isLeadershipUser(user) { const cs = callsignNumber(user?.csNum || user?.callsign || user?.callSign); return Boolean(user?.accessLevel === 'leadership' || user?.isConducere || user?.isLeadership || (cs >= 1 && cs <= 20)); }
 function canViewTestersRoom(user) { const cs = callsignNumber(user?.csNum || user?.callsign || user?.callSign); return cs >= 1 && cs <= 399; }
 function canAccessCooldowns(user) { const cs = callsignNumber(user?.csNum || user?.callsign || user?.callSign); return (cs >= 1 && cs <= 299) || canReviewAttendance(user); }
-function canViewGuide(user) { const cs = callsignNumber(user?.csNum || user?.callsign || user?.callSign); return cs >= 1 && cs <= 650; }
+function canViewGuide(user) { return Boolean(user?.discordId); }
 function hasLeadershipCallsign(user) { const cs = callsignNumber(user?.csNum || user?.callsign || user?.callSign); return cs >= 1 && cs <= 20; }
 function canReviewAttendance(user) {
   if (hasLeadershipCallsign(user) || user?.canManageAttendance) return true;
@@ -279,7 +282,11 @@ function gradeGroupFor(csNum) { const n = callsignNumber(csNum);
 function gradeGroupForMember(member) { return member?.gradeGroup || gradeGroupFor(member?.csNum || member?.callsign); }
 /** @param {Member} user @returns {string[]} */
 function automaticTesterTests(member) { const callsign = callsignNumber(member?.csNum || member?.callsign); return isLeadershipUser(member) || callsign < 100 || callsign > 299 ? [] : coreTests; }
-function allowedForUser(user) { if (isLeadershipUser(user)) return catalog; return [...new Set([...automaticTesterTests(user), ...(user?.grantedTests || []), ...docsAssignedTests(user)])].filter(test => catalog.includes(test) && testDefinitions[test]); }
+function allowedForUser(user) {
+  if (isLeadershipUser(user)) return catalog;
+  return [...new Set([...automaticTesterTests(user), ...(user?.grantedTests || []), ...docsAssignedTests(user)])]
+    .filter(test => test !== 'Adeverință medicală' && catalog.includes(test) && testDefinitions[test]);
+}
 function memberHasTestAccess(member, test) { return !isLeadershipUser(member) && allowedForUser(member).includes(test); }
 /** @param {any} value @returns {string} */
 /** @param {any} member @returns {boolean} */
@@ -600,6 +607,10 @@ function applyUserTheme(user, theme = readStored(themeStorageKey(user), STANDARD
     const icon = button.querySelector('span[aria-hidden="true"]');
     if (icon) icon.textContent = themeIcons[selectedTheme];
   }
+  const pulsFrame = document.querySelector('.puls-reports-frame');
+  if (pulsFrame?.contentWindow) {
+    pulsFrame.contentWindow.postMessage({ type: 'medici-theme-change', theme: selectedTheme }, window.location.origin);
+  }
 }
 const TEST_ICONS = { admission: '🎓', transfer: '⇄', certificate: '🩺', als: '✚', smuls: '✳', moto: '🏍', pilot: '🚁', parachutism: '🪂' };
 function testKindClass(test) {
@@ -708,7 +719,6 @@ function renderAvailableTestsSubmenu() {
   renderGuideSubmenu();
   const mdtGuideNav = document.querySelector('#mdt-guide-nav');
   if (mdtGuideNav) mdtGuideNav.hidden = !canViewGuide(currentUser);
-  renderMdtGuideSubmenu();
   const testersNav = document.querySelector('.nav-item[data-view="testers"]');
   if (testersNav) testersNav.hidden = !canViewTestersRoom(currentUser);
   const cooldownNav = document.querySelector('.nav-item[data-view="cooldowns"]');
@@ -718,34 +728,93 @@ function renderAvailableTestsSubmenu() {
   const tests = allowedForUser(currentUser);
   const items = tests.map(test => `<button type="button" class="nav-subitem ${selectedTest === test ? 'active' : ''}" data-available-test="${escapeHtml(test)}">${escapeHtml(displayTestName(test))}</button>`);
   if (hasLeadershipCallsign(currentUser)) {
-    items.push(`<button type="button" class="nav-subitem ${window.history.state?.view === 'certifica-trusa' ? 'active' : ''}" data-certifica-trusa>Certificat Trusa</button>`);
+    items.push(`<button type="button" class="nav-subitem ${window.history.state?.view === 'certifica-trusa' ? 'active' : ''}" data-certifica-trusa>Certificat Prim Ajutor</button>`);
   }
   submenu.innerHTML = items.length ? items.join('') : '<span class="nav-submenu-empty">Nu ai teste disponibile.</span>';
 }
+let guideSubmenuOpen = true;
 function renderGuideSubmenu() {
   const submenu = document.querySelector('#guide-submenu');
   if (!submenu) return;
-  submenu.hidden = window.history.state?.view !== 'guide';
+  const onGuide = window.history.state?.view === 'guide';
+  submenu.hidden = !onGuide || !guideSubmenuOpen;
+  document.querySelector('#guide-nav')?.setAttribute('aria-expanded', String(onGuide && guideSubmenuOpen));
   const sections = guideSections.length ? guideSections : GUIDE_SECTIONS;
   submenu.innerHTML = sections.map(([key, label]) => `<button type="button" class="nav-subitem ${selectedGuideSection === key ? 'active' : ''}" data-guide-section="${key}">${escapeHtml(label)}</button>`).join('');
 }
-function renderMdtGuideSubmenu() {
-  const submenu = document.querySelector('#mdt-guide-submenu');
-  if (!submenu) return;
-  submenu.hidden = window.history.state?.view !== 'mdt-guide';
-  const sections = Array.isArray(window.MDT_GUIDE_SECTIONS) ? window.MDT_GUIDE_SECTIONS : [];
-  submenu.innerHTML = sections.map(([key, label]) => `<button type="button" class="nav-subitem ${selectedMdtGuideSection === key ? 'active' : ''}" data-mdt-section="${key}">${escapeHtml(label)}</button>`).join('');
-}
 function renderMdtGuideView() {
+  const isMdtGuide = window.history.state?.view === 'mdt-guide';
+  document.querySelector('#mdt-guide-nav')?.setAttribute('aria-expanded', String(isMdtGuide && mdtGuideTabsOpen));
   if (typeof window.renderMdtGuideContent === 'function') {
-    return window.renderMdtGuideContent(selectedMdtGuideSection);
+    return window.renderMdtGuideContent(selectedMdtGuideSection, {
+      canEdit: hasLeadershipCallsign(currentUser),
+      tabsOpen: mdtGuideTabsOpen
+    });
   }
   return '<section class="panel guide-panel mdt-guide-panel"><p class="muted">Ghidul MDT nu a putut fi încărcat.</p></section>';
+}
+async function saveMdtGuideSection() {
+  const host = viewContent.querySelector('.mdt-guide-body');
+  const saveButton = viewContent.querySelector('[data-mdt-edit-action="save"]');
+  const status = viewContent.querySelector('.mdt-editor-status');
+  const section = host?.dataset.mdtActiveSection;
+  if (!host || !section || !currentUser?.discordId || !saveButton || !status) return;
+  saveButton.disabled = true;
+  status.textContent = 'Se salvează…';
+  try {
+    const response = await fetch('/api/guide', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ section: `mdt:${section}`, content: host.innerHTML })
+    });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload?.error || `HTTP ${response.status}`);
+    if (window.mdtGuideOverrides) window.mdtGuideOverrides[section] = payload.content;
+    viewContent.innerHTML = renderMdtGuideView();
+    wireMdtGuideEvents();
+  } catch (error) {
+    console.error('MDT guide section save failed:', error);
+    status.textContent = error.message || 'Salvarea secțiunii a eșuat.';
+    saveButton.disabled = false;
+  }
 }
 function wireMdtGuideEvents() {
   const panel = viewContent.querySelector('.mdt-guide-panel');
   if (!panel) return;
+  if (!window.mdtGuideOverridesLoaded && typeof window.loadMdtGuideOverrides === 'function') {
+    window.loadMdtGuideOverrides().then(updated => {
+      if (updated && window.history.state?.view === 'mdt-guide') {
+        viewContent.innerHTML = renderMdtGuideView();
+        wireMdtGuideEvents();
+      }
+    });
+  }
   panel.addEventListener('click', event => {
+    const editAction = event.target.closest('[data-mdt-edit-action]');
+    if (editAction) {
+      event.preventDefault();
+      const host = panel.querySelector('.mdt-guide-body');
+      const startBtn = panel.querySelector('[data-mdt-edit-action="start"]');
+      const saveBtn = panel.querySelector('[data-mdt-edit-action="save"]');
+      const cancelBtn = panel.querySelector('[data-mdt-edit-action="cancel"]');
+      const status = panel.querySelector('.mdt-editor-status');
+      if (!host) return;
+      if (editAction.dataset.mdtEditAction === 'start') {
+        host.contentEditable = 'true';
+        host.classList.add('guide-editing');
+        if (startBtn) startBtn.hidden = true;
+        if (saveBtn) saveBtn.hidden = false;
+        if (cancelBtn) cancelBtn.hidden = false;
+        if (status) status.textContent = 'Modifică textul direct în ghid, apoi salvează.';
+        host.focus();
+      } else if (editAction.dataset.mdtEditAction === 'cancel') {
+        viewContent.innerHTML = renderMdtGuideView();
+        wireMdtGuideEvents();
+      } else if (editAction.dataset.mdtEditAction === 'save') {
+        saveMdtGuideSection();
+      }
+      return;
+    }
     const button = event.target.closest('[data-mdt-section]');
     if (!button) return;
     const sections = Array.isArray(window.MDT_GUIDE_SECTIONS) ? window.MDT_GUIDE_SECTIONS : [];
@@ -754,7 +823,6 @@ function wireMdtGuideEvents() {
     selectedMdtGuideSection = next;
     viewContent.innerHTML = renderMdtGuideView();
     wireMdtGuideEvents();
-    renderMdtGuideSubmenu();
     viewContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 }
@@ -776,14 +844,14 @@ function renderGuideView() {
   const warning = guideLoadWarning
     ? `<p class="guide-load-warning" role="status"><span class="guide-load-warning-icon" aria-hidden="true">ⓘ</span><span>${escapeHtml(guideLoadWarning)}</span></p>`
     : '';
-  return `<section class="panel guide-panel guide-theme-source">${warning}<div class="panel-head"><div class="guide-heading"><p class="eyebrow"><span aria-hidden="true">✚</span> GHID SPITAL · SECȚIUNE INTERNĂ</p><h2>${escapeHtml(title)}</h2><p class="muted">Informațiile și imaginile ghidului spitalului sunt integrate aici în Panel Medici.</p></div>${editor}</div><article class="guide-official-content" data-guide-section-content="${section}"><div class="section active" id="${section}">${content}</div></article></section>`;
+  return `<section class="panel guide-panel guide-theme-active">${warning}<div class="panel-head"><div class="guide-heading"><p class="eyebrow"><span aria-hidden="true">✚</span> GHID SPITAL · SECȚIUNE INTERNĂ</p><h2>${escapeHtml(title)}</h2><p class="muted">Informațiile și imaginile ghidului spitalului sunt integrate aici în Panel Medici.</p></div>${editor}</div><article class="guide-official-content" data-guide-section-content="${section}"><div class="section active" id="${section}">${content}</div></article></section>`;
 }
 function renderCertificaTrusaView() {
   const content = certificateTrusaContent;
   const body = content
     ? `<article class="guide-official-content certifica-trusa-content">${content.sections.map(([title, paragraphs]) => `<section class="content-card"><h3>${escapeHtml(title)}</h3>${paragraphs.map(paragraph => `<p>${escapeHtml(paragraph)}</p>`).join('')}</section>`).join('')}</article>`
     : `<p class="muted" role="status">${certificateTrusaError ? `Materialul nu s-a putut încărca: ${escapeHtml(certificateTrusaError)} <button type="button" class="outline" data-certifica-trusa-retry>Încearcă din nou</button>` : 'Se încarcă materialul…'}</p>`;
-  return `<section class="panel guide-panel guide-theme-source certifica-trusa-panel"><div class="panel-head"><div><p class="eyebrow">MATERIAL DE STUDIU</p><h2>Certificat Trusa</h2>${content ? `<p class="muted">${escapeHtml(content.intro)}</p>` : ''}</div></div>${body}</section>`;
+  return `<section class="panel guide-panel guide-theme-active certifica-trusa-panel"><div class="panel-head"><div><p class="eyebrow">MATERIAL DE STUDIU</p><h2>Certificat Prim Ajutor</h2>${content ? `<p class="muted">${escapeHtml(content.intro)}</p>` : ''}</div></div>${body}</section>`;
 }
 function animatePageTransition(view) {
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
@@ -805,7 +873,7 @@ async function loadCertificaTrusaContent() {
       if (!payload?.content || !Array.isArray(payload.content.sections)) throw new Error('Răspunsul serverului nu conține materialul așteptat.');
       certificateTrusaContent = payload.content;
     } catch (error) {
-      console.error('Certificat Trusa content load failed:', error);
+      console.error('Certificat Prim Ajutor content load failed:', error);
       certificateTrusaError = error.message || 'Materialul nu a putut fi încărcat.';
       certificateTrusaPromise = null;
     }
@@ -2027,7 +2095,9 @@ function buildReportText(fields, selectedKeys) {
   return `${opening}\n\n${interventionNarrative}\n\n${conclusion}`;
 }
 function renderReportsView() {
-  return `<section class="panel report-panel puls-report-panel"><iframe class="puls-reports-frame" src="/assets/puls-1.5.4.html" title="PULS • Rapoarte EMS" allow="clipboard-write"></iframe></section>`;
+  const activeTheme = readStored(themeStorageKey(currentUser), STANDARD_THEME);
+  const themeParam = [STANDARD_THEME, ECLIPSE_THEME, CHRISTMAS_THEME].includes(activeTheme) ? activeTheme : STANDARD_THEME;
+  return `<section class="panel report-panel puls-report-panel"><iframe class="puls-reports-frame" src="/assets/puls-1.5.4.html?theme=${encodeURIComponent(themeParam)}" title="Rapoarte Medicale — Eclipse Medical Department" allow="clipboard-write"></iframe></section>`;
 }
 function wireReportsEvents() {}
 function renderView(view) {
@@ -2048,7 +2118,7 @@ function renderView(view) {
   else if (view === 'reports') { viewContent.innerHTML = renderReportsView(); wireReportsEvents(); }
   else if (view === 'certifica-trusa') { viewContent.innerHTML = renderCertificaTrusaView(); loadCertificaTrusaContent(); }
   else if (view === 'guide') { viewContent.innerHTML = renderGuideView(); wireGuideContentEvents(); renderGuideSubmenu(); }
-  else if (view === 'mdt-guide') { viewContent.innerHTML = renderMdtGuideView(); wireMdtGuideEvents(); renderMdtGuideSubmenu(); }
+  else if (view === 'mdt-guide') { viewContent.innerHTML = renderMdtGuideView(); wireMdtGuideEvents(); }
   else if (view === 'cooldowns') { viewContent.innerHTML = renderCooldownPaymentsView(); wireCooldownPaymentsEvents(); }
   else if (view === 'bugfix') { viewContent.innerHTML = renderBugFixView(); wireBugFixView(); }
   else { viewContent.innerHTML = renderSettingsView(title); wireSettingsEvents(); }
@@ -4090,7 +4160,7 @@ document.querySelector('#member-functions-modal').addEventListener('click', even
 document.querySelector('#save-member-functions').addEventListener('click', saveMemberFunctions);
 document.querySelector('#use-docs-functions').addEventListener('click', useDocsMemberFunctions);
 document.querySelector('#brand-settings').onclick = () => navigateTo('overview'); document.querySelector('#profile-settings').onclick = () => navigateTo('settings');
-const labels = { overview: 'Profilul tău', testers: 'Testerii departamentului', members: 'Membri', statistics: 'Statistica Teste', cooldowns: 'Cooldown-uri', bonuses: 'Bonusuri', 'advent-calendar': 'Advent Calendar', reports: 'Rapoarte', guide: 'Ghid Spital', 'mdt-guide': 'Ghid MDT', 'certifica-trusa': 'Certificat Trusa', settings: 'Setări', bugfix: 'Site Overwatch' };
+const labels = { overview: 'Profilul tău', testers: 'Testerii departamentului', members: 'Membri', statistics: 'Statistica Teste', cooldowns: 'Cooldown-uri', bonuses: 'Bonusuri', 'advent-calendar': 'Advent Calendar', reports: 'Rapoarte', guide: 'Ghid Spital', 'mdt-guide': 'Ghid MDT', 'certifica-trusa': 'Certificat Prim Ajutor', settings: 'Setări', bugfix: 'Site Overwatch' };
 function navigateTo(view, { push = true } = {}) {
   if (view === 'bonuses' && !hasLeadershipCallsign(currentUser)) view = 'overview';
   if (view === 'advent-calendar' && !currentUser?.discordId) view = 'overview';
@@ -4121,7 +4191,36 @@ function navigateTo(view, { push = true } = {}) {
   renderView(view);
   animatePageTransition(view);
 }
-document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => navigateTo(btn.dataset.view)));
+document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => {
+  if (btn.dataset.view === 'guide' && window.history.state?.view === 'guide') {
+    guideSubmenuOpen = !guideSubmenuOpen;
+    renderGuideSubmenu();
+    return;
+  }
+  if (btn.dataset.view === 'mdt-guide' && window.history.state?.view === 'mdt-guide') {
+    mdtGuideTabsOpen = !mdtGuideTabsOpen;
+    viewContent.innerHTML = renderMdtGuideView();
+    wireMdtGuideEvents();
+    return;
+  }
+  if (btn.dataset.view === 'guide') guideSubmenuOpen = true;
+  if (btn.dataset.view === 'mdt-guide') mdtGuideTabsOpen = true;
+  navigateTo(btn.dataset.view);
+}));
+const sidebarToggleBtn = document.querySelector('#sidebar-toggle');
+if (sidebarToggleBtn) {
+  const applySidebarCollapsed = collapsed => {
+    document.body.classList.toggle('sidebar-collapsed', collapsed);
+    sidebarToggleBtn.setAttribute('aria-pressed', String(collapsed));
+    sidebarToggleBtn.title = collapsed ? 'Afișează bara laterală' : 'Ascunde bara laterală';
+  };
+  applySidebarCollapsed(localStorage.getItem('medici-sidebar-collapsed') === '1');
+  sidebarToggleBtn.addEventListener('click', () => {
+    const next = !document.body.classList.contains('sidebar-collapsed');
+    localStorage.setItem('medici-sidebar-collapsed', next ? '1' : '0');
+    applySidebarCollapsed(next);
+  });
+}
 document.querySelector('#guide-submenu')?.addEventListener('click', event => {
   const button = event.target.closest('[data-guide-section]');
   if (!button) return;
@@ -4133,18 +4232,6 @@ document.querySelector('#guide-submenu')?.addEventListener('click', event => {
     viewContent.innerHTML = renderGuideView();
     wireGuideContentEvents();
     renderGuideSubmenu();
-  }
-});
-document.querySelector('#mdt-guide-submenu')?.addEventListener('click', event => {
-  const button = event.target.closest('[data-mdt-section]');
-  if (!button) return;
-  const sections = Array.isArray(window.MDT_GUIDE_SECTIONS) ? window.MDT_GUIDE_SECTIONS : [];
-  selectedMdtGuideSection = sections.some(([key]) => key === button.dataset.mdtSection) ? button.dataset.mdtSection : 'introducere';
-  if (window.history.state?.view !== 'mdt-guide') navigateTo('mdt-guide');
-  else {
-    viewContent.innerHTML = renderMdtGuideView();
-    wireMdtGuideEvents();
-    renderMdtGuideSubmenu();
   }
 });
 viewContent.addEventListener('click', event => {
