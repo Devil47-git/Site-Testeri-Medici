@@ -530,6 +530,16 @@ test('reports tab generates a coherent medical report and supports OCR', () => {
   assert.match(source, /SITE OVERWATCH/);
 });
 
+test('reports and hospital guide scroll with the page instead of inside nested panes', () => {
+  assert.match(styleSource, /\.guide-official-content\{max-height:none;overflow:visible\}/);
+  assert.match(styleSource, /\.puls-reports-frame\{[^}]*height:760px/);
+  assert.match(source, /const observer = new ResizeObserver\(syncHeight\)/);
+  assert.match(reportsAppSource, /min-height:100vh;min-height:100dvh/);
+  assert.match(reportsAppSource, /#middle,#list,#paper,#chips\{overflow:visible;overscroll-behavior:auto\}/);
+  assert.doesNotMatch(reportsAppSource, /#list\{max-height:350px/);
+  assert.match(styleSource, /\.topbar \.theme-search input\{background:transparent!important/);
+});
+
 test('normalizeCallsign pads to three digits', () => {
   assert.equal(normalizeCallsign('7'), 'M-007');
   assert.equal(normalizeCallsign('M-7'), 'M-007');

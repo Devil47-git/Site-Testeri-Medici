@@ -1274,7 +1274,8 @@ body.dark-mode .brand-with-logo small{display:flex;align-items:center;gap:7px;ma
 body.dark-mode .brand-with-logo small::before{width:15px;height:1px;background:linear-gradient(90deg,#4aa3ff,#ff5365);content:""}
 
 .attendance-actions{justify-content:center}
-.guide-official-content{max-height:none;overflow-y:visible;overflow-x:auto}
+.guide-official-content{max-height:none;overflow:visible}
+.guide-official-content table{min-width:0;max-width:100%;table-layout:fixed}
 @media(min-width:761px){.sidebar{overflow-y:auto;overflow-x:hidden}}
 
 .activity-panel .activity-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -2284,8 +2285,8 @@ body:not(.dark-mode):not(.eclipse-theme):not(.christmas-theme) .mdt-guide-panel{
 }
 
 /* PULS 1.5.4 iframe în tabul Rapoarte */
-.puls-report-panel{padding:0;overflow:hidden}
-.puls-reports-frame{display:block;width:100%;height:calc(100vh - 115px);min-height:760px;border:0;border-radius:14px;background:#0c0b0e}
+.puls-report-panel{padding:0;overflow:visible}
+.puls-reports-frame{display:block;width:100%;height:760px;min-height:760px;border:0;border-radius:14px;background:#0c0b0e}
 
 /* Ascundere bară laterală (desktop + mobil) */
 .sidebar-toggle-btn{
@@ -2333,6 +2334,11 @@ body.eclipse-theme .global-search-results{background:#0b1222;border-color:#1d2b4
 body.eclipse-theme .global-search-result:hover,body.eclipse-theme .global-search-result:focus-visible{background:#14213a}
 body.christmas-theme .global-search-results{background:#132219;border-color:#294235}
 body.christmas-theme .global-search-result:hover,body.christmas-theme .global-search-result:focus-visible{background:#1a3022}
+.topbar .theme-search input{background:transparent!important;border:0!important;box-shadow:none!important}
+body.christmas-theme .theme-search{border-color:rgba(215,194,140,.3);background:rgba(18,23,20,.94);color:#c8bea2}
+body.christmas-theme .theme-search input{color:#f0eee6}
+body.christmas-theme .theme-search input::placeholder{color:#a7a69b}
+body.christmas-theme .theme-search:focus-within{border-color:#d7c28c;box-shadow:0 0 0 3px rgba(215,194,140,.12)}
 @media(max-width:760px){.topbar-search-controls{gap:6px}.theme-search{width:min(190px,42vw)}.topbar .crumb{display:none}.topbar{justify-content:flex-start;gap:12px}.top-actions{margin-left:auto}}
 .statistics-test-count .statistics-count-since{color:var(--muted);font-size:9px;font-weight:500;white-space:nowrap}
 body.dark-mode .statistics-test-count .statistics-count-since{grid-column:2;grid-row:2;align-self:end}

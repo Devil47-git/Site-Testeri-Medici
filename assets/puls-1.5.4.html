@@ -1,7 +1,7 @@
 <!doctype html><html lang="ro"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNyIgaGVpZ2h0PSIzNyIgdmlld0JveD0iMCAwIDQwIDQwIj48cmVjdCB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHJ4PSIxMSIgZmlsbD0iI2U4Mzk1NSIvPjxwYXRoIGQ9Ik00IDIxSDEyTDE2IDEwTDIyIDMwTDI2IDE3TDI5IDIxSDM2IiBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIuNiIvPjwvc3ZnPg=="><title>Rapoarte Medicale • Spitalul Eclipse</title>
 <style>*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#61414c transparent}
 :root{color-scheme:dark;--red:#ff6674;--line:#3a3036;--grey:#beb2b9;--pad:clamp(14px,1.35vw,25px);--gap:clamp(12px,1.2vw,22px)}
-body{margin:0;background:radial-gradient(ellipse 52% 47% at 79% 0,#661627,transparent),#0c0b0e;color:#fbf6f7;font:14px Inter,Arial,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column;--edge:clamp(16px,2.7vw,72px)}
+body{margin:0;background:radial-gradient(ellipse 52% 47% at 79% 0,#661627,transparent),#0c0b0e;color:#fbf6f7;font:14px Inter,Arial,sans-serif;min-height:100vh;min-height:100dvh;--edge:clamp(16px,2.7vw,72px)}
 header,.row,.title,h2,button,footer,.actions{display:flex;align-items:center;gap:10px}
 header{background:#100e11ee;border-bottom:1px solid #34232b;padding:0 var(--edge);height:clamp(54px,8vh,82px);flex:none}
 strong{font-size:26px;letter-spacing:.5px}small,span,footer,label{color:var(--grey);font-size:12px}
@@ -17,16 +17,16 @@ button[aria-pressed=true]{background:linear-gradient(105deg,#561925,#34151d);bor
 button:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:2px solid #ff7b88;outline-offset:1px}
 #reset{border-color:#79404a;background:#25191e;padding:9px 20px;font-size:14px}#reset b{font-size:20px;line-height:1;color:var(--red)}
-main{display:grid;grid-template-columns:1.02fr 1.01fr 1fr;gap:var(--gap);margin:0 var(--edge);min-height:0;flex:1}
+main{display:grid;grid-template-columns:1.02fr 1.01fr 1fr;gap:var(--gap);margin:0 var(--edge);min-height:0}
 main>*{min-width:0;min-height:0}
 section,dialog{background:linear-gradient(165deg,#271a20,#19171b 265px);border:1px solid var(--line);border-radius:15px;box-shadow:0 6px 21px #0002}
-section{overflow:hidden}
+section{overflow:visible}
 h2{font-size:clamp(16px,1.23vw,21px);margin:0;letter-spacing:-.4px;padding:0 var(--pad);height:clamp(51px,6.9vh,72px);flex:none;border-bottom:1px solid var(--line)}
 h2 b{background:#481f29;color:var(--red);font-size:13px;letter-spacing:0;border-radius:6px;padding:6px 8px}
 h2 span{letter-spacing:0;font-size:12px;text-align:right}
 #count,#dc{color:var(--red)}
 #catalog,#report{display:flex;flex-direction:column}
-#middle,#list,#paper,#chips{overflow:auto;overscroll-behavior:contain}
+#middle,#list,#paper,#chips{overflow:visible;overscroll-behavior:auto}
 #middle{display:flex;flex-direction:column;gap:var(--gap);border-radius:15px}
 #middle section{flex:none}
 #results{flex:1 0 auto!important}
@@ -39,14 +39,14 @@ input::placeholder,textarea::placeholder{color:#9e9299}textarea{resize:vertical;
 @container (max-width:320px){#catalog nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 var(--pad) 15px}
 nav button{padding:8px 0;font-size:clamp(12px,.86vw,15px);border-radius:6px}
-#list{padding:2px var(--pad) var(--pad);flex:1}
+#list{padding:2px var(--pad) var(--pad);flex:none;max-height:none}
 #list button{width:100%;margin-bottom:10px;justify-content:flex-start;background:#211e23;min-height:clamp(50px,6.45vh,75px);text-align:left;font-size:clamp(13px,.95vw,16px)}
 #list button[aria-pressed=true]{background:linear-gradient(100deg,#481822,#2d161e);color:white}
 i,em{font-style:normal;text-align:center;border-radius:6px;background:#312b32;color:#d4cbd0}
 i{font-size:13px;padding:7px 10px;font-variant-numeric:tabular-nums}em{width:27px;line-height:27px;font-size:18px;flex:none}
 [aria-pressed=true] i{background:#702332;color:#ffb1ba}
 [aria-pressed=true] em{background:#dd253c;color:white;font-size:16px}
-#chips{display:flex;flex-wrap:wrap;gap:6px;max-height:90px;padding:10px var(--pad);border-top:1px solid var(--line)}
+#chips{display:flex;flex-wrap:wrap;gap:6px;max-height:none;padding:10px var(--pad);border-top:1px solid var(--line)}
 #chips:empty{display:none}#chips button{font-size:11px;padding:5px 8px}
 .fields{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:16px 12px;padding:var(--pad)}
 label{display:block;font-weight:700;min-width:0}
@@ -73,7 +73,7 @@ article summary{font-size:12px;color:var(--red)}
 #rp{margin-top:14px}
 .badge{padding:6px 10px;border-radius:18px;background:#34282c;color:#e4bfbe;white-space:nowrap}
 .badge[data-done=true]{color:#75dfb1;background:#16322b}
-#paper{flex:1;padding:var(--pad)}
+#paper{flex:none;padding:var(--pad)}
 #review,#changed{white-space:pre-line;background:#402628;padding:12px 14px;color:#ffd2af;border-radius:9px;line-height:1.55;font-size:13px;margin-bottom:16px}
 #review:empty{display:none}
 #output{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.62;font-size:clamp(14px,1.045vw,18px);color:#e6dfe3}
@@ -89,7 +89,7 @@ footer{padding:0 var(--edge);height:clamp(32px,4.4vh,50px);flex:none;font-size:1
 @media(min-width:1051px) and (max-height:790px){:root{--pad:13px}.fields{gap:9px}label input{height:36px;margin-top:4px;padding:7px}article{padding:9px 0}article select{padding:8px}nav button{padding:6px 0}#list button{margin-bottom:6px}.title{height:62px}#list{padding-bottom:0}.actions button{height:40px}}
 @media(max-width:1050px),(max-height:530px){
 body{display:block;height:auto}main{display:flex;flex-direction:column;gap:14px}
-#list{max-height:350px;flex:auto}#middle,#paper{overflow:visible}#chips{max-height:none}
+#list{max-height:none;flex:none;overflow:visible}#middle,#paper{overflow:visible}#chips{max-height:none}
 .jump{display:flex;position:sticky;top:0;z-index:5;gap:6px;background:#100e11;padding:9px var(--edge);margin-bottom:12px}
 .jump a{flex:1;background:#302027;border-radius:7px;padding:10px 0;color:#ffb2b9;text-align:center;text-decoration:none;font-size:13px}
 main>*{scroll-margin-top:65px}footer{height:auto;min-height:52px}header{height:58px}.title{height:72px}

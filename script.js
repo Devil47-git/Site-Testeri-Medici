@@ -2124,7 +2124,23 @@ function renderReportsView() {
   const themeParam = [STANDARD_THEME, ECLIPSE_THEME, CHRISTMAS_THEME].includes(activeTheme) ? activeTheme : STANDARD_THEME;
   return `<section class="panel report-panel puls-report-panel"><iframe class="puls-reports-frame" src="/assets/puls-1.5.4.html?theme=${encodeURIComponent(themeParam)}" title="Rapoarte Medicale — Eclipse Medical Department" allow="clipboard-write"></iframe></section>`;
 }
-function wireReportsEvents() {}
+function wireReportsEvents() {
+  const frame = viewContent.querySelector('.puls-reports-frame');
+  if (!frame) return;
+  frame.addEventListener('load', () => {
+    const reportDocument = frame.contentDocument;
+    if (!reportDocument) return;
+    const syncHeight = () => {
+      const height = Math.max(reportDocument.documentElement.scrollHeight, reportDocument.body?.scrollHeight || 0);
+      if (height > 0) frame.style.height = `${height}px`;
+    };
+    syncHeight();
+    const observer = new ResizeObserver(syncHeight);
+    observer.observe(reportDocument.documentElement);
+    if (reportDocument.body) observer.observe(reportDocument.body);
+    frame.contentWindow?.addEventListener('resize', syncHeight);
+  }, { once: true });
+}
 function renderView(view) {
   const overview = document.querySelector('#overview-view');
   const isOverview = view === 'overview';
