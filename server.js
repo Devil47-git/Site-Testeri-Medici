@@ -11,11 +11,12 @@ import { readTestDefinitions, writeTestDefinitions } from './lib/test-definition
 import { authenticatedDiscordId, setAuthCookie as setSignedAuthCookie, clearAuthCookie } from './lib/auth-session.js';
 import { publicUserForDiscordId, mapDepartmentRowToUser } from './lib/public-user.js';
 import { wrapExpressResponse, sameOrigin, applyRateLimit, sweepRateBuckets } from './lib/http.js';
+import { departmentMemberSheetRange } from './lib/department-sheet.js';
 
 const PORT = Number(process.env.PORT || 3000);
 const ROOT = process.cwd();
 const SHEET_ID = process.env.GOOGLE_SHEET_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
-const SHEET_RANGE = process.env.GOOGLE_SHEET_RANGE || 'LISTA DEPARTAMENT!A:U';
+const SHEET_RANGE = departmentMemberSheetRange();
 const oauthState = new Map();
 const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.gif': 'image/gif', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 

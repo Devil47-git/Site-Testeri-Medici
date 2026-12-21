@@ -11,9 +11,10 @@ import { functionsForDepartmentRow, readFunctionOverrides } from '../../lib/acce
 import { addBonusEntries, BONUS_TEST_NAMES, clearBonusEntries, importLegacyBonusEntries, listBonusEntries } from '../../lib/access/bonus-store.js';
 import { LIFETIME_HISTORY_HEADER, assignmentStartDatesFromGrantRows, isOnOrAfterTestCountReset, lifetimeRowForNewResult, lifetimeRowsForCurrentMembers, lifetimeRowsToAppend, lifetimeTestCounts, specialtyResultWasDelivered } from '../../lib/access/lifetime-test-history.js';
 import { createServiceAccountSheetsClient } from '../../lib/google-sheets.js';
+import { departmentMemberSheetRange } from '../../lib/department-sheet.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || process.env.GOOGLE_SHEET_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
-const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || process.env.GOOGLE_SHEET_RANGE || 'LISTA DEPARTAMENT!A1:U400';
+const MEMBER_RANGE = departmentMemberSheetRange();
 const GRANTS_RANGE = process.env.GOOGLE_GRANTS_RANGE || 'GRANTS!A1:F';
 const RESULTS_RANGE = `${(process.env.GOOGLE_TEST_RESULTS_RANGE || 'TEST_HISTORY!A1:I').split('!')[0]}!A1:I`;
 const LIFETIME_RANGE = `${(process.env.GOOGLE_TEST_LIFETIME_RANGE || 'TEST_LIFETIME!A1:I').split('!')[0]}!A1:I`;

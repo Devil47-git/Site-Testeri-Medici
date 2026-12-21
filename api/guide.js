@@ -12,9 +12,10 @@ import { SupabaseKV } from '../lib/storage/supabase-kv.js';
 import { authenticatedDiscordId } from '../lib/auth-session.js';
 import { sameOrigin } from '../lib/http.js';
 import { CERTIFICATE_TRUSA_CONTENT } from '../lib/medical-materials.js';
+import { departmentMemberSheetRange } from '../lib/department-sheet.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
-const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:U400';
+const MEMBER_RANGE = departmentMemberSheetRange();
 const GUIDE_OVERRIDE_KEY = 'panel-medici:guide:overrides';
 const MDT_GUIDE_SECTIONS = new Set([
   'introducere', 'acces-mdt', 'dashboard', 'dispecerat', 'harta-live',

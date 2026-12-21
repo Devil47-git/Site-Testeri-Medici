@@ -4,13 +4,14 @@ import { requireRequester } from '../../lib/request-auth.js';
 import { sameOrigin } from '../../lib/http.js';
 import { SupabaseKV } from '../../lib/storage/supabase-kv.js';
 import { isLeadershipRow } from '../../lib/access/shared.js';
+import { departmentMemberSheetRange } from '../../lib/department-sheet.js';
 
 export const config = { api: { bodyParser: false } };
 
 const DRAFTS_KEY = 'site-testeri-medici:bugfix:drafts';
 const POSTED_KEY = 'site-testeri-medici:bugfix:posted';
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
-const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:U400';
+const MEMBER_RANGE = departmentMemberSheetRange();
 const kv = new SupabaseKV();
 
 function json(res, status, body) { return res.status(status).json(body); }

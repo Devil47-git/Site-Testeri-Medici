@@ -4,7 +4,8 @@ import { accessFor, effectiveTestsForMember, normalizeTests } from '../../lib/ac
 import { storeDiscordAvatarHash } from '../../lib/access/avatar-store.js';
 import { functionsForDepartmentRow, readFunctionOverrides } from '../../lib/access/function-overrides.js';
 import { SupabaseKV } from '../../lib/storage/supabase-kv.js';
-import { departmentMemberSheetRange, fetchMemberGrants } from '../../lib/public-user.js';
+import { fetchMemberGrants } from '../../lib/public-user.js';
+import { departmentMemberSheetRange } from '../../lib/department-sheet.js';
 import { createServiceAccountSheetsClient } from '../../lib/google-sheets.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';

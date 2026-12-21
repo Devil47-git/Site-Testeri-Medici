@@ -3,9 +3,10 @@ import { requireRequester } from '../../lib/request-auth.js';
 import { sameOrigin } from '../../lib/http.js';
 import { attendanceTypesForFunctions, callsignNumber, LEADERSHIP_MAX, normalize, STAFF_FUNCTION_LABELS } from '../../lib/access/shared.js';
 import { functionOverridesConfigured, readFunctionOverrides, removeFunctionOverride, saveFunctionOverride } from '../../lib/access/function-overrides.js';
+import { departmentMemberSheetRange } from '../../lib/department-sheet.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || process.env.GOOGLE_SHEET_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
-const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || process.env.GOOGLE_SHEET_RANGE || 'LISTA DEPARTAMENT!A1:U400';
+const MEMBER_RANGE = departmentMemberSheetRange();
 const COMPOUND_FUNCTION_LABELS = [
   'Manager I.S.U.L.S. | S.M.U.L.S.',
   'Adjunct I.S.U.L.S. | S.M.U.L.S.'

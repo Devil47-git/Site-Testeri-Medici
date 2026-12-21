@@ -6,9 +6,10 @@ import { functionsForDepartmentRow, readFunctionOverrides } from '../../lib/acce
 import { requireRequester } from '../../lib/request-auth.js';
 import { sameOrigin } from '../../lib/http.js';
 import { createServiceAccountSheetsClient } from '../../lib/google-sheets.js';
+import { departmentMemberSheetRange } from '../../lib/department-sheet.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
-const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:U400';
+const MEMBER_RANGE = departmentMemberSheetRange();
 const ATTENDANCE_SHEET_RANGE = process.env.GOOGLE_ATTENDANCE_RANGE || "'EVIDENTA ACTIVITATE'!A1:U400";
 const TEST_PONTAJE_RANGE = process.env.GOOGLE_TEST_PONTAJE_RANGE || "'TEST PONTAJE'!D1:D400";
 const ATTENDANCE_TIME_ZONE = 'Europe/Bucharest';
