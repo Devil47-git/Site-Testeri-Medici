@@ -7,9 +7,9 @@ test('function overrides take precedence over Docs, including explicit empty ass
     ['member-id', ['Moderator']],
     ['empty-id', []]
   ]);
-  assert.equal(functionsForDepartmentRow(['', '', '105', 'Member', '', '', '', '', '', '', 'HR', '', '', '', '', '', '', '', '', 'member-id'], overrides), 'Moderator');
-  assert.equal(functionsForDepartmentRow(['', '', '106', 'Member', '', '', '', '', '', '', 'HR', '', '', '', '', '', '', '', '', 'empty-id'], overrides), '');
-  assert.equal(functionsForDepartmentRow(['', '', '107', 'Member', '', '', '', '', '', '', 'HR', '', '', '', '', '', '', '', '', 'other-id'], overrides), 'HR');
+  assert.equal(functionsForDepartmentRow(['', '', '105', 'Member', '', '', '', '', '', '', 'HR', '', '', '', '', '', '', '', '', '', 'member-id'], overrides), 'Moderator');
+  assert.equal(functionsForDepartmentRow(['', '', '106', 'Member', '', '', '', '', '', '', 'HR', '', '', '', '', '', '', '', '', '', 'empty-id'], overrides), '');
+  assert.equal(functionsForDepartmentRow(['', '', '107', 'Member', '', '', '', '', '', '', 'HR', '', '', '', '', '', '', '', '', '', 'other-id'], overrides), 'HR');
 });
 
 test('function overrides use atomic Redis hash operations and validate stored entries', async () => {

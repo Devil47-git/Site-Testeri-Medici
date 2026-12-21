@@ -9,10 +9,10 @@ const authHeaders = discordId => ({ cookie: `medici_auth=${encodeURIComponent(cr
 test('function directory includes assignable staff roles and distinct values from department column K', () => {
   const rows = [
     ['headers'],
-    ['', '', '001', 'Director', '', '', '', '', '', '', 'H.R. / H.R. AV | P.R.', '', '', '', '', '', '', '', '', 'leader'],
-    ['', '', '105', 'Member', '', '', '', '', '', '', 'P.R. | PILOT / P', '', '', '', '', '', '', '', '', 'member'],
-    ['', '', '106', 'Other', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'other'],
-    ['', '', '107', 'No Discord', '', '', '', '', '', '', 'PILOT / P', '', '', '', '', '', '', '', '', '']
+    ['', '', '001', 'Director', '', '', '', '', '', '', 'H.R. / H.R. AV | P.R.', '', '', '', '', '', '', '', '', '', 'leader'],
+    ['', '', '105', 'Member', '', '', '', '', '', '', 'P.R. | PILOT / P', '', '', '', '', '', '', '', '', '', 'member'],
+    ['', '', '106', 'Other', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'other'],
+    ['', '', '107', 'No Discord', '', '', '', '', '', '', 'PILOT / P', '', '', '', '', '', '', '', '', '', '']
   ];
   assert.deepEqual(memberFunctionLabels('H.R. / H.R. AV | P.R. | P.R.'), ['H.R. / H.R. AV', 'P.R.']);
   assert.deepEqual(memberFunctionLabels('Manager I.S.U.L.S. | S.M.U.L.S. | P.R.'), ['Manager I.S.U.L.S. | S.M.U.L.S.', 'P.R.']);
@@ -40,11 +40,11 @@ test('function directory includes assignable staff roles and distinct values fro
 });
 
 test('function catalog follows leadership, HR, PR, tester, PH, then CJ ordering', () => {
-  const row = Array(20).fill('');
+  const row = Array(21).fill('');
   row[2] = '105';
   row[3] = 'Member';
   row[10] = 'C.J. | P.H. | Test MOTO | P.R. | H.R. | Adjunct I.S.U.L.S. | S.M.U.L.S. | Șefie | Other';
-  row[19] = 'member';
+  row[20] = 'member';
   const catalog = memberFunctionsDirectory([['header'], row]).catalog.map(item => item.label);
   assert.deepEqual(catalog, [
     'Adjunct I.S.U.L.S. | S.M.U.L.S.',
@@ -66,16 +66,16 @@ test('function directory reads live functions and requires a department member',
   const originalFetch = globalThis.fetch;
   const previousApiKey = process.env.GOOGLE_API_KEY;
   process.env.GOOGLE_API_KEY = 'test-key';
-  const leader = Array(20).fill('');
+  const leader = Array(21).fill('');
   leader[2] = '001';
   leader[3] = 'Director';
   leader[10] = 'H.R. / H.R. AV | C.J.';
-  leader[19] = 'requester';
-  const member = Array(20).fill('');
+  leader[20] = 'requester';
+  const member = Array(21).fill('');
   member[2] = '105';
   member[3] = 'Member';
   member[10] = 'C.J. | New Role';
-  member[19] = 'target';
+  member[20] = 'target';
   globalThis.fetch = async () => new Response(JSON.stringify({ values: [['header'], leader, member] }), { status: 200 });
   const createResponse = () => ({
     statusCode: 200,

@@ -86,7 +86,7 @@ test('lifetime imports map historical results to active members and ignore depar
   const member = (callsign, discordId) => {
     const row = [];
     row[2] = callsign;
-    row[19] = discordId;
+    row[20] = discordId;
     return row;
   };
   const sourceRows = [

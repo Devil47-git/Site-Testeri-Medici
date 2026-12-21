@@ -13,7 +13,7 @@ import { LIFETIME_HISTORY_HEADER, assignmentStartDatesFromGrantRows, isOnOrAfter
 import { createServiceAccountSheetsClient } from '../../lib/google-sheets.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || process.env.GOOGLE_SHEET_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
-const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || process.env.GOOGLE_SHEET_RANGE || 'LISTA DEPARTAMENT!A1:T400';
+const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || process.env.GOOGLE_SHEET_RANGE || 'LISTA DEPARTAMENT!A1:U400';
 const GRANTS_RANGE = process.env.GOOGLE_GRANTS_RANGE || 'GRANTS!A1:F';
 const RESULTS_RANGE = `${(process.env.GOOGLE_TEST_RESULTS_RANGE || 'TEST_HISTORY!A1:I').split('!')[0]}!A1:I`;
 const LIFETIME_RANGE = `${(process.env.GOOGLE_TEST_LIFETIME_RANGE || 'TEST_LIFETIME!A1:I').split('!')[0]}!A1:I`;
@@ -599,7 +599,7 @@ export default async function handler(req, res) {
       console.error('Google Sheets service account unavailable:', error);
     }
     const memberRowsRaw = await readMemberRows(sheets);
-    const member = memberRowsRaw.slice(1).find(row => String(row?.[19] || '').trim() === discordId) || null;
+    const member = memberRowsRaw.slice(1).find(row => String(row?.[20] || '').trim() === discordId) || null;
     if (!member) return json(res, 403, { error: 'Requester is not a department member' });
 
     if (req.method === 'GET' && req.query?.view === 'bonuses') {
@@ -613,7 +613,7 @@ export default async function handler(req, res) {
       }
       const rows = await ensureResultsHeader(sheets);
       const members = (await readValues(sheets, MEMBER_RANGE)).slice(1);
-      const names = new Map(members.map(row => [String(row[19] || '').trim(), String(row[3] || '').trim()]));
+      const names = new Map(members.map(row => [String(row[20] || '').trim(), String(row[3] || '').trim()]));
       const sheetEntries = rows.slice(1).flatMap(row => {
         const entry = bonusEntryFromRow(row, names);
         const date = departmentDateKey(entry.createdAt);
@@ -659,7 +659,7 @@ export default async function handler(req, res) {
             if (!entry || !BONUS_TEST_NAMES.has(entry.testName)) return;
             const callsign = String(entry.callsign || '').trim();
             const memberRow = memberByCallsign.get(callsignNumber(callsign)) || memberByName.get(normalizeName(entry.testerName));
-            const discordId = String(entry.discordId || memberRow?.[19] || '').trim();
+            const discordId = String(entry.discordId || memberRow?.[20] || '').trim();
             const currentCallsign = String(memberRow?.[2] || callsign).trim();
             if (!discordId || !callsignNumber(currentCallsign)) return;
             const createdAt = String(entry.createdAt || '').trim();
@@ -919,8 +919,8 @@ export default async function handler(req, res) {
     }
     const memberRows = (await readValues(sheets, MEMBER_RANGE)).slice(1);
     const currentMemberIds = new Set(memberRows
-      .filter(row => /^\d+$/.test(String(row?.[19] || '').trim()) && callsignNumber(row?.[2]) > 0)
-      .map(row => String(row[19]).trim()));
+      .filter(row => /^\d+$/.test(String(row?.[20] || '').trim()) && callsignNumber(row?.[2]) > 0)
+      .map(row => String(row[20]).trim()));
     const currentLifetimeRows = [LIFETIME_HISTORY_HEADER, ...lifetimeRowsForCurrentMembers(lifetimeRows, memberRows)];
     const resetAt = await testCountResetAt(sheets);
     const counts = new Map();

@@ -3,7 +3,7 @@ import { requireRequester } from '../../lib/request-auth.js';
 import { sameOrigin } from '../../lib/http.js';
 import { createServiceAccountSheetsClient } from '../../lib/google-sheets.js';
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
-const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:T400';
+const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:U400';
 const GRANTS_RANGE = process.env.GOOGLE_GRANTS_RANGE || 'GRANTS!A1:F';
 const GRANTS_HEADER = ['discordId', 'callsign', 'grantedTests', 'updatedAt', 'lastSeen', 'grantMode'];
 function json(res, status, body) { return res.status(status).json(body); }
@@ -43,7 +43,7 @@ export default async function handler(req, res) {
     const sheets = await client();
     const memberResult = await sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: MEMBER_RANGE });
     const members = memberResult.data.values || [];
-    const member = members.slice(1).find(row => String(row[19] || '').trim() === discordId);
+    const member = members.slice(1).find(row => String(row[20] || '').trim() === discordId);
     if (!member) return json(res, 403, { error: 'Member not found' });
     const grantsResult = await sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: GRANTS_RANGE });
     const rows = Array.isArray(grantsResult.data.values) ? grantsResult.data.values : [];

@@ -5,7 +5,7 @@ import { normalize, callsignNumber, isLeadershipRow, LEADERSHIP_MAX, normalizeTe
 import { createServiceAccountSheetsClient } from '../../lib/google-sheets.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
-const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:T400';
+const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:U400';
 const GRANTS_RANGE = process.env.GOOGLE_GRANTS_RANGE || 'GRANTS!A1:F';
 const memberRowsCache = new WeakMap();
 function isLeadership(row) { return isLeadershipRow(row); }
@@ -46,7 +46,7 @@ async function readPublicValues(range) {
 }
 async function findMember(sheets, discordId) {
   const rows = (await readValues(sheets, MEMBER_RANGE)).slice(1).filter(Array.isArray);
-  return rows.find(row => String(row[19] || '').trim() === String(discordId).trim()) || null;
+  return rows.find(row => String(row[20] || '').trim() === String(discordId).trim()) || null;
 }
 async function readGrants(sheets) {
   try {
@@ -88,7 +88,7 @@ export default async function handler(req, res) {
     if (!requesterId) return;
     if (req.method === 'GET') {
       const memberRows = (await readPublicValues(MEMBER_RANGE)).slice(1).filter(Array.isArray);
-      const requester = memberRows.find(row => String(row[19] || '').trim() === requesterId.trim());
+      const requester = memberRows.find(row => String(row[20] || '').trim() === requesterId.trim());
       if (!requester) return json(res, 403, { error: 'Requester is not a department member' });
       const grantRows = (await readPublicValues(GRANTS_RANGE).catch(() => [])).slice(1).filter(Array.isArray);
       const grants = grantRows.map(row => ({ discordId: String(row[0] || '').trim(), callsign: String(row[1] || '').trim(), grantedTests: normalizeTests(String(row[2] || '').split('|')), updatedAt: String(row[3] || '').trim(), lastSeen: String(row[4] || '').trim(), grantMode: String(row[5] || '').trim() }));
@@ -107,9 +107,9 @@ export default async function handler(req, res) {
     const target = targetId ? await findMember(sheets, targetId) : (await readValues(sheets, MEMBER_RANGE)).slice(1).filter(Array.isArray).find(row => callsignNumber(row[2]) === callsignNumber(targetCallsign));
     if (!target) return json(res, 404, { error: 'Target member not found' });
     if (!String(target[3] || '').trim()) return json(res, 422, { error: 'Target callsign is free because column D has no name' });
-    if (!String(target[19] || '').trim()) return json(res, 422, { error: 'Target member has no Discord ID in column T' });
+    if (!String(target[20] || '').trim()) return json(res, 422, { error: 'Target member has no Discord ID in column U' });
     if (req.body?.individualRemoval === true && callsignNumber(target[2]) >= 1 && callsignNumber(target[2]) <= 20) return json(res, 403, { error: 'Tests cannot be individually removed from leadership members' });
-    const targetDiscordId = String(target[19] || '').trim();
+    const targetDiscordId = String(target[20] || '').trim();
     const next = grants.filter(grant => grant.discordId !== targetDiscordId);
     if (req.body.remove === true) {
       await writeGrants(sheets, next);

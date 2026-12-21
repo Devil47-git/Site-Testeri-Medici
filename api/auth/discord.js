@@ -8,9 +8,9 @@ import { fetchMemberGrants } from '../../lib/public-user.js';
 import { createServiceAccountSheetsClient } from '../../lib/google-sheets.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
-const SHEET_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:T400';
+const SHEET_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:V400';
 const GRANTS_RANGE = process.env.GOOGLE_GRANTS_RANGE || 'GRANTS!A1:F';
-const AVATAR_RANGE = process.env.GOOGLE_AVATAR_RANGE || 'LISTA DEPARTAMENT!T:U';
+const AVATAR_RANGE = process.env.GOOGLE_AVATAR_RANGE || 'LISTA DEPARTAMENT!U:V';
 const avatarRedis = new SupabaseKV();
 
 export default async function handler(req, res) {
@@ -57,7 +57,7 @@ export default async function handler(req, res) {
     const sheetRes = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(SHEET_RANGE)}?key=${GOOGLE_API_KEY}`);
     const sheetData = await sheetRes.json();
     if (!sheetRes.ok || !Array.isArray(sheetData.values)) return res.status(502).json({ error: 'User database lookup failed' });
-    const row = sheetData.values.slice(1).filter(item => Array.isArray(item)).find(item => String(item?.[19] || '').trim() === String(discordUser.id));
+    const row = sheetData.values.slice(1).filter(item => Array.isArray(item)).find(item => String(item?.[20] || '').trim() === String(discordUser.id));
     if (!row) return res.status(404).json({ error: 'not_found' });
 
     const [functionOverrides, grant] = await Promise.all([
@@ -91,7 +91,7 @@ export default async function handler(req, res) {
 function avatarUrl(discordId, hash) {
   return hash ? `https://cdn.discordapp.com/avatars/${discordId}/${hash}.png` : '';
 }
-/** Salvează hash-ul pozei de pe Discord în coloana U, ca să rămână în tabel după o nouă conectare. */
+/** Salvează hash-ul pozei de pe Discord în coloana V, ca să rămână în tabel după o nouă conectare. */
 async function persistAvatarHash(user, discordUser) {
   const hash = String(discordUser.avatar || '').trim();
   user.avatar = avatarUrl(discordUser.id, hash);
@@ -112,7 +112,7 @@ async function persistAvatarHash(user, discordUser) {
     const sheetTitle = AVATAR_RANGE.split('!')[0].replace(/^'|'$/g, '').replace(/'/g, "''");
     await sheets.spreadsheets.values.update({
       spreadsheetId: SHEET_ID,
-      range: `'${sheetTitle}'!U${index + 1}`,
+      range: `'${sheetTitle}'!V${index + 1}`,
       valueInputOption: 'RAW',
       requestBody: { values: [[hash]] }
     });
@@ -139,8 +139,8 @@ function mapSheetRowToUser(row, discordUser) {
     rank,
     dept,
     functions,
-    discordId: discordUser?.id || String(row?.[19] || '').trim(),
-    avatar: avatarUrl(discordUser?.id, row?.[20] || discordUser?.avatar),
+    discordId: discordUser?.id || String(row?.[20] || '').trim(),
+    avatar: avatarUrl(discordUser?.id, row?.[21] || discordUser?.avatar),
     ...access
   };
 }

@@ -4282,7 +4282,7 @@ document.querySelector('#invite-btn').onclick = async () => {
   const checked = [...grantChecks.querySelectorAll('input:checked')].map(input => input.value);
   const granted = normalizeGrantBundle(checked.flatMap(test => test === TESTER_BUNDLE_KEY ? coreTests : [test]));
   const withoutDiscord = selectedMembers.find(member => !member.discordId);
-  if (withoutDiscord) { memberResult.textContent = `${memberNameFor(withoutDiscord)} nu are un Discord ID pe coloana T; nu i se poate salva accesul.`; return; }
+  if (withoutDiscord) { memberResult.textContent = `${memberNameFor(withoutDiscord)} nu are un Discord ID pe coloana U; nu i se poate salva accesul.`; return; }
   const button = document.querySelector('#invite-btn');
   button.disabled = true; button.textContent = 'Se salvează…';
   try {

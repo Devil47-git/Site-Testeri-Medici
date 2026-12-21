@@ -14,7 +14,7 @@ import { sameOrigin } from '../lib/http.js';
 import { CERTIFICATE_TRUSA_CONTENT } from '../lib/medical-materials.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
-const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:T400';
+const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:U400';
 const GUIDE_OVERRIDE_KEY = 'panel-medici:guide:overrides';
 const MDT_GUIDE_SECTIONS = new Set([
   'introducere', 'acces-mdt', 'dashboard', 'dispecerat', 'harta-live',
@@ -116,7 +116,7 @@ async function authorizedDepartmentMember(req) {
   const discordId = authenticatedDiscordId(req);
   if (!discordId) return { errorStatus: 401, error: 'Authentication required' };
   const members = await readPublicMembers();
-  const member = members.find(row => String(row[19] || '').trim() === discordId);
+  const member = members.find(row => String(row[20] || '').trim() === discordId);
   const memberCallsign = callsignNumber(member?.[2]);
   if (!memberCallsign || memberCallsign > 650) {
     return { errorStatus: 403, error: 'Requester is not a department member with callsign 001-650' };

@@ -8,7 +8,7 @@ import { SupabaseKV } from '../../lib/storage/supabase-kv.js';
 import { functionsForDepartmentRow, readFunctionOverrides } from '../../lib/access/function-overrides.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
-const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:U1000';
+const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:V1000';
 const ATTENDANCE_RANGE = process.env.GOOGLE_ATTENDANCE_RANGE || "'EVIDENTA ACTIVITATE'!A1:U1000";
 const GRANTS_RANGE = process.env.GOOGLE_GRANTS_RANGE || 'GRANTS!A1:F';
 const avatarRedis = new SupabaseKV();
@@ -46,9 +46,9 @@ export function cooldownPayersFromRows(rows) {
     Array.isArray(row) &&
     callsignNumber(row[2]) >= 1 &&
     String(row[3] || '').trim() &&
-    /^\d+$/.test(String(row[19] || '').trim())
+    /^\d+$/.test(String(row[20] || '').trim())
   ).map(row => ({
-    discordId: String(row[19]).trim(),
+    discordId: String(row[20]).trim(),
     name: String(row[3]).trim(),
     callsign: String(row[2]).trim(),
     rank: String(row[4] || '').trim()
@@ -110,7 +110,7 @@ export default async function handler(req, res) {
     const rows = await readPublic(MEMBER_RANGE);
     const headers = rows[0] || [];
     const members = rows.slice(1).filter(Array.isArray);
-    const requester = members.find(row => String(row[19] || '').trim() === requesterId);
+    const requester = members.find(row => String(row[20] || '').trim() === requesterId);
     if (!requester) return json(res, 403, { error: 'Requester is not a department member' });
     const functionOverrides = await readFunctionOverrides();
     const requesterFunctions = functionsForDepartmentRow(requester, functionOverrides);
@@ -139,7 +139,7 @@ export default async function handler(req, res) {
       return json(res, 200, { candidate: candidate ? { ...candidate, cooldowns: parseCooldownS(row?.[18] || '') } : null });
     }
     if (attendanceView) {
-      const attendanceMember = members.find(row => String(row[19] || '').trim() === requesterId);
+      const attendanceMember = members.find(row => String(row[20] || '').trim() === requesterId);
       return json(res, 200, {
         members: attendanceMember ? [{
           discordId: requesterId,
@@ -155,12 +155,12 @@ export default async function handler(req, res) {
     }
     const grants = (await readPublic(GRANTS_RANGE).catch(() => [])).slice(1).filter(Array.isArray);
     const grantsByDiscord = new Map(grants.map(row => [String(row[0] || '').trim(), { grantedTests: readTests(row[2]), updatedAt: String(row[3] || '').trim(), lastSeen: String(row[4] || '').trim(), grantMode: String(row[5] || '').trim() }]));
-    const avatarHashes = await readDiscordAvatarHashes(avatarRedis, members.map(row => row[19])).catch(error => {
+    const avatarHashes = await readDiscordAvatarHashes(avatarRedis, members.map(row => row[20])).catch(error => {
       console.error('Discord avatar Redis read failed:', error);
       return new Map();
     });
     const result = members.filter(row => String(row[3] || '').trim() && (!allMembersView || callsignNumber(row[2]) >= 1) && (allMembersView || relevantMember(row, functionsForDepartmentRow(row, functionOverrides)) || isLeadership(row) || (activityView && callsignNumber(row[2]) >= 1 && callsignNumber(row[2]) <= 650))).map(row => {
-      const discordId = String(row[19] || '').trim();
+      const discordId = String(row[20] || '').trim();
       const storedGrant = grantsByDiscord.get(discordId);
       const assignedFunctions = functionsForDepartmentRow(row, functionOverrides);
       const functions = functionsForMember(callsignNumber(row[2]), assignedFunctions);
@@ -169,7 +169,7 @@ export default async function handler(req, res) {
       const grantedTests = effectiveTestsForMember(functions, storedGrant, callsignNumber(row[2]), String(row[4] || '').trim(), String(row[5] || '').trim());
       return {
         id: String(row[1] || '').trim(), discordId, name: String(row[3] || '').trim(), callsign: String(row[2] || '').trim(), csNum: callsignNumber(row[2]), lastUp: String(row[8] || '').trim(), joinedAt: String(row[9] || '').trim(), rank: String(row[4] || '').trim(), dept: String(row[5] || '').trim(), functions, status, gradeGroup: groupLabel(row),
-        isLeadership: isConducere, leadershipTitle: isConducere ? leadershipTitle(row) : '', avatar: avatarUrlForDiscordMember(discordId, row[20], avatarHashes),
+        isLeadership: isConducere, leadershipTitle: isConducere ? leadershipTitle(row) : '', avatar: avatarUrlForDiscordMember(discordId, row[21], avatarHashes),
         grantedTests, grantMode: storedGrant?.grantMode || '', updatedAt: storedGrant?.updatedAt || '', lastSeen: storedGrant?.lastSeen || '',
         attendanceMinimumMinutes: attendanceMinimumMinutes(row[2], row[4], functions),
         eligibleSpecializations: testsForFunctions(functions),

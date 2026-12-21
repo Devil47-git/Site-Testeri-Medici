@@ -9,19 +9,19 @@ const { default: handler } = await import('../api/access/test-results.js');
 const TINY_PNG_DATA_URL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 
 function makeRow(fields) {
-  const row = Array(20).fill('');
+  const row = Array(21).fill('');
   row[1] = fields.id || '';
   row[2] = fields.callsign || '';
   row[3] = fields.name || '';
   row[4] = fields.rank || '';
   row[5] = fields.dept || '';
   row[10] = fields.functions || '';
-  row[19] = fields.discordId || '';
+  row[20] = fields.discordId || '';
   return row;
 }
 
 const SHEET_ROWS = [
-  Array(20).fill('header'),
+  Array(21).fill('header'),
   makeRow({ id: '1', callsign: '010', name: 'Tester Conducere', rank: 'Director', dept: 'CONDUCERE', discordId: '100001' }),
   makeRow({ id: '2', callsign: '105', name: 'Tester Medic', rank: 'Medic Primar', dept: 'Spital', discordId: '100002' }),
   makeRow({ id: '3', callsign: '205', name: 'Candidat Test', rank: 'Medic Rezident', dept: 'Spital', discordId: '100003' })

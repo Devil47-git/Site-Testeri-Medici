@@ -16,8 +16,8 @@ test('member rows are cached without mutating a frozen Google Sheets client', as
     })
   });
 
-  const first = await readValues(sheets, 'LISTA DEPARTAMENT!A1:T400');
-  const second = await readValues(sheets, 'LISTA DEPARTAMENT!A1:T400');
+  const first = await readValues(sheets, 'LISTA DEPARTAMENT!A1:U400');
+  const second = await readValues(sheets, 'LISTA DEPARTAMENT!A1:U400');
 
   assert.strictEqual(first, values);
   assert.strictEqual(second, values);

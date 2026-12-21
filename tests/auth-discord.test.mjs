@@ -34,11 +34,11 @@ globalThis.fetch = async (input, options = {}) => {
   if (url.endsWith('/api/users/@me')) return jsonResponse({ id: '123456789012345678', username: 'test-user' });
   if (url.includes('sheets.googleapis.com') && url.includes('GRANTS')) return jsonResponse({ values: [['discordId']] });
   if (url.includes('sheets.googleapis.com')) {
-    const member = Array(20).fill('');
+    const member = Array(21).fill('');
     member[2] = '101';
     member[3] = 'Test User';
     member[4] = 'Medic Rezident';
-    member[19] = '123456789012345678';
+    member[20] = '123456789012345678';
     return jsonResponse({ values: [['header'], member] });
   }
   if (url.includes('storage.example.test')) {

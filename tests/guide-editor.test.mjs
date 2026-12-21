@@ -35,18 +35,18 @@ function createResponse() {
 }
 
 function departmentRows() {
-  const leader = Array(20).fill('');
+  const leader = Array(21).fill('');
   leader[2] = '001';
   leader[3] = 'Director';
-  leader[19] = 'leader-id';
-  const member = Array(20).fill('');
+  leader[20] = 'leader-id';
+  const member = Array(21).fill('');
   member[2] = '105';
   member[3] = 'Medic';
-  member[19] = 'member-id';
-  const outsider = Array(20).fill('');
+  member[20] = 'member-id';
+  const outsider = Array(21).fill('');
   outsider[2] = '651';
   outsider[3] = 'Outsider';
-  outsider[19] = 'outsider-id';
+  outsider[20] = 'outsider-id';
   return [['header'], leader, member, outsider];
 }
 function authHeaders(discordId) {

@@ -43,7 +43,7 @@ async function allowedAttendanceTypesForMember(discordId) {
   const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(MEMBER_RANGE)}?key=${encodeURIComponent(key)}`);
   const data = await response.json();
   if (!response.ok || !Array.isArray(data.values)) throw new Error('Google Sheets member function read failed');
-  const member = data.values.slice(1).find(row => String(row?.[19] || '').trim() === discordId);
+  const member = data.values.slice(1).find(row => String(row?.[20] || '').trim() === discordId);
   if (!member) throw new Error('Department member not found while checking attendance functions');
   return attendanceTypesForFunctions(functionsForDepartmentRow(member, await readFunctionOverrides()));
 }
@@ -158,7 +158,7 @@ async function sendBonusPeriodSummary(index) {
   }
 }
 export async function sendBonusHrSyncLog({ requester, dateKey, now = Date.now() }) {
-  const discordId = String(requester?.[19] || '').trim();
+  const discordId = String(requester?.[20] || '').trim();
   if (!discordId) throw new Error('Membrul H.R. pentru logul de bonusuri nu este valid.');
   const periodIndex = bonusPeriodIndexForDate(dateKey);
   const rank = String(requester?.[4] || '').trim() || 'H.R.';
@@ -321,7 +321,7 @@ async function readMembers() {
   const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(MEMBER_RANGE)}?key=${encodeURIComponent(key)}`);
   const data = await response.json().catch(() => null);
   if (!response.ok || !Array.isArray(data?.values)) throw new Error('Google Sheets read failed');
-  return data.values.slice(1).filter(row => Array.isArray(row) && String(row[3] || '').trim() && String(row[19] || '').trim());
+  return data.values.slice(1).filter(row => Array.isArray(row) && String(row[3] || '').trim() && String(row[20] || '').trim());
 }
 async function sheetsClient() {
   return createServiceAccountSheetsClient();
@@ -584,13 +584,13 @@ async function attendanceChampionFromSheet(sheets, members, dateKey) {
     maxMinutes = minutes;
     const name = String(names[index]?.[0] || '').trim();
     const member = members.find(item => normalizedName(item[3]) === normalizedName(name));
-    championId = String(member?.[19] || '').trim();
+    championId = String(member?.[20] || '').trim();
     championName = String(member?.[3] || name).trim();
   });
   return { championId, championName, minutes: maxMinutes };
 }
 async function closeExpiredDepartmentEntries(members, now) {
-  const ids = members.map(row => String(row[19] || '').trim());
+  const ids = members.map(row => String(row[20] || '').trim());
   const values = await attendanceRedis.pipeline(ids.map(id => ['GET', redisKey(id)]));
   const writes = [];
   let closed = 0;
@@ -639,7 +639,7 @@ export default async function handler(req, res) {
   if (!requesterId) return;
   try {
     const [members, functionOverrides] = await Promise.all([readMembers(), readFunctionOverrides()]);
-    const requester = members.find(row => String(row[19] || '').trim() === requesterId);
+    const requester = members.find(row => String(row[20] || '').trim() === requesterId);
     if (!requester) return json(res, 403, { error: 'Requester is not a department member' });
     const requesterFunctions = functionsForDepartmentRow(requester, functionOverrides);
     const requesterCallsign = callsignNumber(requester[2]);
@@ -675,7 +675,7 @@ export default async function handler(req, res) {
           const targetId = String(req.body?.targetDiscordId || '').trim();
           const status = req.body?.status;
           if (!['validated', 'unvalidated'].includes(status)) return json(res, 400, { error: 'Starea de validare este invalidă.' });
-          const target = members.find(row => String(row[19] || '').trim() === targetId);
+          const target = members.find(row => String(row[20] || '').trim() === targetId);
           if (!targetId || !target) return json(res, 404, { error: 'Membrul pentru sincronizarea pontajului nu a fost găsit.' });
           if (hasExcludedAttendanceCallsign(target[2])) {
             const review = { status, minutes: null, updatedAt: new Date(now).toISOString(), updatedBy: requesterId };
@@ -695,7 +695,7 @@ export default async function handler(req, res) {
           if (sheetUpdated) {
             try {
               const champion = await attendanceChampionFromSheet(sheets, members, dateKey);
-              await sendHospitalAttendanceWebhook({ requesterId, reviewer: members.find(row => String(row[19] || '').trim() === requesterId), dateKey, ...champion, minutes: Math.max(0, champion.minutes) });
+              await sendHospitalAttendanceWebhook({ requesterId, reviewer: members.find(row => String(row[20] || '').trim() === requesterId), dateKey, ...champion, minutes: Math.max(0, champion.minutes) });
             } catch (error) {
               console.error('Hospital attendance webhook failed:', error);
               warning = 'Evidența a fost actualizată, dar mesajul nu a putut fi trimis în chatul spitalului.';
@@ -711,7 +711,7 @@ export default async function handler(req, res) {
         }
         try {
           const sheets = await sheetsClient();
-          const ids = members.map(row => String(row[19] || '').trim());
+          const ids = members.map(row => String(row[20] || '').trim());
           const values = await attendanceRedis.pipeline(ids.map(id => ['GET', redisKey(id)]));
           const departmentEntries = {};
           values.forEach((value, index) => {
@@ -719,13 +719,13 @@ export default async function handler(req, res) {
             const normalized = closeExpiredAttendanceEntries(Array.isArray(data) ? data : data?.entries, now);
             departmentEntries[ids[index]] = normalized.entries;
           });
-          const sheetMembers = members.map(row => ({ discordId: String(row[19] || '').trim(), name: String(row[3] || '').trim(), callsign: String(row[2] || '').trim() }));
+          const sheetMembers = members.map(row => ({ discordId: String(row[20] || '').trim(), name: String(row[3] || '').trim(), callsign: String(row[2] || '').trim() }));
           const updates = await writeDepartmentAttendanceToSheet(sheets, sheetMembers, departmentEntries, dateKey);
           let warning = '';
           if (updates.length) {
             try {
               const champion = await attendanceChampionFromSheet(sheets, members, dateKey);
-              await sendHospitalAttendanceWebhook({ requesterId, reviewer: members.find(row => String(row[19] || '').trim() === requesterId), dateKey, ...champion, minutes: Math.max(0, champion.minutes) });
+              await sendHospitalAttendanceWebhook({ requesterId, reviewer: members.find(row => String(row[20] || '').trim() === requesterId), dateKey, ...champion, minutes: Math.max(0, champion.minutes) });
             } catch (error) {
               console.error('Hospital attendance webhook failed:', error);
               warning = 'Evidența a fost actualizată, dar mesajul nu a putut fi trimis în chatul spitalului.';
@@ -753,7 +753,7 @@ export default async function handler(req, res) {
         const reason = String(req.body?.reason || '').trim();
         if (reason.length < 3) return json(res, 400, { error: 'Motivul anulării este obligatoriu.' });
         if (reason.length > 500) return json(res, 400, { error: 'Motivul anulării nu poate depăși 500 de caractere.' });
-        const target = members.find(row => String(row[19] || '').trim() === targetId);
+        const target = members.find(row => String(row[20] || '').trim() === targetId);
         if (!targetId || !target) return json(res, 404, { error: 'Membrul pentru anularea pontajului nu a fost găsit.' });
         const targetData = await readAttendanceData(targetId);
         const normalized = closeExpiredAttendanceEntries(targetData, now);
@@ -769,7 +769,7 @@ export default async function handler(req, res) {
         const savedEntry = saved.find(entry => entry.start === open.start) || open;
         const minutes = attendanceMinutesForDate([{ ...savedEntry, canceled: false }], dateKey, now);
         let warning = '';
-        const reviewer = members.find(row => String(row[19] || '').trim() === requesterId);
+        const reviewer = members.find(row => String(row[20] || '').trim() === requesterId);
         try {
           await sendAttendanceReviewWebhook({ status: 'canceled', reviewerId: requesterId, reviewer, targetId, target, entry: savedEntry, dateKey, minutes });
         } catch (error) {
@@ -785,7 +785,7 @@ export default async function handler(req, res) {
         const reason = String(req.body?.reason || '').trim();
         if (!Number.isFinite(entryStart)) return json(res, 400, { error: 'Pontajul selectat este invalid.' });
         if (reason.length < 3) return json(res, 400, { error: 'Motivul editării este obligatoriu.' });
-        const target = members.find(row => String(row[19] || '').trim() === targetId);
+        const target = members.find(row => String(row[20] || '').trim() === targetId);
         if (!targetId || !target) return json(res, 404, { error: 'Membrul pentru editarea pontajului nu a fost găsit.' });
         const normalized = closeExpiredAttendanceEntries(await readAttendanceData(targetId), now);
         const entry = normalized.entries.find(item => item.start === entryStart);
@@ -812,7 +812,7 @@ export default async function handler(req, res) {
         const savedEntry = saved.find(item => item.start === newStart);
         const minutes = attendanceMinutesForDate([{ ...(savedEntry || entry), canceled: false }], dateKey, now);
         let warning = '';
-        const editor = members.find(row => String(row[19] || '').trim() === requesterId);
+        const editor = members.find(row => String(row[20] || '').trim() === requesterId);
         try {
           await sendAttendanceEditWebhook({ editorId: requesterId, editor, targetId, target, before, entry: savedEntry || entry, dateKey, minutes, reason });
         } catch (error) {
@@ -833,7 +833,7 @@ export default async function handler(req, res) {
         if (status === 'canceled' && reason.length < 3) return json(res, 400, { error: 'Motivul anulării este obligatoriu.' });
         if (status === 'canceled' && reason.length > 500) return json(res, 400, { error: 'Motivul anulării nu poate depăși 500 de caractere.' });
         if (!isPastOrCurrentDate(dateKey, now)) return json(res, 400, { error: 'Alege o zi din trecut sau ziua curentă.' });
-        const target = members.find(row => String(row[19] || '').trim() === targetId);
+        const target = members.find(row => String(row[20] || '').trim() === targetId);
         if (!targetId || !target) return json(res, 404, { error: 'Membrul pentru actualizarea pontajului nu a fost găsit.' });
         const targetData = await readAttendanceData(targetId);
         const normalized = closeExpiredAttendanceEntries(targetData, now);
@@ -863,7 +863,7 @@ export default async function handler(req, res) {
         const minutes = attendanceMinutesForDate([{ ...savedEntry, canceled: false }], dateKey, now);
         let warning = '';
         if (status !== 'unreviewed') {
-          const reviewer = members.find(row => String(row[19] || '').trim() === requesterId);
+          const reviewer = members.find(row => String(row[20] || '').trim() === requesterId);
           try {
             await sendAttendanceReviewWebhook({ status, reviewerId: requesterId, reviewer, targetId, target, entry: savedEntry, dateKey, minutes });
           } catch (error) {
@@ -917,13 +917,13 @@ export default async function handler(req, res) {
       if (normalized.closed) await writeAttendanceData(requesterId, normalized.entries);
       return json(res, 200, { entries: normalized.entries, configured: true });
     }
-    const ids = members.map(row => String(row[19] || '').trim());
+    const ids = members.map(row => String(row[20] || '').trim());
     const values = await attendanceRedis.pipeline(ids.map(id => ['GET', redisKey(id)]));
     const entries = {};
     const writes = [];
     const activeEntries = [];
     const departmentMembers = members.map(row => ({
-      discordId: String(row[19] || '').trim(),
+      discordId: String(row[20] || '').trim(),
       name: String(row[3] || '').trim(),
       callsign: String(row[2] || '').trim(),
       rank: String(row[4] || '').trim()

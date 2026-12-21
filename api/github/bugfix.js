@@ -10,7 +10,7 @@ export const config = { api: { bodyParser: false } };
 const DRAFTS_KEY = 'site-testeri-medici:bugfix:drafts';
 const POSTED_KEY = 'site-testeri-medici:bugfix:posted';
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
-const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:T400';
+const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:U400';
 const kv = new SupabaseKV();
 
 function json(res, status, body) { return res.status(status).json(body); }
@@ -196,7 +196,7 @@ export default async function handler(req, res) {
 
   try {
     const members = await readMembers();
-    const requester = members.find(row => String(row[19] || '').trim() === authenticatedId);
+    const requester = members.find(row => String(row[20] || '').trim() === authenticatedId);
     if (!requester || !isLeadershipRow(requester)) return json(res, 403, { error: 'Only leadership can manage Bug Fixer messages' });
     if (req.method === 'GET') {
       let drafts = await readDrafts();

@@ -236,7 +236,7 @@ test('Discord auth preserves the Discord display name, username, and avatar', ()
 
 test('tester table uses each member Discord avatar and shared fixed column widths', () => {
   assert.match(source, /function avatarFor\(member\)[\s\S]*?const url = avatarUrlForMember\(member, currentUser\)/);
-  assert.match(directorySource, /avatar: avatarUrlForDiscordMember\(discordId, row\[20\], avatarHashes\)/);
+  assert.match(directorySource, /avatar: avatarUrlForDiscordMember\(discordId, row\[21\], avatarHashes\)/);
   assert.match(source, /tester-name-column/);
   assert.match(source, /<col class="tester-callsign-column"><col class="tester-name-column"[\s\S]*?<th>CALLSIGN<\/th><th>TESTER<\/th>/);
   assert.match(source, /return `<tr><td>\$\{escapeHtml\(normalizeCallsign\(member\.callsign\)\)\}<\/td><td><div class="tester">/);
@@ -790,11 +790,11 @@ test('cooldown payer lookup supports any department callsign', () => {
   row[2] = 'M-507';
   row[3] = 'Cartier Mohammed';
   row[4] = 'Brancardier';
-  row[19] = '123456789';
+  row[20] = '123456789';
   const otherPayer = [...row];
   otherPayer[2] = 'M-007';
   const noDiscordId = [...row];
-  noDiscordId[19] = '';
+  noDiscordId[20] = '';
 
   assert.deepEqual(cooldownPayersFromRows([row, otherPayer, noDiscordId]), [{
     discordId: '123456789',

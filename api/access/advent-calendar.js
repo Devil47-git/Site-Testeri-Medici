@@ -7,7 +7,7 @@ import { SupabaseKV } from '../../lib/storage/supabase-kv.js';
 import { callsignNumber } from '../../lib/access/shared.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
-const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:T400';
+const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:U400';
 const adventRedis = new SupabaseKV();
 const localFile = path.join(process.cwd(), '.data', 'advent-calendar.json');
 let localCache = null;
@@ -138,7 +138,7 @@ async function readMembers() {
   if (!response.ok || !Array.isArray(payload?.values)) throw new Error('Google Sheets read failed');
   return payload.values.slice(1).filter(row =>
     Array.isArray(row) &&
-    /^\d+$/.test(String(row[19] || '').trim()) &&
+    /^\d+$/.test(String(row[20] || '').trim()) &&
     String(row[3] || '').trim()
   );
 }
@@ -389,7 +389,7 @@ export async function sweepAdventDraws(now = new Date()) {
 
 async function memberForRequester(requesterId) {
   const rows = await readMembers();
-  return rows.find(row => String(row[19] || '').trim() === requesterId) || null;
+  return rows.find(row => String(row[20] || '').trim() === requesterId) || null;
 }
 
 export default async function handler(req, res) {

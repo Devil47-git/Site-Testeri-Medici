@@ -23,7 +23,7 @@ function createResponse() {
 }
 
 test('session validates its signed identity and exposes only the public member fields', async () => {
-  const member = Array(20).fill('');
+  const member = Array(21).fill('');
   member[1] = 'internal-row-id';
   member[2] = '101';
   member[3] = 'Tester';
@@ -32,7 +32,7 @@ test('session validates its signed identity and exposes only the public member f
   member[6] = 'private@example.test';
   member[7] = 'password-hash';
   member[10] = 'PILOT';
-  member[19] = 'discord-123';
+  member[20] = 'discord-123';
   globalThis.fetch = async url => {
     assert.match(String(url), /sheets\.googleapis\.com/);
     return new Response(JSON.stringify({ values: [['header'], member] }), { status: 200 });

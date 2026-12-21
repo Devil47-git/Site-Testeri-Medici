@@ -19,7 +19,7 @@ const row = (callsign, name, discordId, rank = '', functions = '') => {
   member[10] = functions;
   member[8] = '02.11.2026';
   member[9] = '01.02.2024';
-  member[19] = discordId;
+  member[20] = discordId;
   return member;
 };
 const attendanceRow = (callsign, week40, week41, week42) => {

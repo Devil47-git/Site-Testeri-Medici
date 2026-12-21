@@ -5,7 +5,7 @@ import { attendanceTypesForFunctions, callsignNumber, LEADERSHIP_MAX, normalize,
 import { functionOverridesConfigured, readFunctionOverrides, removeFunctionOverride, saveFunctionOverride } from '../../lib/access/function-overrides.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || process.env.GOOGLE_SHEET_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
-const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || process.env.GOOGLE_SHEET_RANGE || 'LISTA DEPARTAMENT!A1:T400';
+const MEMBER_RANGE = process.env.GOOGLE_SHEETS_RANGE || process.env.GOOGLE_SHEET_RANGE || 'LISTA DEPARTAMENT!A1:U400';
 const COMPOUND_FUNCTION_LABELS = [
   'Manager I.S.U.L.S. | S.M.U.L.S.',
   'Adjunct I.S.U.L.S. | S.M.U.L.S.'
@@ -68,7 +68,7 @@ async function readPublicValues(range) {
   return data.values;
 }
 function findMemberByDiscordId(rows, discordId) {
-  return rows.slice(1).filter(Array.isArray).find(row => String(row[19] || '').trim() === discordId) || null;
+  return rows.slice(1).filter(Array.isArray).find(row => String(row[20] || '').trim() === discordId) || null;
 }
 export function memberFunctionLabels(value = '') {
   let protectedValue = String(value);
@@ -87,7 +87,7 @@ export function memberFunctionsDirectory(rows, overrides = new Map()) {
   for (const label of STAFF_FUNCTION_LABELS) catalog.set(normalize(label), { id: label, label, description: label });
   const memberRows = (Array.isArray(rows) ? rows.slice(1) : []).filter(Array.isArray);
   for (const row of memberRows) {
-    const discordId = String(row[19] || '').trim();
+    const discordId = String(row[20] || '').trim();
     const labels = overrides.has(discordId) ? overrides.get(discordId) : memberFunctionLabels(row[10] || '');
     for (const label of labels) if (!catalog.has(normalize(label))) {
       catalog.set(normalize(label), { id: label, label, description: label });
@@ -95,7 +95,7 @@ export function memberFunctionsDirectory(rows, overrides = new Map()) {
   }
   const assignments = [];
   for (const row of memberRows) {
-    const discordId = String(row[19] || '').trim();
+    const discordId = String(row[20] || '').trim();
     const isOverride = overrides.has(discordId);
     const sourceLabels = isOverride ? overrides.get(discordId) : memberFunctionLabels(row[10] || '');
     const functionIds = sourceLabels.map(label => catalog.get(normalize(label)).id);

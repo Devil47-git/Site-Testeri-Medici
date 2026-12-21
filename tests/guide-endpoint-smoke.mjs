@@ -8,9 +8,9 @@ const { default: guideHandler } = await import('../api/guide.js');
 const nativeFetch = globalThis.fetch;
 globalThis.fetch = async (url, options) => {
   if (String(url).startsWith('https://sheets.googleapis.com/')) {
-    const member = Array(20).fill('');
+    const member = Array(21).fill('');
     member[2] = '105';
-    member[19] = 'guide-smoke-member';
+    member[20] = 'guide-smoke-member';
     return new Response(JSON.stringify({ values: [['header'], member] }), { status: 200 });
   }
   return nativeFetch(url, options);

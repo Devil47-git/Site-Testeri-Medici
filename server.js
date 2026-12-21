@@ -15,7 +15,7 @@ import { wrapExpressResponse, sameOrigin, applyRateLimit, sweepRateBuckets } fro
 const PORT = Number(process.env.PORT || 3000);
 const ROOT = process.cwd();
 const SHEET_ID = process.env.GOOGLE_SHEET_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
-const SHEET_RANGE = process.env.GOOGLE_SHEET_RANGE || 'LISTA DEPARTAMENT!A:T';
+const SHEET_RANGE = process.env.GOOGLE_SHEET_RANGE || 'LISTA DEPARTAMENT!A:U';
 const oauthState = new Map();
 const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.gif': 'image/gif', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 
@@ -118,7 +118,7 @@ async function sheetMember(discordId) {
   if (!process.env.GOOGLE_SERVICE_ACCOUNT_JSON && !process.env.GOOGLE_APPLICATION_CREDENTIALS) throw new Error('Google Sheets is not configured');
   const sheets = await createServiceAccountSheetsClient({ scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'] });
   const result = await sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: SHEET_RANGE });
-  const row = (result.data.values || []).slice(1).find(values => String(values?.[19] || '').trim() === String(discordId).trim());
+  const row = (result.data.values || []).slice(1).find(values => String(values?.[20] || '').trim() === String(discordId).trim());
   if (!row) return null;
   return mapDepartmentRowToUser(row);
 }

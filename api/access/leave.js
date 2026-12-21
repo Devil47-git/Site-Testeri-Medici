@@ -37,17 +37,17 @@ export default async function handler(req, res) {
   try {
     const rows = await readRows();
     const members = rows.slice(1).filter(Array.isArray);
-    const requester = members.find(row => String(row[19] || '').trim() === authenticatedId);
+    const requester = members.find(row => String(row[20] || '').trim() === authenticatedId);
     if (!requester) return json(res, 403, { error: 'Requester is not a department member' });
     if (req.method === 'GET' && callsignNumber(requester[2]) >= 1 && callsignNumber(requester[2]) <= 20) {
       let records = [];
       if (kv.isConfigured) records = await kv.getJson(LEAVE_KEY).catch(() => null);
       records = Array.isArray(records) ? records : [];
-      const membersById = new Map(members.map(row => [String(row[19] || '').trim(), row]));
+      const membersById = new Map(members.map(row => [String(row[20] || '').trim(), row]));
       const safeRecords = records.map(record => {
         const targetRow = membersById.get(String(record.memberId || record.discordId || '')) || members.find(row => String(row[2] || '').trim() === String(record.memberId || ''));
         return targetRow ? {
-          memberId: String(targetRow[19] || targetRow[2] || '').trim(),
+          memberId: String(targetRow[20] || targetRow[2] || '').trim(),
           callsign: String(targetRow[2] || '').trim(),
           name: String(targetRow[3] || '').trim(),
           date: String(record.date || ''),
@@ -64,9 +64,9 @@ export default async function handler(req, res) {
     const date = String(body.date || '').trim();
     const type = String(body.type || '').trim();
     if (!memberId || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return json(res, 400, { error: 'Invalid leave record' });
-    const targetRow = members.find(row => String(row[19] || '').trim() === memberId || String(row[2] || '').trim() === memberId);
+    const targetRow = members.find(row => String(row[20] || '').trim() === memberId || String(row[2] || '').trim() === memberId);
     if (!targetRow) return json(res, 404, { error: 'Member not found' });
-    const targetId = String(targetRow[19] || targetRow[2] || '').trim();
+    const targetId = String(targetRow[20] || targetRow[2] || '').trim();
     let records = kv.isConfigured ? await kv.getJson(LEAVE_KEY).catch(() => null) : [];
     records = Array.isArray(records) ? records : [];
     records = records.filter(record => !(String(record.memberId || record.discordId || '') === targetId && String(record.date || '') === date));
@@ -75,8 +75,8 @@ export default async function handler(req, res) {
     }
     if (kv.isConfigured) await kv.setJson(LEAVE_KEY, records);
     const safeRecords = records.map(record => {
-      const target = members.find(row => String(row[19] || '').trim() === String(record.memberId || ''));
-      return target ? { memberId: String(target[19] || target[2] || '').trim(), callsign: String(target[2] || '').trim(), name: String(target[3] || '').trim(), date: String(record.date || ''), type: record.type === 'civil' ? 'civil' : 'normal' } : null;
+      const target = members.find(row => String(row[20] || '').trim() === String(record.memberId || ''));
+      return target ? { memberId: String(target[20] || target[2] || '').trim(), callsign: String(target[2] || '').trim(), name: String(target[3] || '').trim(), date: String(record.date || ''), type: record.type === 'civil' ? 'civil' : 'normal' } : null;
     }).filter(Boolean);
     return json(res, 200, { records: safeRecords });
   } catch (error) {
