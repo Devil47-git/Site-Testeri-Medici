@@ -8,7 +8,7 @@ import { fetchMemberGrants } from '../../lib/public-user.js';
 import { createServiceAccountSheetsClient } from '../../lib/google-sheets.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
-const SHEET_RANGE = process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:V400';
+const SHEET_RANGE = rangeIncludingColumn(process.env.GOOGLE_SHEETS_RANGE || 'LISTA DEPARTAMENT!A1:V400', 'V');
 const GRANTS_RANGE = process.env.GOOGLE_GRANTS_RANGE || 'GRANTS!A1:F';
 const AVATAR_RANGE = process.env.GOOGLE_AVATAR_RANGE || 'LISTA DEPARTAMENT!U:V';
 const avatarRedis = new SupabaseKV();
@@ -90,6 +90,13 @@ export default async function handler(req, res) {
 
 function avatarUrl(discordId, hash) {
   return hash ? `https://cdn.discordapp.com/avatars/${discordId}/${hash}.png` : '';
+}
+function rangeIncludingColumn(range, requiredColumn) {
+  const match = /^(.*!)([A-Z]+)(\d*):([A-Z]+)(\d*)$/.exec(range);
+  if (!match) return range;
+  const columnNumber = column => [...column].reduce((number, letter) => number * 26 + letter.charCodeAt(0) - 64, 0);
+  if (columnNumber(match[4]) >= columnNumber(requiredColumn)) return range;
+  return `${match[1]}${match[2]}${match[3]}:${requiredColumn}${match[5]}`;
 }
 /** Salvează hash-ul pozei de pe Discord în coloana V, ca să rămână în tabel după o nouă conectare. */
 async function persistAvatarHash(user, discordUser) {
