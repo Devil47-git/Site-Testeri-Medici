@@ -7,7 +7,7 @@
  * @property {string} [updatedAt]
  * @property {number} [lastSeen]
  *
- * @typedef {Grant & { csNum?: number|string, isTester?: boolean, isLeadership?: boolean, isConducere?: boolean, canManageAttendance?: boolean, functions?: string, functionIds?: string[], joinedAt?: string, lastUp?: string, accessLevel?: string, allowedTests?: string[], eligibleSpecializations?: string[], rank?: string, lastName?: string }} Member
+ * @typedef {Grant & { id?: string, csNum?: number|string, isTester?: boolean, isLeadership?: boolean, isConducere?: boolean, canManageAttendance?: boolean, functions?: string, functionIds?: string[], joinedAt?: string, lastUp?: string, accessLevel?: string, allowedTests?: string[], eligibleSpecializations?: string[], rank?: string, lastName?: string }} Member
  *
  * @typedef {Object} TestDefinition
  * @property {string} name
@@ -60,6 +60,7 @@ let testers = readStored(GRANTS_KEY, []).filter(member => String(member?.name ||
 /** @type {Record<string, Record<string, number>>} */
 let testRunCounts = {};
 let processedTestCounts = {};
+let processedTestStartDates = {};
 let selectedBonusPeriodIndex = null;
 let selectedGuideSection = 'introducere';
 let selectedMdtGuideSection = 'introducere';
@@ -501,7 +502,7 @@ function renderDashboardData() {
       const directoryMember = directoryMembers.find(item => item.discordId === member.discordId);
       const displayMember = directoryMember ? { ...member, ...directoryMember, grantedTests: member.grantedTests } : member;
       const key = String(displayMember.discordId || normalizeCallsign(displayMember.callsign));
-      return `<tr><td>${escapeHtml(normalizeCallsign(displayMember.callsign))}</td><td><div class="tester">${avatarFor(displayMember)}<span>${escapeHtml(memberNameFor(displayMember))}</span></div></td><td>${escapeHtml(rankFor(displayMember))}</td><td><div class="tags statistics-processed-cell">${processedTestBadgesHtml(displayMember, processedTestCounts)}</div></td><td><button type="button" class="outline site-guide-frame statistics-tests-toggle" data-statistics-member="${escapeHtml(key)}">Teste</button></td></tr>`;
+      return `<tr><td>${escapeHtml(normalizeCallsign(displayMember.callsign))}</td><td><div class="tester">${avatarFor(displayMember)}<span>${escapeHtml(memberNameFor(displayMember))}</span></div></td><td>${escapeHtml(rankFor(displayMember))}</td><td><div class="tags statistics-processed-cell">${processedTestBadgesHtml(displayMember, processedTestCounts, processedTestStartDates)}</div></td><td><button type="button" class="outline site-guide-frame statistics-tests-toggle" data-statistics-member="${escapeHtml(key)}">Teste</button></td></tr>`;
     };
     testerList.innerHTML = groups.length ? groups.map(group => `<section class="tester-group"><h3>${escapeHtml(group.label)}</h3><div class="table-wrap"><table class="tester-access-table statistics-access-table"><colgroup><col class="tester-callsign-column"><col class="tester-name-column"><col class="tester-rank-column"><col class="statistics-processed-col"><col class="tester-action-column"></colgroup><thead><tr><th>CALLSIGN</th><th>TESTER</th><th>RANK</th><th>TESTE PROCESATE</th><th></th></tr></thead><tbody>${group.members.map(rowHtml).join('')}</tbody></table></div></section>`).join('') : '<div class="empty-state">Nu există testeri.</div>';
   }
@@ -519,23 +520,29 @@ function processedTestGroups(member) {
       .map(test => ({ label: displayTestName(test), tests: [test] }))
   ];
 }
-function processedTestBadgesHtml(member, counts) {
+function processedTestBadgesHtml(member, counts, startDatesByMember) {
   if (isLeadershipUser(member)) return '<span class="statistics-no-processed-tests">—</span>';
   const memberId = String(member?.discordId || normalizeCallsign(member?.callsign));
   const memberCounts = counts[memberId] || {};
+  const memberStarts = startDatesByMember?.[memberId] || {};
   const groups = processedTestGroups(member).filter(group =>
     !(callsignNumber(member?.callsign) === 1 && group.tests.includes('Test SMULS'))
   );
   return groups.length
     ? groups.map(group => {
       const count = group.tests.reduce((total, test) => total + (Number(memberCounts[test]) || 0), 0);
+      const startDates = [...new Set(group.tests.map(test => memberStarts[test]).filter(Boolean))]
+        .map(value => new Date(value).toLocaleDateString('ro-RO'));
+      const title = group.tests.every(test => memberStarts[test])
+        ? `Număr calculat de la data salvată pentru atribuirea curentă: ${startDates.join(', ')}`
+        : 'Data acordării funcției nu este disponibilă; se afișează totalul istoric înregistrat.';
       const colorClass = testTagClass(group.label === 'Tester' ? group.label : group.tests[0]);
-      return `<span class="statistics-processed-badge test-tag ${colorClass}"><span>${escapeHtml(group.label)}</span><strong>${count}</strong></span>`;
+      return `<span class="statistics-processed-badge test-tag ${colorClass}" title="${escapeHtml(title)}"><span>${escapeHtml(group.label)}</span><strong>${count}</strong></span>`;
     }).join('')
     : '<span class="statistics-no-processed-tests">—</span>';
 }
 function renderStatisticsView() {
-  return `<div class="panel view-panel statistics-view"><div class="panel-head"><div><h2>Statistica Teste</h2><p class="muted">Testerii și testele înregistrate pentru fiecare persoană.</p></div></div><section class="tester-statistics-list" id="tester-statistics-list" aria-label="Statistica testerilor"></section></div>`;
+  return `<div class="panel view-panel statistics-view"><div class="panel-head"><div><h2>Statistica Teste</h2><p class="muted">Numărătoarea pornește de la data înregistrată în atribuirea testului; unde data lipsește, se afișează totalul istoric disponibil.</p></div></div><section class="tester-statistics-list" id="tester-statistics-list" aria-label="Statistica testerilor"></section></div>`;
 }
 function renderProfileData() {
   if (!currentUser) return;
@@ -550,6 +557,7 @@ function renderProfileData() {
   const avatar = document.querySelector('#profile-avatar');
   if (avatar) avatar.innerHTML = avatarFor(profile);
   document.querySelector('#profile-name').textContent = name;
+  document.querySelector('#profile-member-id').textContent = String(directoryMember?.id || currentUser.id || '—').trim();
   document.querySelector('#profile-callsign').textContent = callsign || '—';
   document.querySelector('#profile-member-name').textContent = String(directoryMember?.name || currentUser.name || '—').trim();
   document.querySelector('#profile-member-rank').textContent = String(directoryMember?.rank || currentUser.rank || '—').trim();
@@ -619,14 +627,25 @@ function testKindClass(test) {
 function testerTestCountGridHtml(member) {
   const tests = allowedForUser(member);
   if (!tests.length) return '<p class="statistics-no-tests muted">Nu are teste alocate.</p>';
-  const counts = testRunCounts[member.discordId] || {};
+  const counts = processedTestCounts[member.discordId] || {};
+  const starts = processedTestStartDates[member.discordId] || {};
   const hasTesterTests = coreTests.some(test => tests.includes(test));
-  const countCard = test => `<div class="statistics-test-count test-tag ${testTagClass(test)}" data-test-kind="${testKindClass(test)}"><i class="stat-icon" aria-hidden="true">${TEST_ICONS[testKindClass(test)] || '✚'}</i><span>${escapeHtml(displayTestName(test))}</span><strong>${Number(counts[test]) || 0}</strong></div>`;
+  const countCard = test => {
+    const startedAt = starts[test] || '';
+    const sinceLabel = startedAt ? `Din ${formatTestStartDate(startedAt)}` : 'Total istoric';
+    const title = startedAt ? `Număr calculat de la data salvată pentru atribuirea curentă: ${formatTestStartDate(startedAt)}.` : 'Data acordării funcției nu este disponibilă; se afișează totalul istoric înregistrat.';
+    return `<div class="statistics-test-count test-tag ${testTagClass(test)}" data-test-kind="${testKindClass(test)}" title="${escapeHtml(title)}"><i class="stat-icon" aria-hidden="true">${TEST_ICONS[testKindClass(test)] || '✚'}</i><span>${escapeHtml(displayTestName(test))}</span><small class="statistics-count-since">${escapeHtml(sinceLabel)}</small><strong>${Number(counts[test]) || 0}</strong></div>`;
+  };
   const visibleTests = tests.filter(test => !coreTests.includes(test));
   const bundleCard = hasTesterTests
     ? `<details class="statistics-test-bundle"><summary class="statistics-test-count test-tag ${testTagClass('Tester')}" data-test-kind="tester"><i class="stat-icon" aria-hidden="true">👤</i><span>TESTER</span><span class="statistics-test-bundle-toggle" aria-hidden="true">⌄</span><strong>${coreTests.reduce((total, test) => total + (Number(counts[test]) || 0), 0)}</strong></summary><div class="statistics-test-bundle-details">${coreTests.map(countCard).join('')}</div></details>`
     : '';
   return bundleCard + visibleTests.map(countCard).join('');
+}
+function formatTestStartDate(value) {
+  const timestamp = Date.parse(String(value || ''));
+  if (!Number.isFinite(timestamp)) return '—';
+  return new Intl.DateTimeFormat('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Bucharest' }).format(timestamp);
 }
 function profileTestTagsHtml(member, canRemove = false) {
   const visibleTests = memberAccessTests(member);
@@ -639,13 +658,14 @@ function profileTestTagsHtml(member, canRemove = false) {
     : '<span class="muted">Nu ai certificări sau teste alocate.</span>';
 }
 async function loadTestRunCounts() {
-  if (!currentUser?.discordId) { testRunCounts = {}; processedTestCounts = {}; return; }
+  if (!currentUser?.discordId) { testRunCounts = {}; processedTestCounts = {}; processedTestStartDates = {}; return; }
   try {
     const response = await fetch(`/api/access/test-results?requesterId=${encodeURIComponent(currentUser.discordId)}`);
     const payload = await parseApiResponse(response);
     if (!response.ok) throw new Error(payload.error || 'Istoricul testelor nu a putut fi încărcat.');
     testRunCounts = {};
     processedTestCounts = {};
+    processedTestStartDates = {};
     for (const item of payload.counts || []) {
       testRunCounts[item.discordId] ||= {};
       testRunCounts[item.discordId][item.testName] = Number(item.count) || 0;
@@ -653,10 +673,15 @@ async function loadTestRunCounts() {
     for (const item of payload.processedCounts || payload.counts || []) {
       processedTestCounts[item.discordId] ||= {};
       processedTestCounts[item.discordId][item.testName] = Number(item.count) || 0;
+      if (item.startedAt) {
+        processedTestStartDates[item.discordId] ||= {};
+        processedTestStartDates[item.discordId][item.testName] = item.startedAt;
+      }
     }
   } catch (error) {
     testRunCounts = {};
     processedTestCounts = {};
+    processedTestStartDates = {};
     console.error('Test history load failed:', error);
   }
 }
@@ -1306,7 +1331,7 @@ function renderTesterProfileView(member) {
   const removalControls = hasLeadershipCallsign(currentUser) && !hasLeadershipCallsign(member)
     ? `<button class="profile-settings-button" id="profile-test-settings" type="button" aria-label="Gestionează testele" title="Gestionează testele" aria-expanded="false">⚙</button>`
     : '';
-  return `<div class="tester-profile-view"><div class="panel-head"><div><p class="eyebrow">PROFIL TESTER</p><h2>${escapeHtml(name)}</h2></div><button class="outline" id="back-to-testers" type="button">← Înapoi</button></div><div class="profile-layout"><section class="panel profile-card">${removalControls}<div class="profile-identity"><div>${avatarFor(member)}</div><div><h1>${escapeHtml(name)}</h1></div></div><dl class="profile-details"><div><dt>CALLSIGN</dt><dd>${escapeHtml(callsign || '—')}</dd></div><div><dt>NUME</dt><dd>${escapeHtml(member.name || '—')}</dd></div><div><dt>GRAD</dt><dd>${escapeHtml(member.rank || '—')}</dd></div></dl></section><section class="panel profile-certifications"><div class="panel-head"><div><h2>Funcții tester</h2><p class="muted">Certificările și testele alocate contului tău</p></div></div><div class="tags profile-test-tags">${profileTestTagsHtml(member, Boolean(removalControls))}</div><p class="profile-test-removal-status muted" role="status" aria-live="polite"></p></section></div><section class="panel profile-test-history"><div class="panel-head"><div><h2>Statistica Teste</h2></div></div><div class="statistics-test-grid">${testCountGrid}</div></section></div>`;
+  return `<div class="tester-profile-view"><div class="panel-head"><div><p class="eyebrow">PROFIL TESTER</p><h2>${escapeHtml(name)}</h2></div><button class="outline" id="back-to-testers" type="button">← Înapoi</button></div><div class="profile-layout"><section class="panel profile-card">${removalControls}<div class="profile-identity"><div>${avatarFor(member)}</div><div><h1>${escapeHtml(name)}</h1></div></div><dl class="profile-details"><div><dt>ID</dt><dd>${escapeHtml(member.id || '—')}</dd></div><div><dt>CALLSIGN</dt><dd>${escapeHtml(callsign || '—')}</dd></div><div><dt>NUME</dt><dd>${escapeHtml(member.name || '—')}</dd></div><div><dt>GRAD</dt><dd>${escapeHtml(member.rank || '—')}</dd></div></dl></section><section class="panel profile-certifications"><div class="panel-head"><div><h2>Funcții tester</h2><p class="muted">Certificările și testele alocate contului tău</p></div></div><div class="tags profile-test-tags">${profileTestTagsHtml(member, Boolean(removalControls))}</div><p class="profile-test-removal-status muted" role="status" aria-live="polite"></p></section></div><section class="panel profile-test-history"><div class="panel-head"><div><h2>Statistica Teste</h2></div></div><div class="statistics-test-grid">${testCountGrid}</div></section></div>`;
 }
 function wireTesterProfilePage(member) {
   const previousView = window.history.state?.previousView || 'testers';
@@ -4086,17 +4111,205 @@ document.addEventListener('paste', event => {
   fileInput.dispatchEvent(new Event('change', { bubbles: true }));
 });
 testerGroups?.addEventListener('click', event => { const button = event.target.closest('[data-member-menu]'); if (!button) return; const member = testers.find(item => normalizeCallsign(item.callsign) === button.dataset.memberMenu); if (member) { selectedMember = member; openAddModal(member); } }); rows?.addEventListener('click', event => { const button = event.target.closest('[data-member-menu]'); if (!button) return; const member = testers.find(item => normalizeCallsign(item.callsign) === button.dataset.memberMenu); if (member) { selectedMember = member; openAddModal(member); } }); document.querySelector('#brand-settings').onclick = () => navigateTo('overview'); document.querySelector('#profile-settings').onclick = () => navigateTo('settings');
-document.querySelector('#theme-nav-search').addEventListener('keydown', event => {
-  if (event.key !== 'Enter') return;
-  const query = event.currentTarget.value.trim().toLocaleLowerCase('ro-RO');
-  if (!query) return;
-  const destination = [...document.querySelectorAll('.sidebar .nav-item[data-view]')]
-    .find(button => !button.hidden && button.textContent.toLocaleLowerCase('ro-RO').includes(query));
-  if (destination) {
-    destination.click();
-    event.currentTarget.value = '';
-    event.currentTarget.blur();
+const globalSearchInput = document.querySelector('#theme-nav-search');
+const globalSearchResults = document.querySelector('#global-search-results');
+let globalSearchTimer = 0;
+let globalSearchRevision = 0;
+function searchableText(html) {
+  const parsed = new DOMParser().parseFromString(String(html || ''), 'text/html');
+  parsed.querySelectorAll('script,style,noscript').forEach(element => element.remove());
+  return String(parsed.body.textContent || '').replace(/\s+/g, ' ').trim();
+}
+function searchSnippet(text, query) {
+  const source = String(text || '').replace(/\s+/g, ' ').trim();
+  const normalized = normalizeText(source);
+  const tokens = normalizeText(query).split(/\s+/).filter(Boolean);
+  if (!tokens.length || !tokens.every(token => normalized.includes(token))) return '';
+  const matchAt = normalized.indexOf(tokens[0]);
+  const prefix = 48;
+  const start = Math.max(0, matchAt - prefix);
+  const end = Math.min(source.length, matchAt + tokens[0].length + 92);
+  return `${start ? '…' : ''}${source.slice(start, end)}${end < source.length ? '…' : ''}`;
+}
+function addGlobalSearchEntry(results, query, entry) {
+  const snippet = entry.text ? searchSnippet(entry.text, query) : searchSnippet(entry.title, query);
+  if (!snippet) return;
+  results.push({ ...entry, snippet });
+}
+async function findGlobalSearchResults(query) {
+  const results = [];
+  document.querySelectorAll('.sidebar .nav-item[data-view]').forEach(button => {
+    if (!button.hidden) addGlobalSearchEntry(results, query, {
+      view: button.dataset.view,
+      title: button.textContent.trim(),
+      text: ''
+    });
+  });
+  document.querySelectorAll('#available-tests-submenu [data-available-test]').forEach(button => {
+    addGlobalSearchEntry(results, query, {
+      view: 'test',
+      test: button.dataset.availableTest,
+      title: displayTestName(button.dataset.availableTest),
+      text: ''
+    });
+  });
+  if (normalizeText(query).trim().length < 2) return results;
+
+  if (!guideContentPromise && !Object.keys(guideContent).length) await loadGuideContent();
+  const sections = guideSections.length ? guideSections : GUIDE_SECTIONS;
+  sections.forEach(([sectionId, sectionTitle]) => {
+    const html = guideContent[sectionId];
+    if (!html) return;
+    const parsed = new DOMParser().parseFromString(html, 'text/html');
+    const nestedPanels = [...parsed.querySelectorAll('.jaf-content')];
+    let hasNestedMatch = false;
+    nestedPanels.forEach(panel => {
+      const text = String(panel.textContent || '').replace(/\s+/g, ' ').trim();
+      const snippet = searchSnippet(text, query);
+      if (!snippet) return;
+      const tabId = [...panel.classList].find(name => name !== 'jaf-content') || '';
+      const tab = [...parsed.querySelectorAll('[data-guide-jaf-tab]')]
+        .find(button => button.dataset.guideJafTab === tabId);
+      results.push({
+        view: 'guide',
+        section: sectionId,
+        tab: tabId,
+        title: `${sectionTitle}${tab?.textContent.trim() ? ` · ${tab.textContent.trim()}` : ''}`,
+        snippet
+      });
+      hasNestedMatch = true;
+    });
+    if (!hasNestedMatch) addGlobalSearchEntry(results, query, {
+      view: 'guide',
+      section: sectionId,
+      title: sectionTitle,
+      text: searchableText(html)
+    });
+  });
+
+  if (typeof window.loadMdtGuideOverrides === 'function' && !window.mdtGuideOverridesLoaded) {
+    await window.loadMdtGuideOverrides();
   }
+  const mdtSections = Array.isArray(window.MDT_GUIDE_SECTIONS) ? window.MDT_GUIDE_SECTIONS : [];
+  mdtSections.forEach(([sectionId, title]) => {
+    if (typeof window.renderMdtGuideContent !== 'function') return;
+    const html = window.renderMdtGuideContent(sectionId, { canEdit: false, tabsOpen: true });
+    const parsed = new DOMParser().parseFromString(html, 'text/html');
+    const body = parsed.querySelector('.mdt-guide-body');
+    body?.querySelectorAll('.mdt-toc-grid').forEach(element => element.remove());
+    addGlobalSearchEntry(results, query, {
+      view: 'mdt-guide',
+      section: sectionId,
+      title: `Ghid MDT · ${title}`,
+      text: String(body?.textContent || '').replace(/\s+/g, ' ').trim()
+    });
+  });
+  return results;
+}
+function closeGlobalSearchResults() {
+  globalSearchResults.hidden = true;
+  globalSearchInput.setAttribute('aria-expanded', 'false');
+}
+function renderGlobalSearchResults(results, query) {
+  const visible = results.slice(0, 10);
+  globalSearchResults.innerHTML = visible.length
+    ? `${visible.map((result, index) => `<button type="button" class="global-search-result" role="option" aria-selected="false" data-global-search-result="${index}" data-search-view="${escapeHtml(result.view)}"${result.section ? ` data-search-section="${escapeHtml(result.section)}"` : ''}${result.tab ? ` data-search-tab="${escapeHtml(result.tab)}"` : ''}${result.test ? ` data-search-test="${escapeHtml(result.test)}"` : ''}><strong>${escapeHtml(result.title)}</strong><small>${escapeHtml(result.view === 'guide' || result.view === 'mdt-guide' ? 'Ghid · selectează pentru a deschide secțiunea' : 'Panel · selectează pentru a deschide')}</small><span>${escapeHtml(result.snippet)}</span></button>`).join('')}${results.length > visible.length ? `<div class="global-search-more">Încă ${results.length - visible.length} rezultate. Rafinează căutarea.</div>` : ''}`
+    : `<div class="global-search-empty">${normalizeText(query).trim().length < 2 ? 'Scrie cel puțin două caractere pentru a căuta în ghiduri.' : 'Nu am găsit informații sau secțiuni potrivite.'}</div>`;
+  globalSearchResults.hidden = false;
+  globalSearchInput.setAttribute('aria-expanded', 'true');
+}
+function highlightGlobalSearchMatch(query) {
+  const host = viewContent.querySelector('.guide-official-content, .mdt-guide-body');
+  if (!host) return;
+  host.querySelectorAll('.global-search-highlight').forEach(element => element.classList.remove('global-search-highlight'));
+  const tokens = normalizeText(query).split(/\s+/).filter(Boolean);
+  const candidates = [...host.querySelectorAll('h1,h2,h3,h4,p,li,td,th,code,strong')];
+  const match = candidates.find(element => {
+    const text = normalizeText(element.textContent);
+    return tokens.length && tokens.every(token => text.includes(token));
+  });
+  if (!match) {
+    host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  match.classList.add('global-search-highlight');
+  match.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  window.setTimeout(() => match.classList.remove('global-search-highlight'), 5000);
+}
+async function openGlobalSearchResult(button) {
+  const view = button.dataset.searchView;
+  const section = button.dataset.searchSection;
+  const query = globalSearchInput.value.trim();
+  closeGlobalSearchResults();
+  if (view === 'test' && button.dataset.searchTest) {
+    openTest(button.dataset.searchTest);
+  } else if (view === 'guide' && section) {
+    selectedGuideSection = section;
+    guideSubmenuOpen = true;
+    if (window.history.state?.view !== 'guide') navigateTo('guide');
+    else {
+      viewContent.innerHTML = renderGuideView();
+      wireGuideContentEvents();
+      renderGuideSubmenu();
+    }
+    if (!guideContentPromise) loadGuideContent();
+    if (guideContentPromise) await guideContentPromise;
+    if (button.dataset.searchTab) {
+      const tab = viewContent.querySelector(`[data-guide-jaf-tab="${CSS.escape(button.dataset.searchTab)}"]`);
+      tab?.click();
+    }
+    highlightGlobalSearchMatch(query);
+  } else if (view === 'mdt-guide' && section) {
+    selectedMdtGuideSection = section;
+    mdtGuideTabsOpen = true;
+    if (window.history.state?.view !== 'mdt-guide') navigateTo('mdt-guide');
+    else {
+      viewContent.innerHTML = renderMdtGuideView();
+      wireMdtGuideEvents();
+    }
+    highlightGlobalSearchMatch(query);
+  } else {
+    document.querySelector(`.sidebar .nav-item[data-view="${CSS.escape(view)}"]`)?.click();
+  }
+  globalSearchInput.value = '';
+  globalSearchInput.blur();
+}
+globalSearchInput.addEventListener('input', () => {
+  clearTimeout(globalSearchTimer);
+  const query = globalSearchInput.value.trim();
+  if (!query) {
+    closeGlobalSearchResults();
+    return;
+  }
+  globalSearchTimer = window.setTimeout(async () => {
+    const revision = ++globalSearchRevision;
+    try {
+      const results = await findGlobalSearchResults(query);
+      if (revision === globalSearchRevision && globalSearchInput.value.trim() === query) renderGlobalSearchResults(results, query);
+    } catch (error) {
+      console.error('Panel search failed:', error);
+      if (revision === globalSearchRevision) renderGlobalSearchResults([], query);
+    }
+  }, 180);
+});
+globalSearchInput.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    closeGlobalSearchResults();
+    return;
+  }
+  if (event.key !== 'Enter') return;
+  const firstResult = globalSearchResults.querySelector('[data-global-search-result]');
+  if (firstResult) {
+    event.preventDefault();
+    openGlobalSearchResult(firstResult);
+  }
+});
+globalSearchResults.addEventListener('click', event => {
+  const button = event.target.closest('[data-global-search-result]');
+  if (button) openGlobalSearchResult(button);
+});
+document.addEventListener('click', event => {
+  if (!event.target.closest('.global-search')) closeGlobalSearchResults();
 });
 const themePickerToggle = document.querySelector('#profile-theme-toggle');
 const themePicker = document.querySelector('#profile-theme-picker');
@@ -4530,7 +4743,7 @@ function closeImageViewer() {
 if (imageViewer) {
   document.addEventListener('click', event => {
     if (!(event.target instanceof Element)) return;
-    const imageLink = event.target.closest('a.test-image-link');
+    const imageLink = event.target.closest('a.test-image-link, a.mdt-guide-image-link');
     if (imageLink) {
       event.preventDefault();
       const innerImage = imageLink.querySelector('img');

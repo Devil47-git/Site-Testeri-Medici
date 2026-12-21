@@ -54,8 +54,8 @@
             <div class="sidebar-theme-footer"><span aria-hidden="true">⌁</span><div><b id="sidebar-theme-title">Sistem medical</b><small id="sidebar-theme-subtitle">v2.0.0 – Eclipse</small></div></div>
         </aside>
         <main class="main-content">
-            <header class="topbar"><button class="mobile-menu">☰</button><button class="sidebar-toggle-btn" id="sidebar-toggle" type="button" title="Ascunde / Afișează bara laterală" aria-label="Ascunde / Afișează bara laterală" aria-pressed="false">◧</button>
-                <label class="theme-search"><span aria-hidden="true">⌕</span><input id="theme-nav-search" type="search" placeholder="Caută în panel..." autocomplete="off"></label>
+            <header class="topbar"><button class="mobile-menu">☰</button><div class="topbar-search-controls"><button class="sidebar-toggle-btn" id="sidebar-toggle" type="button" title="Ascunde / Afișează bara laterală" aria-label="Ascunde / Afișează bara laterală" aria-pressed="false">◧</button>
+                <div class="global-search"><label class="theme-search"><span aria-hidden="true">⌕</span><input id="theme-nav-search" type="search" placeholder="Caută în panel..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="global-search-results" aria-expanded="false"></label><div class="global-search-results" id="global-search-results" role="listbox" aria-label="Rezultatele căutării" hidden></div></div></div>
                 <div class="crumb"><span class="site-tester-brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><path class="brand-shield" d="M20 3.5 33 8v10.5c0 8.2-5.5 14.1-13 18-7.5-3.9-13-9.8-13-18V8l13-4.5Z"/><path class="brand-pulse" d="M9.5 21h6l2.5-5 4 10 3-6h5.5"/></svg></span><b id="section-label">Panel Medici</b> <span>&gt;</span> <b id="page-label">Profilul tău</b></div>
                 <div class="topbar-title" aria-hidden="true">Panel Medici</div>
                 <div class="top-actions"><span class="top-status" aria-hidden="true"><i></i>Online</span><button class="outline profile-logout-button" id="logout-button" type="button"><span aria-hidden="true">&#9211;</span> Deconectare</button></div>
@@ -76,7 +76,7 @@
                         <span class="profile-theme-status" id="profile-theme-status" role="status" aria-live="polite"></span>
                         <p class="eyebrow profile-datetime"><span id="today-label"></span><time id="local-time" aria-label="Ora României"></time></p>
                         <div class="profile-identity"><div id="profile-avatar"></div><div><h1 id="profile-name">Profilul tău</h1></div></div>
-<dl class="profile-details"><div><dt>CALLSIGN</dt><dd id="profile-callsign">—</dd></div><div><dt>NUME</dt><dd id="profile-member-name">—</dd></div><div><dt>GRAD</dt><dd id="profile-member-rank">—</dd></div></dl>
+<dl class="profile-details"><div><dt>ID</dt><dd id="profile-member-id">—</dd></div><div><dt>CALLSIGN</dt><dd id="profile-callsign">—</dd></div><div><dt>NUME</dt><dd id="profile-member-name">—</dd></div><div><dt>GRAD</dt><dd id="profile-member-rank">—</dd></div></dl>
                     </section>
                     <section class="panel profile-certifications">
                         <div class="panel-head"><div><h2>Funcții tester</h2><p class="muted">Certificările și testele alocate contului tău</p></div></div>

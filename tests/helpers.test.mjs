@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { accessFor, automaticCoreTestsForMember, callsignNumber as accessCallsignNumber, canManageAttendance, candidateForCallsign, catalog as accessCatalog, coreTests, effectiveTestsForMember, functionsForMember, isLeadership, normalizeTests, testsForFunctions } from '../lib/access/shared.js';
@@ -107,6 +107,29 @@ test('guide loads through the authenticated API with local media and an authoriz
   const demoServer = readFileSync(join(here, '..', 'tests', 'dev-server.mjs'), 'utf8');
   assert.match(demoServer, /url\.pathname === '\/api\/guide'/);
   assert.match(demoServer, /import\('\.\.\/api\/guide\.js'\)/);
+});
+
+test('MDT guide screenshots are bundled, contextual, responsive, and open in the image viewer', () => {
+  const screenshots = {
+    'acces-mdt': 'chat.png',
+    dashboard: 'dashboard.png',
+    dispecerat: 'dispecer.png',
+    'harta-live': 'harta.png',
+    cautare: 'cautare.png',
+    'fise-interventie': 'fise.png',
+    certificate: 'certificate.png',
+    'personal-pontaj': 'personal.png',
+  };
+
+  for (const [section, file] of Object.entries(screenshots)) {
+    assert.ok(mdtGuideSource.includes(`mdtScreenshot('${file}'`), `${file} is included in the guide`);
+    assert.ok(statSync(join(here, '..', 'assets', 'mdt-guide', file)).size > 0, `${file} is bundled`);
+    assert.ok(mdtGuideSource.includes(`'${section}':`) || mdtGuideSource.includes(`${section}:`), `${section} is a guide section`);
+  }
+
+  assert.match(mdtGuideSource, /class="mdt-guide-image-link"/);
+  assert.match(source, /a\.test-image-link, a\.mdt-guide-image-link/);
+  assert.match(styleSource, /\.mdt-guide-figure img\{[^}]*width:100%[^}]*max-height:70vh/);
 });
 
 test('radio code tables fit the existing site layout without hiding their code columns', () => {
@@ -220,6 +243,13 @@ test('tester table uses each member Discord avatar and shared fixed column width
   assert.match(source, /renderTestersView[\s\S]*testerTableHtml\(group\.members\)/);
   assert.equal(avatarUrlForMember({ discordId: 'self', avatar: '' }, { discordId: 'self', avatar: 'https://cdn.discordapp.com/avatars/self/latest.png' }), 'https://cdn.discordapp.com/avatars/self/latest.png');
   assert.equal(avatarUrlForMember({ discordId: 'other', avatar: 'https://cdn.discordapp.com/avatars/other/saved.png' }, { discordId: 'self', avatar: 'https://cdn.discordapp.com/avatars/self/latest.png' }), 'https://cdn.discordapp.com/avatars/other/saved.png');
+});
+
+test('own and other profiles display the department ID from column B', () => {
+  assert.match(directorySource, /id: String\(row\[1\] \|\| ''\)\.trim\(\)/);
+  assert.match(indexSource, /id="profile-member-id"/);
+  assert.match(source, /profile-member-id'\)\.textContent = String\(directoryMember\?\.id \|\| currentUser\.id \|\| '—'\)/);
+  assert.match(source, /<dt>ID<\/dt><dd>\$\{escapeHtml\(member\.id \|\| '—'\)\}<\/dd>/);
 });
 
 test('leadership keeps the single general badge even with a specialisation rank', () => {
@@ -1156,7 +1186,7 @@ test('reset clears active counts without erasing lifetime tester counts', () => 
   assert.match(resetHandler, /values\.clear\([\s\S]*!A2:I/);
   assert.match(resetHandler, /setTestCountResetAt\(sheets, resetAt\)/);
   assert.doesNotMatch(resetHandler, /lifetimeTitle|TEST_LIFETIME/);
-  assert.match(testResultsSource, /lifetimeTestCounts\(currentLifetimeRows, resetAt\)/);
+  assert.match(testResultsSource, /lifetimeTestCounts\(currentLifetimeRows, resetAt, assignmentStarts\)/);
   assert.match(testResultsSource, /withMedicalCertificateCounts\(\[\.\.\.counts\.values\(\)\], certificateRows, resetAt\)/);
   assert.match(testResultsSource, /processedCounts: visibleProcessedCounts/);
   const devServerSource = readFileSync(join(here, '..', 'tests', 'dev-server.mjs'), 'utf8');

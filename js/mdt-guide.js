@@ -10,8 +10,17 @@
     ['certificate', '7. Certificate & Port-Armă', 'Filtre, examinări, aviz port-armă și test psihologic.'],
     ['consult-farmacie', '8. Consult & Stresocalmin', 'Stetoscop, doze medicamente, gips și notă medicală.'],
     ['personal-pontaj', '9. Personal, Pontaj & Conducere', 'Norma minimă zilnică, atribuții administrative și cooldown.'],
-    ['explicatii-foto', '📸 Explicații Foto', 'Capturi explicative din noul sistem MDT al medicilor.']
+    ['explicatii-foto', '📸 Explicații Foto', 'Capturile sunt integrate în secțiunile relevante ale ghidului.']
   ];
+
+  const mdtScreenshot = (file, alt, caption) => `
+    <figure class="mdt-guide-figure">
+      <a class="mdt-guide-image-link" href="/assets/mdt-guide/${file}" aria-label="Mărește captura: ${alt}">
+        <img src="/assets/mdt-guide/${file}" alt="${alt}" loading="lazy" decoding="async">
+      </a>
+      <figcaption>${caption}</figcaption>
+    </figure>
+  `;
 
   const SECTION_BODY = {
     introducere: `
@@ -51,6 +60,7 @@
         <article class="mdt-card mdt-card-wide">
           <h3><span class="mdt-badge">COMUNICARE</span> Chat intern</h3>
           <p>Comanda <code>/m</code> a fost eliminată. Chatul medicilor este acum integrat direct în MDT și mesajele apar și în chatul din joc, împreună cu numele canalului.</p>
+          ${mdtScreenshot('chat.png', 'Captură MDT cu chatul spitalului, canalele și lista membrilor.', 'Chat: selectarea canalelor, mesajelor și listei membrilor.')}
         </article>
       </div>
     `,
@@ -87,6 +97,7 @@
           </ul>
         </article>
       </div>
+      ${mdtScreenshot('dashboard.png', 'Captură MDT cu dashboardul, activitatea, harta, apelurile și acțiunile rapide.', 'Dashboard: overview, activitate, hartă live, apeluri și acțiuni rapide.')}
     `,
     dispecerat: `
       <p class="mdt-lead">Secțiunea <strong>Dispecer</strong> gestionează apelurile la 112 și formarea echipajelor medicale.</p>
@@ -119,6 +130,7 @@
           <p>Este interzis refuzul alocării unui apel fără un motiv bine întemeiat. Dacă echipa are mai mult de doi membri și unul dintre ei trebuie să susțină o admitere, acesta părăsește echipa până la finalizarea probei și își setează statusul <strong>Ocupat</strong>. Dacă nu aveți cu cine forma un echipaj, sunteți <strong>OBLIGAȚI</strong> să formați unul chiar și singuri (rămâne obligatoriu <strong>Grup singur</strong>). Gradul <strong>600</strong> nu creează grup și rămâne la spital fără grup.</p>
         </div>
       </div>
+      ${mdtScreenshot('dispecer.png', 'Captură MDT cu formarea echipajului și gestionarea apelurilor 112.', 'Dispecerat: formarea echipajelor, apeluri și legătura dintre apel și fișă.')}
     `,
     'harta-live': `
       <p class="mdt-lead">Din meniul <strong>Harta</strong> poți urmări în timp real poziția resurselor medicale:</p>
@@ -136,6 +148,7 @@
           <p>Indică pozițiile pentru <strong>Echipaj</strong>, <strong>Apel</strong> și <strong>Spital</strong>.</p>
         </article>
       </div>
+      ${mdtScreenshot('harta.png', 'Captură MDT cu harta live, echipajele și apelurile active.', 'Hartă Live: filtrele și pozițiile echipajelor, apelurilor și spitalului.')}
     `,
     cautare: `
       <p class="mdt-lead">Poți căuta rapid folosind fie <strong>bara de sus</strong>, fie secțiunea <strong>Căutare</strong> din meniul lateral.</p>
@@ -164,6 +177,7 @@
           <p>Alergiile, afecțiunile, tratamentul, contactele de urgență, notele medicale, cazierele active, fișele de intervenție, facturile și certificatele emise.</p>
         </div>
       </div>
+      ${mdtScreenshot('cautare.png', 'Captură MDT cu căutarea pacienților și sintaxele rapide.', 'Căutare: prefixe pentru pacienți, numere de înregistrare, fișe, certificate și note.')}
     `,
     'fise-interventie': `
       <p class="mdt-lead">Fișele se întocmesc pentru trei tipuri de activitate: <span class="mdt-badge">TEREN</span> <span class="mdt-badge">CONSULTAȚIE</span> <span class="mdt-badge">CONTROL</span></p>
@@ -208,6 +222,7 @@
           </div>
         </div>
       </div>
+      ${mdtScreenshot('fise.png', 'Captură MDT cu formularul de fișă de intervenție și catalogul de tratamente.', 'Fișe de intervenție: completarea datelor, selectarea tratamentelor și trimiterea fișei.')}
     `,
     certificate: `
       <div class="mdt-card-grid">
@@ -229,6 +244,7 @@
           </ul>
         </article>
       </div>
+      ${mdtScreenshot('certificate.png', 'Captură MDT cu filtrele și lista certificatelor medicale.', 'Certificate: filtrele pentru valabile, programări, respinse și expirate.')}
     `,
     'consult-farmacie': `
       <div class="mdt-card-grid">
@@ -288,32 +304,25 @@
           </ul>
         </article>
       </div>
+      ${mdtScreenshot('personal.png', 'Captură MDT cu pontajul și personalul medical.', 'Personal: pontaj, echipe, grade și informații despre membrii spitalului.')}
     `,
     'explicatii-foto': `
       <div class="mdt-callout mdt-callout-info">
         <span class="mdt-callout-ico" aria-hidden="true">📸</span>
         <div>
-          <strong>Explicații vizuale ale interfeței MDT</strong>
-          <p>Această secțiune este dedicată capturilor care explică utilizarea MDT-ului: Dashboard, Dispecerat, Hartă Live, Căutare, Fișe de Intervenție și Certificate. Conducerea poate folosi butonul <strong>Editează secțiunea</strong> pentru a actualiza explicațiile și pentru a adăuga imaginile direct aici.</p>
+          <strong>Capturile sunt integrate în secțiunile relevante</strong>
+          <p>Deschide o secțiune pentru a vedea captura și explicațiile aferente. Apasă pe orice imagine pentru a o mări.</p>
         </div>
       </div>
-      <div class="mdt-card-grid">
-        <article class="mdt-card">
-          <h3>🖥️ 1. Dashboard &amp; Acțiuni Rapide</h3>
-          <p>Afișează notificările din colțul dreapta-sus, statisticile din ultima săptămână, chatul integrat și butoanele rapide (Fișă nouă, Certificat, Personal, Cod 5 / Cod 78).</p>
-        </article>
-        <article class="mdt-card">
-          <h3>🚑 2. Dispecerat &amp; Formare Echipaje</h3>
-          <p>Zona de creare a echipajului (<code>+ ECHIPAJ NOU</code>), alocare apeluri 112 (<code>Y</code> / <code>N</code>) și legarea directă a fișei de apel prin butonul <strong>Creează Fișă</strong>.</p>
-        </article>
-        <article class="mdt-card">
-          <h3>🗺 3. Harta Live &amp; Căutare Rapidă</h3>
-          <p>Vizualizarea în timp real a echipajelor, apelurilor active și spitalului, alături de bara de căutare cu prefixe (<code>@NUME</code>, <code>NR:</code>, <code>F:</code>, <code>C:</code>, <code>N:</code>).</p>
-        </article>
-        <article class="mdt-card">
-          <h3>📋 4. Fișe, Certificate &amp; Note Medicale</h3>
-          <p>Completarea fișelor (Teren / Consultație / Control), emiterea avizului port-armă (valabil 30 de zile) și înregistrarea administrării de <strong>Stresocalmin</strong> ca Notă Medicală.</p>
-        </article>
+      <div class="mdt-toc-grid">
+        <button type="button" class="mdt-toc-card" data-mdt-section="acces-mdt"><strong>Chat</strong><span>Canale, mesaje și lista membrilor.</span></button>
+        <button type="button" class="mdt-toc-card" data-mdt-section="dashboard"><strong>Dashboard</strong><span>Overview, activitate și acțiuni rapide.</span></button>
+        <button type="button" class="mdt-toc-card" data-mdt-section="dispecerat"><strong>Dispecerat</strong><span>Echipaje și apeluri 112.</span></button>
+        <button type="button" class="mdt-toc-card" data-mdt-section="harta-live"><strong>Hartă Live</strong><span>Poziția resurselor și filtrele hărții.</span></button>
+        <button type="button" class="mdt-toc-card" data-mdt-section="cautare"><strong>Căutare</strong><span>Prefixe și căutare rapidă în MDT.</span></button>
+        <button type="button" class="mdt-toc-card" data-mdt-section="fise-interventie"><strong>Fișe</strong><span>Completarea unei fișe de intervenție.</span></button>
+        <button type="button" class="mdt-toc-card" data-mdt-section="certificate"><strong>Certificate</strong><span>Filtre și programări.</span></button>
+        <button type="button" class="mdt-toc-card" data-mdt-section="personal-pontaj"><strong>Personal</strong><span>Pontaj și evidența personalului.</span></button>
       </div>
     `
   };

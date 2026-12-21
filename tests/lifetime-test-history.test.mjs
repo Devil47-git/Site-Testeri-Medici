@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   LEGACY_IMPORT_EVENT_ID,
   LIFETIME_HISTORY_HEADER,
+  assignmentStartDatesFromGrantRows,
   isOnOrAfterTestCountReset,
   lifetimeRowsForCurrentMembers,
   lifetimeRowFromHistory,
@@ -57,6 +58,28 @@ test('lifetime counts reset to zero before the saved reset timestamp', () => {
   assert.equal(isOnOrAfterTestCountReset('2026-11-30T18:00:01.000Z', resetAt), true);
   assert.deepEqual(lifetimeTestCounts(rows, resetAt).map(({ count }) => count), [1]);
   assert.deepEqual(lifetimeTestCounts(rows, '2026-11-30T18:01:00.000Z'), []);
+});
+
+test('tester counts start at their recorded test assignment date when available', () => {
+  const startsAt = assignmentStartDatesFromGrantRows([
+    ['discordId', 'callsign', 'grantedTests', 'updatedAt'],
+    ['tester-1', '105', 'Test ALS|Test SMULS', '2026-10-03T00:00:00.000Z']
+  ]);
+  const rows = [
+    LIFETIME_HISTORY_HEADER,
+    ['old-als', 'tester-1', '105', 'Test ALS', 'Admis', '2026-10-02T23:59:00.000Z', '', '', 'sent'],
+    ['new-als', 'tester-1', '105', 'Test ALS', 'Admis', '2026-10-03T00:00:00.000Z', '', '', 'sent'],
+    ['old-moto', 'tester-1', '105', 'Test MOTO', 'Admis', '2026-10-02T23:59:00.000Z', '', '', 'sent']
+  ];
+  assert.deepEqual([...startsAt], [
+    ['tester-1\u0000Test ALS', '2026-10-03T00:00:00.000Z'],
+    ['tester-1\u0000Test SMULS', '2026-10-03T00:00:00.000Z']
+  ]);
+  assert.deepEqual(lifetimeTestCounts(rows, '', startsAt), [
+    { discordId: 'tester-1', callsign: '105', testName: 'Test ALS', count: 1, startedAt: '2026-10-03T00:00:00.000Z' },
+    { discordId: 'tester-1', callsign: '105', testName: 'Test MOTO', count: 1 },
+    { discordId: 'tester-1', callsign: '', testName: 'Test SMULS', count: 0, startedAt: '2026-10-03T00:00:00.000Z' }
+  ]);
 });
 
 test('lifetime imports map historical results to active members and ignore departed or ambiguous callsigns', () => {

@@ -9,7 +9,7 @@ import { cooldownIsActive, failedTestCooldownExpiry, parseCooldownS } from '../.
 import { SupabaseKV } from '../../lib/storage/supabase-kv.js';
 import { functionsForDepartmentRow, readFunctionOverrides } from '../../lib/access/function-overrides.js';
 import { addBonusEntries, BONUS_TEST_NAMES, clearBonusEntries, importLegacyBonusEntries, listBonusEntries } from '../../lib/access/bonus-store.js';
-import { LIFETIME_HISTORY_HEADER, isOnOrAfterTestCountReset, lifetimeRowForNewResult, lifetimeRowsForCurrentMembers, lifetimeRowsToAppend, lifetimeTestCounts, specialtyResultWasDelivered } from '../../lib/access/lifetime-test-history.js';
+import { LIFETIME_HISTORY_HEADER, assignmentStartDatesFromGrantRows, isOnOrAfterTestCountReset, lifetimeRowForNewResult, lifetimeRowsForCurrentMembers, lifetimeRowsToAppend, lifetimeTestCounts, specialtyResultWasDelivered } from '../../lib/access/lifetime-test-history.js';
 import { createServiceAccountSheetsClient } from '../../lib/google-sheets.js';
 
 const SHEET_ID = process.env.GOOGLE_SHEETS_ID || process.env.GOOGLE_SHEET_ID || '1uaXnzKcNeOOXrQB2TU2aGrq9ZTie4AeFlAUX_FhH06M';
@@ -937,10 +937,11 @@ export default async function handler(req, res) {
       counts.set(key, count);
     }
     const certificateRows = await ensureMedicalCertificatesSheet(sheets);
+    const assignmentStarts = assignmentStartDatesFromGrantRows(await readGrantRows(sheets));
     const canViewAllCounts = canResetTestCounts(member);
     const allCounts = withMedicalCertificateCounts([...counts.values()], certificateRows, resetAt)
       .filter(item => currentMemberIds.has(item.discordId));
-    const allProcessedCounts = withMedicalCertificateCounts(lifetimeTestCounts(currentLifetimeRows, resetAt), certificateRows, resetAt)
+    const allProcessedCounts = withMedicalCertificateCounts(lifetimeTestCounts(currentLifetimeRows, resetAt, assignmentStarts), certificateRows, resetAt, assignmentStarts)
       .filter(item => currentMemberIds.has(item.discordId));
     const visibleCounts = canViewAllCounts ? allCounts : allCounts.filter(item => item.discordId === discordId);
     const visibleProcessedCounts = canViewAllCounts
@@ -969,22 +970,30 @@ export function medicalCertificateNumberForRow(rowNumber, existingRows = [MEDICA
   return number <= MEDICAL_CERTIFICATE_MAX_NUMBER ? number : null;
 }
 
-export function withMedicalCertificateCounts(testCounts, certificateRows, resetAt = '') {
+export function withMedicalCertificateCounts(testCounts, certificateRows, resetAt = '', assignmentStarts = new Map()) {
   const certificateCounts = new Map();
   const seenNumbers = new Set();
   for (const row of (certificateRows || []).slice(1)) {
     const number = String(row?.[0] || '').trim();
     const discordId = String(row?.[1] || '').trim();
-    if (!/^\d+$/.test(number) || !discordId || seenNumbers.has(number) || !isOnOrAfterTestCountReset(row?.[10], resetAt)) continue;
+    const startedAt = assignmentStarts.get(`${discordId}\u0000Adeverință medicală`) || '';
+    if (!/^\d+$/.test(number) || !discordId || seenNumbers.has(number) || !isOnOrAfterTestCountReset(row?.[10], resetAt) || (startedAt && !isOnOrAfterTestCountReset(row?.[10], startedAt))) continue;
     seenNumbers.add(number);
     const count = certificateCounts.get(discordId) || {
       discordId,
       callsign: '',
       testName: 'Adeverință medicală',
-      count: 0
+      count: 0,
+      ...(startedAt ? { startedAt } : {})
     };
     count.count += 1;
     certificateCounts.set(discordId, count);
+  }
+  for (const [key, startedAt] of assignmentStarts) {
+    const [discordId, testName] = key.split('\u0000');
+    if (testName === 'Adeverință medicală' && !certificateCounts.has(discordId)) {
+      certificateCounts.set(discordId, { discordId, callsign: '', testName, count: 0, startedAt });
+    }
   }
   return [
     ...(testCounts || []).filter(item => item.testName !== 'Adeverință medicală'),
