@@ -532,6 +532,8 @@ test('reports tab generates a coherent medical report and supports OCR', () => {
 
 test('reports and hospital guide scroll with the page instead of inside nested panes', () => {
   assert.match(styleSource, /\.guide-official-content\{max-height:none;overflow:visible\}/);
+  assert.ok(styleSource.includes('.guide-official-content{max-width:1200px;max-height:none;min-height:0;'));
+  assert.ok(styleSource.includes('.guide-official-content{max-height:none;min-height:0;padding:18px 16px}'));
   assert.match(styleSource, /\.puls-reports-frame\{[^}]*height:760px/);
   assert.match(source, /const observer = new ResizeObserver\(syncHeight\)/);
   assert.match(reportsAppSource, /min-height:100vh;min-height:100dvh/);

@@ -1706,7 +1706,7 @@ body.christmas-theme .christmas-snowfall{visibility:visible;opacity:1}
 .guide-empty-state>div{max-width:530px}
 .guide-empty-state p{margin:0 0 12px;color:#69758a;line-height:1.65}
 .guide-empty-icon{display:grid;width:55px;height:55px;place-items:center;border:1px solid #dce4f2;border-radius:18px;background:#f1f4ff;font-size:25px}
-.guide-official-content{max-width:1200px;max-height:calc(100vh - 290px);min-height:360px;margin:0 auto;padding:clamp(18px,3vw,34px);border:1px solid #dce4ef;border-radius:16px;background:linear-gradient(145deg,#fff,#fbfcff 70%,#f6f9ff);color:#27354a;box-shadow:0 10px 28px rgba(31,54,94,.075);scrollbar-color:#aab9cf transparent;scrollbar-width:thin}
+.guide-official-content{max-width:1200px;max-height:none;min-height:0;margin:0 auto;padding:clamp(18px,3vw,34px);border:1px solid #dce4ef;border-radius:16px;background:linear-gradient(145deg,#fff,#fbfcff 70%,#f6f9ff);color:#27354a;box-shadow:0 10px 28px rgba(31,54,94,.075)}
 .guide-official-content::-webkit-scrollbar{width:9px;height:9px}
 .guide-official-content::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:999px;background:#aab9cf;background-clip:padding-box}
 .guide-official-content h1,.guide-official-content h2,.guide-official-content h3,.guide-official-content h4{color:#334f88!important;font-family:'Space Grotesk',sans-serif}
@@ -1770,7 +1770,7 @@ body.christmas-theme .christmas-snowfall{visibility:visible;opacity:1}
 .guide-theme-christmas .guide-official-content [style*="background"]{background:var(--surface-alt,#17281f)!important;border-color:var(--surface-border,#2b4939)!important;box-shadow:none!important;color:var(--surface-text,#d4e4d3)!important}
 body:not(.dark-mode):not(.eclipse-theme):not(.christmas-theme) .guide-theme-standard .guide-official-content [style*="background"]{background:#f3f6fb!important;border-color:#e1e7f0!important;color:#3d4b60!important}
 body:not(.dark-mode):not(.eclipse-theme):not(.christmas-theme) .guide-theme-standard .guide-official-content [style*="color"]{color:#3d4b60!important}
-@media(max-width:760px){.guide-panel{padding:17px}.guide-panel>.panel-head{align-items:flex-start}.guide-official-content{max-height:calc(100vh - 340px);min-height:300px;padding:18px 16px}.guide-editor-toolbar{justify-content:flex-start}.guide-editor-status{text-align:left}}
+@media(max-width:760px){.guide-panel{padding:17px}.guide-panel>.panel-head{align-items:flex-start}.guide-official-content{max-height:none;min-height:0;padding:18px 16px}.guide-editor-toolbar{justify-content:flex-start}.guide-editor-status{text-align:left}}
 @media(prefers-reduced-motion:no-preference){body.christmas-theme .guide-theme-christmas::after{position:absolute;top:14px;right:18px;color:rgba(231,199,121,.7);font-size:15px;letter-spacing:8px;pointer-events:none;content:"✦ ❄ ✦"}}
 
 .report-panel{max-width:none}
