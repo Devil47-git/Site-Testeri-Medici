@@ -12,7 +12,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261130f">
+    <link rel="stylesheet" href="style.css?v=20261221a">
     <script defer src="/js/speed-insights.js"></script>
 </head>
 
@@ -47,6 +47,8 @@
                 <button class="nav-item" id="advent-calendar-nav" data-view="advent-calendar" type="button" hidden><span class="nav-ico">🎄</span> Advent Calendar</button>
                 <button class="nav-item" id="guide-nav" data-view="guide" type="button" hidden><span class="nav-ico">📖</span> Ghid Spital <span class="nav-chevron" aria-hidden="true">⌄</span></button>
                 <div class="nav-submenu" id="guide-submenu" hidden></div>
+                <button class="nav-item" id="mdt-guide-nav" data-view="mdt-guide" type="button" hidden><span class="nav-ico">💻</span> Ghid MDT <span class="nav-chevron" aria-hidden="true">⌄</span></button>
+                <div class="nav-submenu" id="mdt-guide-submenu" hidden></div>
                 <button class="nav-item" id="reports-nav" data-view="reports" type="button" hidden><span class="nav-ico">🩺</span> Rapoarte</button>
             </nav>
             <div class="christmas-medic-mascot"><img src="/assets/christmas-medic-mascot.svg" alt="Spiriduș medical verde, îmbrăcat în roșu, cu trusă medicală"></div>
@@ -93,7 +95,7 @@
                         <button class="admin-action admin-action-reset" id="admin-remove-tester" type="button"><span aria-hidden="true">＋</span> Scoatere Tester</button>
                         <button class="admin-action admin-action-reset-counts" id="admin-reset-tests" type="button"><span aria-hidden="true">↻</span> Resetare Teste</button>
                         <button class="admin-action admin-action-settings" id="admin-settings" type="button"><span aria-hidden="true">⚙</span> Setări</button>
-                        <button class="admin-action admin-action-bugfix" id="admin-bugfix" type="button"><span aria-hidden="true">🛠</span> BUG FIXER</button>
+                        <button class="admin-action admin-action-bugfix" id="admin-bugfix" type="button"><span aria-hidden="true">🛡</span> SITE OVERWATCH</button>
                     </div>
                     <p class="admin-reset-status muted" id="admin-reset-status" role="status" aria-live="polite"></p>
                 </section>
@@ -159,7 +161,8 @@
     </div>
     <div class="christmas-snowfall" id="christmas-snowfall" aria-hidden="true"></div>
     <script src="js/storage.js?v=20261005a"></script>
-    <script src="script.js?v=20261210a"></script>
+    <script src="js/mdt-guide.js?v=20261221a"></script>
+    <script src="script.js?v=20261221a"></script>
 </body>
 
 </html>

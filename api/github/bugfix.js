@@ -98,7 +98,7 @@ async function postAutomaticResolvedCommit(draft) {
   const response = await fetch(webhook, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username: 'BUG FIXER', embeds: [embed] })
+    body: JSON.stringify({ username: 'SITE OVERWATCH', embeds: [embed] })
   });
   if (!response.ok) throw new Error(`Discord webhook failed (${response.status})`);
 }
@@ -243,22 +243,22 @@ export default async function handler(req, res) {
 
     const requesterCallsign = String(requester[2] || '').replace(/\D/g, '').padStart(3, '0');
     if (!['001', '002', '004'].includes(requesterCallsign)) {
-      return json(res, 403, { error: 'Only callsigns 001, 002 and 004 can approve or reject Bug Fixer messages' });
+      return json(res, 403, { error: 'Only callsigns 001, 002 and 004 can approve or reject Site Overwatch messages' });
     }
     const draftId = String(body.draftId || '').trim();
     const drafts = await readDrafts();
     const draft = drafts.find(item => item.id === draftId);
-    if (!draft) return json(res, 404, { error: 'Bug Fixer draft not found' });
+    if (!draft) return json(res, 404, { error: 'Site Overwatch draft not found' });
     if (action === 'reject') {
       await markDraftHandled(draft);
       await writeDrafts(drafts.filter(item => item.id !== draftId));
       return json(res, 200, { success: true });
     }
-    if (action !== 'approve') return json(res, 400, { error: 'Invalid Bug Fixer action' });
+    if (action !== 'approve') return json(res, 400, { error: 'Invalid Site Overwatch action' });
 
     const title = String(body.title || draft.title || '').trim().slice(0, 120);
     const details = String(body.details || draft.details || '').trim().slice(0, 1000);
-    if (!title) return json(res, 400, { error: 'Bug Fixer title is required' });
+    if (!title) return json(res, 400, { error: 'Site Overwatch title is required' });
     const webhook = webhookUrl();
     if (!webhook) return json(res, 503, { error: 'DISCORD_HOSPITAL_CHAT_WEBHOOK is missing or invalid' });
 
@@ -267,14 +267,14 @@ export default async function handler(req, res) {
     const response = await fetch(webhook, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: 'BUG FIXER', embeds: [embed] })
+      body: JSON.stringify({ username: 'SITE OVERWATCH', embeds: [embed] })
     });
     if (!response.ok) throw new Error(`Discord webhook failed (${response.status})`);
     await markDraftHandled(draft);
     await writeDrafts(drafts.filter(item => item.id !== draftId));
     return json(res, 200, { success: true });
   } catch (error) {
-    console.error('Bug Fixer handler failed:', error);
-    return json(res, 500, { error: error.message || 'Bug Fixer request failed' });
+    console.error('Site Overwatch handler failed:', error);
+    return json(res, 500, { error: error.message || 'Site Overwatch request failed' });
   }
 }

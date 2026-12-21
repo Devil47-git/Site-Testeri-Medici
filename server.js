@@ -372,6 +372,22 @@ async function route(req, res) {
   let url;
   try { url = new URL(req.url, `http://${req.headers.host || 'localhost'}`); }
   catch { return json(res, 400, { error: 'Invalid request URL' }); }
+  if (url.pathname === '/assets/puls-1.5.4.html') {
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Content-Security-Policy', [
+      "default-src 'self' data: blob:",
+      "script-src 'self' 'unsafe-inline' blob: 'wasm-unsafe-eval'",
+      "worker-src 'self' blob:",
+      "style-src 'self' 'unsafe-inline'",
+      "font-src 'self' data:",
+      "img-src 'self' data: blob:",
+      "connect-src 'self' data: blob:",
+      "frame-ancestors 'self'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "object-src 'none'"
+    ].join('; '));
+  }
   if (url.pathname === '/api/auth/logout') {
     if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
     const site = req.headers['sec-fetch-site'];

@@ -486,17 +486,14 @@ test('reports tab generates a coherent medical report and supports OCR', () => {
   assert.match(text, /dezinfectat și pansat zona afectată/);
   assert.doesNotMatch(text, /A fost apreciat|a aplicat|2\.01|2\.02|DIAGNOSTICURI|INTERVENȚII MEDICALE|EVOLUȚIE ȘI CONCLUZIE|RAPORT MEDICAL/);
   assert.match(indexSource, /data-view="reports"/);
+  assert.match(indexSource, /data-view="mdt-guide"/);
+  assert.match(indexSource, /SITE OVERWATCH/);
   assert.match(source, /function renderReportsView\(\)/);
   assert.match(source, /function wireReportsEvents\(\)/);
-  assert.match(source, /readIdentityCard\(file\)/);
-  assert.match(source, /candidateImageFieldHtml\('report-document', 'Fotografie buletin'\)/);
-  assert.match(source, /id === 'report-document'/);
-  assert.match(source, /<button type="button" class="candidate-file-select"[^>]*>Choose File<\/button>/);
-  assert.match(source, /<span class="candidate-file-name"[^>]*>No file chosen<\/span>/);
-  assert.match(source, /<span id="\$\{id\}-status">Așteaptă fotografia<\/span>/);
-  assert.match(source, /Spital Sandy Shore/);
-  assert.match(source, /Spital Paleto/);
-  assert.match(source, /Spital Roxwood/);
+  assert.match(source, /puls-report-panel/);
+  assert.match(source, /src="\/assets\/puls-1\.5\.4\.html"/);
+  assert.match(source, /function renderMdtGuideView\(\)/);
+  assert.match(source, /SITE OVERWATCH/);
 });
 
 test('normalizeCallsign pads to three digits', () => {

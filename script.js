@@ -60,6 +60,7 @@ let testRunCounts = {};
 let processedTestCounts = {};
 let selectedBonusPeriodIndex = null;
 let selectedGuideSection = 'introducere';
+let selectedMdtGuideSection = 'introducere';
 let guideContent = {};
 let guideContentPromise = null;
 let guideSections = [];
@@ -116,6 +117,10 @@ function refreshCurrentView() {
     return;
   }
   if (active === 'guide' && !canViewGuide(currentUser)) {
+    navigateTo('overview', { push: false });
+    return;
+  }
+  if (active === 'mdt-guide' && !canViewGuide(currentUser)) {
     navigateTo('overview', { push: false });
     return;
   }
@@ -701,6 +706,9 @@ function renderAvailableTestsSubmenu() {
   const guideNav = document.querySelector('#guide-nav');
   if (guideNav) guideNav.hidden = !canViewGuide(currentUser);
   renderGuideSubmenu();
+  const mdtGuideNav = document.querySelector('#mdt-guide-nav');
+  if (mdtGuideNav) mdtGuideNav.hidden = !canViewGuide(currentUser);
+  renderMdtGuideSubmenu();
   const testersNav = document.querySelector('.nav-item[data-view="testers"]');
   if (testersNav) testersNav.hidden = !canViewTestersRoom(currentUser);
   const cooldownNav = document.querySelector('.nav-item[data-view="cooldowns"]');
@@ -720,6 +728,35 @@ function renderGuideSubmenu() {
   submenu.hidden = window.history.state?.view !== 'guide';
   const sections = guideSections.length ? guideSections : GUIDE_SECTIONS;
   submenu.innerHTML = sections.map(([key, label]) => `<button type="button" class="nav-subitem ${selectedGuideSection === key ? 'active' : ''}" data-guide-section="${key}">${escapeHtml(label)}</button>`).join('');
+}
+function renderMdtGuideSubmenu() {
+  const submenu = document.querySelector('#mdt-guide-submenu');
+  if (!submenu) return;
+  submenu.hidden = window.history.state?.view !== 'mdt-guide';
+  const sections = Array.isArray(window.MDT_GUIDE_SECTIONS) ? window.MDT_GUIDE_SECTIONS : [];
+  submenu.innerHTML = sections.map(([key, label]) => `<button type="button" class="nav-subitem ${selectedMdtGuideSection === key ? 'active' : ''}" data-mdt-section="${key}">${escapeHtml(label)}</button>`).join('');
+}
+function renderMdtGuideView() {
+  if (typeof window.renderMdtGuideContent === 'function') {
+    return window.renderMdtGuideContent(selectedMdtGuideSection);
+  }
+  return '<section class="panel guide-panel mdt-guide-panel"><p class="muted">Ghidul MDT nu a putut fi încărcat.</p></section>';
+}
+function wireMdtGuideEvents() {
+  const panel = viewContent.querySelector('.mdt-guide-panel');
+  if (!panel) return;
+  panel.addEventListener('click', event => {
+    const button = event.target.closest('[data-mdt-section]');
+    if (!button) return;
+    const sections = Array.isArray(window.MDT_GUIDE_SECTIONS) ? window.MDT_GUIDE_SECTIONS : [];
+    const next = button.dataset.mdtSection;
+    if (!sections.some(([key]) => key === next)) return;
+    selectedMdtGuideSection = next;
+    viewContent.innerHTML = renderMdtGuideView();
+    wireMdtGuideEvents();
+    renderMdtGuideSubmenu();
+    viewContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 }
 function renderGuideView() {
   if (!guideContentPromise && !guideLoadError) loadGuideContent();
@@ -1292,7 +1329,7 @@ function renderSettingsView(title) {
   return `<div class="panel view-panel"><h2>${title}</h2><p class="muted">Gestionează preferințele și sesiunea contului tău.</p><div class="settings-list"><p><b>Identitate:</b> ${currentUser?.name || '—'}</p><p><b>Callsign:</b> ${normalizeCallsign(currentUser?.callsign || currentUser?.callSign)}</p><p><b>Nivel acces:</b> ${isLeadershipUser(currentUser) ? 'Conducere' : 'Tester'}</p>${isLeadershipUser(currentUser) ? `<hr><section class="test-editor"><h3>Configurare teste</h3><div class="test-editor-controls"><label>Test<select id="test-editor-select">${catalog.map(test => `<option value="${test}">${displayTestName(test)}</option>`).join('')}</select></label><label>Titlu afișat<input id="test-editor-title" type="text"></label><label>Conținut card<textarea id="test-editor-description" rows="3"></textarea></label><label>Instrucțiuni<textarea id="test-editor-instructions" rows="3"></textarea></label><label>Greșeli permise<input id="test-editor-max-wrong" type="number" min="0" step="1"></label></div><div class="test-editor-question-header"><h4>Întrebări și răspunsuri</h4><button class="outline" id="add-test-question" type="button">＋ Adaugă întrebare</button></div><div id="test-editor-questions" class="test-editor-questions"></div><button class="primary" id="save-test-definition">Salvează testul</button><span id="test-editor-status" class="muted" role="status"></span></section>` : ''}</div></div>`;
 }
 function renderBugFixView() {
-  return `<section class="panel view-panel bugfix-review"><div class="panel-head"><div><p class="eyebrow">PANOU ADMINISTRATIV</p><h2>BUG FIXER — erori rezolvate</h2><p class="muted">Commiturile cu <code>[resolved]</code> / <code>resolved</code> apar automat ca drafturi pentru confirmare (sau adaugă manual). Callsignurile 001, 002 și 004 pot aproba.</p></div><button class="outline" id="bugfix-sync-github" type="button">↻ Sincronizează din GitHub</button></div><form id="bugfix-create-form" class="bugfix-create-form"><label>Titlu<input id="bugfix-create-title" type="text" maxlength="120" required placeholder="Ex.: Fix evidență concedii"></label><label>Detalii<textarea id="bugfix-create-details" rows="3" maxlength="1000" placeholder="Ce s-a reparat și cum se verifică"></textarea></label><button class="primary" type="submit">＋ Adaugă draft rezolvat</button></form><div id="bugfix-drafts"><p class="muted">Se încarcă previzualizările…</p></div><span id="bugfix-status" class="muted" role="status"></span></section>`;
+  return `<section class="panel view-panel bugfix-review"><div class="panel-head"><div><p class="eyebrow">PANOU ADMINISTRATIV</p><h2>SITE OVERWATCH — erori rezolvate</h2><p class="muted">Commiturile cu <code>[resolved]</code> / <code>resolved</code> apar automat ca drafturi pentru confirmare (sau adaugă manual). Callsignurile 001, 002 și 004 pot aproba.</p></div><button class="outline" id="bugfix-sync-github" type="button">↻ Sincronizează din GitHub</button></div><form id="bugfix-create-form" class="bugfix-create-form"><label>Titlu<input id="bugfix-create-title" type="text" maxlength="120" required placeholder="Ex.: Fix evidență concedii"></label><label>Detalii<textarea id="bugfix-create-details" rows="3" maxlength="1000" placeholder="Ce s-a reparat și cum se verifică"></textarea></label><button class="primary" type="submit">＋ Adaugă draft rezolvat</button></form><div id="bugfix-drafts"><p class="muted">Se încarcă previzualizările…</p></div><span id="bugfix-status" class="muted" role="status"></span></section>`;
 }
 function wireBugFixView() {
   const list = document.querySelector('#bugfix-drafts');
@@ -1305,7 +1342,7 @@ function wireBugFixView() {
     try {
       const response = await fetch(`/api/github/bugfix?requesterId=${encodeURIComponent(currentUser.discordId)}${sync ? '&sync=1' : ''}`);
       const payload = await parseApiResponse(response);
-      if (!response.ok) throw new Error(payload.error || 'Previzualizările BUG FIXER nu au putut fi încărcate.');
+      if (!response.ok) throw new Error(payload.error || 'Previzualizările Site Overwatch nu au putut fi încărcate.');
       const drafts = Array.isArray(payload.drafts) ? payload.drafts : [];
       const canApprove = ['001', '002', '004'].includes(normalizeCallsign(currentUser.callsign).replace(/\D/g, '').padStart(3, '0'));
       if (status && payload.imported > 0) status.textContent = `${payload.imported} ${payload.imported === 1 ? 'commit rezolvat preluat' : 'commituri rezolvate preluate'} din GitHub.`;
@@ -1336,7 +1373,7 @@ function wireBugFixView() {
     event.preventDefault();
     const submitButton = form.querySelector('button[type="submit"]');
     submitButton.disabled = true;
-    if (status) status.textContent = 'Se adaugă draftul BUG FIXER…';
+    if (status) status.textContent = 'Se adaugă draftul Site Overwatch…';
     try {
       const response = await fetch('/api/github/bugfix', {
         method: 'POST',
@@ -1349,12 +1386,12 @@ function wireBugFixView() {
         })
       });
       const payload = await parseApiResponse(response);
-      if (!response.ok) throw new Error(payload.error || 'Draftul BUG FIXER nu a putut fi creat.');
+      if (!response.ok) throw new Error(payload.error || 'Draftul Site Overwatch nu a putut fi creat.');
       form.reset();
-      if (status) status.textContent = 'Draftul BUG FIXER a fost adăugat.';
+      if (status) status.textContent = 'Draftul Site Overwatch a fost adăugat.';
       await loadDrafts();
     } catch (error) {
-      if (status) status.textContent = error.message || 'Draftul BUG FIXER nu a putut fi creat.';
+      if (status) status.textContent = error.message || 'Draftul Site Overwatch nu a putut fi creat.';
     } finally {
       submitButton.disabled = false;
     }
@@ -1366,7 +1403,7 @@ function wireBugFixView() {
     if (!card) return;
     const action = button.hasAttribute('data-bugfix-approve') ? 'approve' : 'reject';
     button.disabled = true;
-    if (status) status.textContent = action === 'approve' ? 'Se trimite mesajul BUG FIXER…' : 'Se șterge draftul…';
+    if (status) status.textContent = action === 'approve' ? 'Se trimite mesajul Site Overwatch…' : 'Se șterge draftul…';
     try {
       const response = await fetch('/api/github/bugfix', {
         method: 'POST',
@@ -1380,11 +1417,11 @@ function wireBugFixView() {
         })
       });
       const payload = await parseApiResponse(response);
-      if (!response.ok) throw new Error(payload.error || 'Operațiunea BUG FIXER a eșuat.');
-      if (status) status.textContent = action === 'approve' ? 'Mesajul BUG FIXER a fost trimis.' : 'Draftul a fost șters.';
+      if (!response.ok) throw new Error(payload.error || 'Operațiunea Site Overwatch a eșuat.');
+      if (status) status.textContent = action === 'approve' ? 'Mesajul Site Overwatch a fost trimis.' : 'Draftul a fost șters.';
       await loadDrafts();
     } catch (error) {
-      if (status) status.textContent = error.message || 'Operațiunea BUG FIXER a eșuat.';
+      if (status) status.textContent = error.message || 'Operațiunea Site Overwatch a eșuat.';
       button.disabled = false;
     }
   };
@@ -1990,123 +2027,9 @@ function buildReportText(fields, selectedKeys) {
   return `${opening}\n\n${interventionNarrative}\n\n${conclusion}`;
 }
 function renderReportsView() {
-  const activeCategory = REPORT_CATEGORIES.find(category => category.id === reportActiveCategory) || REPORT_CATEGORIES[0];
-  const categoryTabs = REPORT_CATEGORIES.map(category => {
-    const selected = category.items.filter(item => reportSelections.has(reportOptionKey(category.id, item.code))).length;
-    return `<button type="button" role="tab" class="report-category-tab${category.id === activeCategory.id ? ' is-active' : ''}" data-report-category="${category.id}" aria-selected="${category.id === activeCategory.id}">${escapeHtml(category.label)}${selected ? `<span>${selected}</span>` : ''}</button>`;
-  }).join('');
-  const options = activeCategory.items.map(item => {
-    const selected = reportSelections.has(reportOptionKey(activeCategory.id, item.code));
-    return `<button type="button" class="report-option${selected ? ' is-selected' : ''}" data-report-option="${escapeHtml(reportOptionKey(activeCategory.id, item.code))}" aria-pressed="${selected}"><span>${escapeHtml(item.code)}</span><strong>${escapeHtml(item.label)}</strong>${selected ? '<b aria-hidden="true">✓</b>' : ''}</button>`;
-  }).join('');
-  const hospitalOptions = REPORT_HOSPITALS.map(hospital => `<option value="${escapeHtml(hospital)}"${reportFields.hospital === hospital ? ' selected' : ''}>${escapeHtml(hospital)}</option>`).join('');
-  const text = buildReportText(reportFields, reportSelections);
-  return `<section class="panel report-panel"><div class="panel-head report-heading"><div><p class="eyebrow">RAPORT MEDICAL</p><h2>Rapoarte</h2><p class="muted">Selectează intervențiile, completează datele generale și copiezi raportul generat.</p></div><span class="report-selection-count">${reportSelections.size} selectate</span></div><div class="report-category-tabs" role="tablist" aria-label="Categorii medicale">${categoryTabs}</div><div class="report-category-content"><h3>${escapeHtml(activeCategory.label)}</h3><div class="report-options">${options}</div></div><div class="report-form-grid"><section class="report-details"><h3>Date generale</h3>${candidateImageFieldHtml('report-document', 'Fotografie buletin')}<div class="report-fields"><label><span>Nume</span><input id="report-last-name" data-report-field="lastName" value="${escapeHtml(reportFields.lastName)}" autocomplete="family-name"></label><label><span>Prenume</span><input id="report-first-name" data-report-field="firstName" value="${escapeHtml(reportFields.firstName)}" autocomplete="given-name"></label><label><span>CNP</span><input id="report-cnp" data-report-field="cnp" value="${escapeHtml(reportFields.cnp)}" inputmode="numeric"></label><label><span>Data</span><input id="report-date" data-report-field="date" type="date" value="${escapeHtml(reportFields.date)}"></label><label><span>Ora</span><input id="report-time" data-report-field="time" type="time" value="${escapeHtml(reportFields.time)}"></label><label><span>Zona</span><input id="report-zone" data-report-field="zone" value="${escapeHtml(reportFields.zone)}"></label><label class="report-hospital-field"><span>Spital</span><select id="report-hospital" data-report-field="hospital"><option value="">Alege spitalul</option>${hospitalOptions}</select></label></div></section><section class="report-output"><h3>Raport generat</h3><textarea id="report-generated-text" rows="16" readonly>${escapeHtml(text)}</textarea><div class="report-actions"><button type="button" class="primary" id="report-copy" ${reportSelections.size ? '' : 'disabled'}>Copiază raportul</button><button type="button" class="outline" id="report-reset">Șterge raportul</button><span class="muted" id="report-status" role="status" aria-live="polite"></span></div></section></div></section>`;
+  return `<section class="panel report-panel puls-report-panel"><iframe class="puls-reports-frame" src="/assets/puls-1.5.4.html" title="PULS • Rapoarte EMS" allow="clipboard-write"></iframe></section>`;
 }
-function updateReportGeneratedText() {
-  const output = document.querySelector('#report-generated-text');
-  const copyButton = document.querySelector('#report-copy');
-  if (output) output.value = buildReportText(reportFields, reportSelections);
-  if (copyButton) copyButton.disabled = reportSelections.size === 0;
-}
-function wireReportsEvents() {
-  const panel = viewContent.querySelector('.report-panel');
-  if (!panel) return;
-  panel.querySelectorAll('[data-report-category]').forEach(button => button.addEventListener('click', () => {
-    reportActiveCategory = button.dataset.reportCategory;
-    viewContent.innerHTML = renderReportsView();
-    wireReportsEvents();
-  }));
-  panel.querySelectorAll('[data-report-option]').forEach(button => button.addEventListener('click', () => {
-    const key = button.dataset.reportOption;
-    if (reportSelections.has(key)) reportSelections.delete(key);
-    else reportSelections.add(key);
-    viewContent.innerHTML = renderReportsView();
-    wireReportsEvents();
-  }));
-  panel.addEventListener('input', event => {
-    const field = event.target.dataset.reportField;
-    if (!field) return;
-    reportFields[field] = event.target.value;
-    updateReportGeneratedText();
-  });
-  panel.addEventListener('change', event => {
-    const field = event.target.dataset.reportField;
-    if (!field) return;
-    reportFields[field] = event.target.value;
-    updateReportGeneratedText();
-  });
-  const fileInput = panel.querySelector('#report-document');
-  const fileSelect = panel.querySelector('[data-photo-select="report-document"]');
-  const fileName = panel.querySelector('#report-document-file-name');
-  const pasteTarget = panel.querySelector('[data-paste-for="report-document"]');
-  fileSelect?.addEventListener('click', () => fileInput?.click());
-  pasteTarget?.addEventListener('click', event => {
-    event.preventDefault();
-    pasteTarget.focus({ preventScroll: true });
-  });
-  pasteTarget?.addEventListener('keydown', event => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      pasteTarget.focus({ preventScroll: true });
-    }
-  });
-  pasteTarget?.addEventListener('paste', event => {
-    const item = [...(event.clipboardData?.items || [])].find(clipboardItem => clipboardItem.type.startsWith('image/'));
-    const file = item?.getAsFile();
-    if (!file || !fileInput) return;
-    event.preventDefault();
-    const transfer = new DataTransfer();
-    transfer.items.add(file);
-    fileInput.files = transfer.files;
-    fileInput.dispatchEvent(new Event('change', { bubbles: true }));
-  });
-  fileInput?.addEventListener('change', async () => {
-    const file = fileInput.files?.[0];
-    if (fileName) fileName.textContent = file?.name || 'No file chosen';
-    setCandidatePhotoPreview('report-document', file);
-    if (!file) {
-      setCandidatePhotoStatus('report-document', 'empty', 'Așteaptă fotografia');
-      return;
-    }
-    setCandidatePhotoStatus('report-document', 'loading', 'Se citește buletinul...');
-    try {
-      const details = await readIdentityCard(file);
-      reportFields.lastName = details.lastName || '';
-      reportFields.firstName = details.firstName || '';
-      reportFields.cnp = details.cnp || '';
-      panel.querySelector('#report-last-name').value = reportFields.lastName;
-      panel.querySelector('#report-first-name').value = reportFields.firstName;
-      panel.querySelector('#report-cnp').value = reportFields.cnp;
-      updateReportGeneratedText();
-      setCandidatePhotoStatus('report-document', 'ready', details.name || details.cnp
-        ? 'Datele au fost completate automat. Verifică-le înainte de continuare.'
-        : 'Fotografie pregătită; completează datele manual.');
-    } catch (error) {
-      console.error('Report identity card OCR failed:', error);
-      setCandidatePhotoStatus('report-document', 'ready', 'Fotografie pregătită; citirea automată nu este disponibilă.');
-    }
-  });
-  panel.querySelector('#report-copy')?.addEventListener('click', async () => {
-    const status = panel.querySelector('#report-status');
-    try {
-      await copyBonusText(buildReportText(reportFields, reportSelections));
-      if (status) status.textContent = 'Raportul a fost copiat.';
-    } catch (error) {
-      if (status) status.textContent = 'Copierea nu a reușit. Selectează textul și copiază-l manual.';
-      console.error('Report clipboard copy failed:', error);
-    }
-  });
-  panel.querySelector('#report-reset')?.addEventListener('click', () => {
-    reportSelections.clear();
-    reportFields = reportResetFields();
-    reportActiveCategory = 'plagi';
-    viewContent.innerHTML = renderReportsView();
-    wireReportsEvents();
-    const status = viewContent.querySelector('#report-status');
-    if (status) status.textContent = 'Raportul a fost șters.';
-  });
-}
+function wireReportsEvents() {}
 function renderView(view) {
   const overview = document.querySelector('#overview-view');
   const isOverview = view === 'overview';
@@ -2125,6 +2048,7 @@ function renderView(view) {
   else if (view === 'reports') { viewContent.innerHTML = renderReportsView(); wireReportsEvents(); }
   else if (view === 'certifica-trusa') { viewContent.innerHTML = renderCertificaTrusaView(); loadCertificaTrusaContent(); }
   else if (view === 'guide') { viewContent.innerHTML = renderGuideView(); wireGuideContentEvents(); renderGuideSubmenu(); }
+  else if (view === 'mdt-guide') { viewContent.innerHTML = renderMdtGuideView(); wireMdtGuideEvents(); renderMdtGuideSubmenu(); }
   else if (view === 'cooldowns') { viewContent.innerHTML = renderCooldownPaymentsView(); wireCooldownPaymentsEvents(); }
   else if (view === 'bugfix') { viewContent.innerHTML = renderBugFixView(); wireBugFixView(); }
   else { viewContent.innerHTML = renderSettingsView(title); wireSettingsEvents(); }
@@ -4166,13 +4090,14 @@ document.querySelector('#member-functions-modal').addEventListener('click', even
 document.querySelector('#save-member-functions').addEventListener('click', saveMemberFunctions);
 document.querySelector('#use-docs-functions').addEventListener('click', useDocsMemberFunctions);
 document.querySelector('#brand-settings').onclick = () => navigateTo('overview'); document.querySelector('#profile-settings').onclick = () => navigateTo('settings');
-const labels = { overview: 'Profilul tău', testers: 'Testerii departamentului', members: 'Membri', statistics: 'Statistica Teste', cooldowns: 'Cooldown-uri', bonuses: 'Bonusuri', 'advent-calendar': 'Advent Calendar', reports: 'Rapoarte', guide: 'Ghid Spital', 'certifica-trusa': 'Certificat Trusa', settings: 'Setări', bugfix: 'BUG FIXER' };
+const labels = { overview: 'Profilul tău', testers: 'Testerii departamentului', members: 'Membri', statistics: 'Statistica Teste', cooldowns: 'Cooldown-uri', bonuses: 'Bonusuri', 'advent-calendar': 'Advent Calendar', reports: 'Rapoarte', guide: 'Ghid Spital', 'mdt-guide': 'Ghid MDT', 'certifica-trusa': 'Certificat Trusa', settings: 'Setări', bugfix: 'Site Overwatch' };
 function navigateTo(view, { push = true } = {}) {
   if (view === 'bonuses' && !hasLeadershipCallsign(currentUser)) view = 'overview';
   if (view === 'advent-calendar' && !currentUser?.discordId) view = 'overview';
   if (view === 'certifica-trusa' && !hasLeadershipCallsign(currentUser)) view = 'overview';
   if (view === 'bugfix' && !hasLeadershipCallsign(currentUser)) view = 'overview';
   if (view === 'guide' && !canViewGuide(currentUser)) view = 'overview';
+  if (view === 'mdt-guide' && !canViewGuide(currentUser)) view = 'overview';
   if (view === 'testers' && !canViewTestersRoom(currentUser)) view = 'overview';
   if (view === 'cooldowns' && !canAccessCooldowns(currentUser)) view = 'overview';
   if (!labels[view]) return;
@@ -4208,6 +4133,18 @@ document.querySelector('#guide-submenu')?.addEventListener('click', event => {
     viewContent.innerHTML = renderGuideView();
     wireGuideContentEvents();
     renderGuideSubmenu();
+  }
+});
+document.querySelector('#mdt-guide-submenu')?.addEventListener('click', event => {
+  const button = event.target.closest('[data-mdt-section]');
+  if (!button) return;
+  const sections = Array.isArray(window.MDT_GUIDE_SECTIONS) ? window.MDT_GUIDE_SECTIONS : [];
+  selectedMdtGuideSection = sections.some(([key]) => key === button.dataset.mdtSection) ? button.dataset.mdtSection : 'introducere';
+  if (window.history.state?.view !== 'mdt-guide') navigateTo('mdt-guide');
+  else {
+    viewContent.innerHTML = renderMdtGuideView();
+    wireMdtGuideEvents();
+    renderMdtGuideSubmenu();
   }
 });
 viewContent.addEventListener('click', event => {
