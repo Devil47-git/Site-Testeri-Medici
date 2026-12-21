@@ -247,9 +247,10 @@ test('tester table uses each member Discord avatar and shared fixed column width
 
 test('own and other profiles display the department ID from column B', () => {
   assert.match(directorySource, /id: String\(row\[1\] \|\| ''\)\.trim\(\)/);
-  assert.match(indexSource, /id="profile-member-id"/);
+  assert.match(indexSource, /<button class="profile-id-copy" id="profile-member-id" type="button" data-copy-profile-id/);
   assert.match(source, /profile-member-id'\)\.textContent = String\(directoryMember\?\.id \|\| currentUser\.id \|\| '—'\)/);
-  assert.match(source, /<dt>ID<\/dt><dd>\$\{escapeHtml\(member\.id \|\| '—'\)\}<\/dd>/);
+  assert.match(source, /<dt>ID<\/dt><dd><button class="profile-id-copy" type="button" data-copy-profile-id[\s\S]*?\$\{escapeHtml\(member\.id \|\| '—'\)\}/);
+  assert.match(source, /async function copyProfileId\(button\)[\s\S]*?await copyBonusText\(id\)[\s\S]*?showSiteToast\('ID-ul persoanei a fost copiat în clipboard\.'\)/);
 });
 
 test('leadership keeps the single general badge even with a specialisation rank', () => {

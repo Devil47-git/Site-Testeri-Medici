@@ -446,6 +446,8 @@ body.christmas-theme .test-cancel-confirm{border-color:#e65d68;background:linear
 .profile-details>div{display:grid;gap:7px;min-width:0}
 .profile-details dt{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--muted)}
 .profile-details dd{margin:0;overflow-wrap:anywhere;font-size:14px;font-weight:700;color:var(--ink)}
+.profile-id-copy{padding:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:inherit;text-align:inherit;cursor:pointer}
+.profile-id-copy:hover{text-decoration:underline}
 .profile-certifications .panel-head{justify-content:center;margin:0 0 18px;text-align:center}
 .profile-certifications .panel-head h2{margin:0 0 5px;font-size:16px}
 .profile-certifications .panel-head .muted{margin:0;font-size:12px}

@@ -56,6 +56,21 @@ function showSiteToast(message, tone = 'info') {
   window.clearTimeout(siteToastTimer);
   siteToastTimer = window.setTimeout(() => { siteToast.hidden = true; }, 4500);
 }
+async function copyProfileId(button) {
+  const id = button.textContent.trim();
+  if (!id || id === '—') return;
+  try {
+    await copyBonusText(id);
+    showSiteToast('ID-ul persoanei a fost copiat în clipboard.');
+  } catch (error) {
+    console.error('Profile ID clipboard copy failed:', error);
+    showSiteToast('ID-ul persoanei nu a putut fi copiat.', 'error');
+  }
+}
+document.addEventListener('click', event => {
+  const button = event.target instanceof Element ? event.target.closest('[data-copy-profile-id]') : null;
+  if (button) void copyProfileId(button);
+});
 function showSiteConfirm(message, { title = 'Confirmă acțiunea', confirmLabel = 'Confirmă', cancelLabel = 'Anulează' } = {}) {
   if (!siteFeedbackDialog) throw new Error('Dialogul de confirmare al site-ului lipsește.');
   siteFeedbackDialog.returnValue = '';
@@ -1375,7 +1390,7 @@ function renderTesterProfileView(member) {
   const removalControls = hasLeadershipCallsign(currentUser) && !hasLeadershipCallsign(member)
     ? `<button class="profile-settings-button" id="profile-test-settings" type="button" aria-label="Gestionează testele" title="Gestionează testele" aria-expanded="false">⚙</button>`
     : '';
-  return `<div class="tester-profile-view"><div class="panel-head"><div><p class="eyebrow">PROFIL TESTER</p><h2>${escapeHtml(name)}</h2></div><button class="outline" id="back-to-testers" type="button">← Înapoi</button></div><div class="profile-layout"><section class="panel profile-card">${removalControls}<div class="profile-identity"><div>${avatarFor(member)}</div><div><h1>${escapeHtml(name)}</h1></div></div><dl class="profile-details"><div><dt>ID</dt><dd>${escapeHtml(member.id || '—')}</dd></div><div><dt>CALLSIGN</dt><dd>${escapeHtml(callsign || '—')}</dd></div><div><dt>NUME</dt><dd>${escapeHtml(member.name || '—')}</dd></div><div><dt>GRAD</dt><dd>${escapeHtml(member.rank || '—')}</dd></div></dl></section><section class="panel profile-certifications"><div class="panel-head"><div><h2>Funcții tester</h2><p class="muted">Certificările și testele alocate contului tău</p></div></div><div class="tags profile-test-tags">${profileTestTagsHtml(member, Boolean(removalControls))}</div><p class="profile-test-removal-status muted" role="status" aria-live="polite"></p></section></div><section class="panel profile-test-history"><div class="panel-head"><div><h2>Statistica Teste</h2></div></div><div class="statistics-test-grid">${testCountGrid}</div></section></div>`;
+  return `<div class="tester-profile-view"><div class="panel-head"><div><p class="eyebrow">PROFIL TESTER</p><h2>${escapeHtml(name)}</h2></div><button class="outline" id="back-to-testers" type="button">← Înapoi</button></div><div class="profile-layout"><section class="panel profile-card">${removalControls}<div class="profile-identity"><div>${avatarFor(member)}</div><div><h1>${escapeHtml(name)}</h1></div></div><dl class="profile-details"><div><dt>ID</dt><dd><button class="profile-id-copy" type="button" data-copy-profile-id aria-label="Copiază ID-ul persoanei" title="Copiază ID-ul persoanei">${escapeHtml(member.id || '—')}</button></dd></div><div><dt>CALLSIGN</dt><dd>${escapeHtml(callsign || '—')}</dd></div><div><dt>NUME</dt><dd>${escapeHtml(member.name || '—')}</dd></div><div><dt>GRAD</dt><dd>${escapeHtml(member.rank || '—')}</dd></div></dl></section><section class="panel profile-certifications"><div class="panel-head"><div><h2>Funcții tester</h2><p class="muted">Certificările și testele alocate contului tău</p></div></div><div class="tags profile-test-tags">${profileTestTagsHtml(member, Boolean(removalControls))}</div><p class="profile-test-removal-status muted" role="status" aria-live="polite"></p></section></div><section class="panel profile-test-history"><div class="panel-head"><div><h2>Statistica Teste</h2></div></div><div class="statistics-test-grid">${testCountGrid}</div></section></div>`;
 }
 function wireTesterProfilePage(member) {
   const previousView = window.history.state?.previousView || 'testers';
