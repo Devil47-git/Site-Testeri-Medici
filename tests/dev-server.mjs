@@ -35,6 +35,7 @@ const BONUS_TESTS = [
 ];
 const testResults = [];
 const lifetimeTestResults = [];
+let reportConfig = null;
 let testCountResetAt = '';
 MOCK.find(member => member.discordId === '3').functions = 'H.R. / H.R. AV';
 MOCK.find(member => member.discordId === '7').functions = 'P.R.';
@@ -243,6 +244,28 @@ http.createServer(async (req, res) => {
     };
     await apiGuide(req, res);
     return;
+  }
+  if (url.pathname === '/api/report-config') {
+    if (req.method === 'GET') {
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ config: reportConfig, canEdit: true, storageAvailable: true }));
+      return;
+    }
+    if (req.method === 'PUT') {
+      let body = '';
+      for await (const chunk of req) body += chunk;
+      try {
+        const payload = JSON.parse(body || '{}');
+        if (!payload.config || !Array.isArray(payload.config.interventions)) throw new Error('bad');
+        reportConfig = payload.config;
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ success: true, config: reportConfig }));
+      } catch {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Structură invalidă' }));
+      }
+      return;
+    }
   }
   if (url.pathname.startsWith('/api/')) { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ grants: [] })); return; }
   let pathname;

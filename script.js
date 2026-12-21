@@ -45,6 +45,50 @@ const rows = document.querySelector('#tester-rows');
 const testerGroups = document.querySelector('#tester-groups');
 const viewContent = document.querySelector('#view-content');
 const roleColors = ['cyan','orange','violet','green'];
+const siteFeedbackDialog = document.querySelector('#site-feedback-dialog');
+const siteToast = document.querySelector('#site-toast');
+let siteToastTimer = null;
+function showSiteToast(message, tone = 'info') {
+  if (!siteToast) throw new Error('Elementul pentru notificările site-ului lipsește.');
+  siteToast.textContent = message;
+  siteToast.dataset.tone = tone;
+  siteToast.hidden = false;
+  window.clearTimeout(siteToastTimer);
+  siteToastTimer = window.setTimeout(() => { siteToast.hidden = true; }, 4500);
+}
+function showSiteConfirm(message, { title = 'Confirmă acțiunea', confirmLabel = 'Confirmă', cancelLabel = 'Anulează' } = {}) {
+  if (!siteFeedbackDialog) throw new Error('Dialogul de confirmare al site-ului lipsește.');
+  siteFeedbackDialog.returnValue = '';
+  document.querySelector('#site-feedback-eyebrow').textContent = 'CONFIRMARE';
+  document.querySelector('#site-feedback-title').textContent = title;
+  document.querySelector('#site-feedback-message').textContent = message;
+  document.querySelector('#site-feedback-cancel').textContent = cancelLabel;
+  document.querySelector('#site-feedback-confirm').textContent = confirmLabel;
+  document.querySelector('#site-feedback-cancel').hidden = false;
+  return new Promise(resolve => {
+    siteFeedbackDialog.addEventListener('close', () => resolve(siteFeedbackDialog.returnValue === 'confirm'), { once: true });
+    siteFeedbackDialog.showModal();
+  });
+}
+window.addEventListener('message', async event => {
+  const reportFrame = document.querySelector('.puls-reports-frame');
+  if (event.origin !== window.location.origin || !reportFrame || event.source !== reportFrame.contentWindow) return;
+  const data = event.data;
+  if (!data || typeof data !== 'object') return;
+  if (data.type === 'medici-site-toast') {
+    if (typeof data.message === 'string' && data.message.length <= 1000 && ['info', 'error'].includes(data.tone)) showSiteToast(data.message, data.tone);
+    return;
+  }
+  if (data.type !== 'medici-site-confirm-request' || typeof data.requestId !== 'string' || data.requestId.length > 100) return;
+  if (typeof data.message !== 'string' || data.message.length > 2000) return;
+  const options = {
+    title: typeof data.title === 'string' && data.title.length <= 100 ? data.title : 'Confirmă acțiunea',
+    confirmLabel: typeof data.confirmLabel === 'string' && data.confirmLabel.length <= 60 ? data.confirmLabel : 'Confirmă',
+    cancelLabel: typeof data.cancelLabel === 'string' && data.cancelLabel.length <= 60 ? data.cancelLabel : 'Anulează'
+  };
+  const confirmed = await showSiteConfirm(data.message, options);
+  event.source.postMessage({ type: 'medici-site-confirm-result', requestId: data.requestId, confirmed }, event.origin);
+});
 /** @type {string} */
 let activeTesterFilter = 'all';
 const GRANTS_KEY = 'medici-grants';
@@ -689,7 +733,7 @@ async function resetAllTestCounts() {
   const button = document.querySelector('#admin-reset-tests');
   const status = document.querySelector('#admin-reset-status');
   if (!hasLeadershipCallsign(currentUser)) { status.textContent = 'Doar conducerea cu callsign 001–020 poate reseta testele.'; return; }
-  if (!window.confirm('Resetezi numărul testelor susținute pentru toți membrii? Această acțiune nu poate fi anulată.')) return;
+  if (!await showSiteConfirm('Resetezi numărul testelor susținute pentru toți membrii? Această acțiune nu poate fi anulată.', { title: 'Resetare numărători', confirmLabel: 'Resetează' })) return;
   button.disabled = true;
   status.textContent = 'Se resetează…';
   try {
@@ -2122,11 +2166,182 @@ function buildReportText(fields, selectedKeys) {
 function renderReportsView() {
   const activeTheme = readStored(themeStorageKey(currentUser), STANDARD_THEME);
   const themeParam = [STANDARD_THEME, ECLIPSE_THEME, CHRISTMAS_THEME].includes(activeTheme) ? activeTheme : STANDARD_THEME;
-  return `<section class="panel report-panel puls-report-panel"><iframe class="puls-reports-frame" src="/assets/puls-1.5.4.html?theme=${encodeURIComponent(themeParam)}" title="Rapoarte Medicale — Eclipse Medical Department" allow="clipboard-write"></iframe></section>`;
+  const editor = hasLeadershipCallsign(currentUser)
+    ? '<div class="report-config-toolbar"><p>Poți actualiza intervențiile și textele generatorului pentru toți membrii.</p><button class="outline" type="button" id="report-config-open">Editează structura</button></div>'
+    : '';
+  return `<section class="panel report-panel puls-report-panel">${editor}<iframe class="puls-reports-frame" src="/assets/puls-1.5.4.html?theme=${encodeURIComponent(themeParam)}&v=20261221c" title="Rapoarte Medicale — Eclipse Medical Department" allow="clipboard-write"></iframe></section>`;
+}
+let reportConfigDraft = null;
+let reportConfigDefaultIds = new Set();
+function reportConfigSelectEntry(entryId) {
+  const select = document.querySelector('#report-config-entry');
+  select.replaceChildren();
+  for (const entry of reportConfigDraft.interventions) {
+    const option = document.createElement('option');
+    option.value = entry.id;
+    option.textContent = `${entry.id} · ${entry.name || 'Intervenție fără denumire'}${entry.enabled ? '' : ' · Ascunsă'}`;
+    select.append(option);
+  }
+  select.value = entryId || reportConfigDraft.interventions[0]?.id || '';
+  loadReportConfigEntry();
+}
+function captureReportConfigEntry() {
+  const entry = reportConfigDraft?.interventions.find(item => item.id === document.querySelector('#report-config-entry').value);
+  if (!entry) return;
+  entry.name = document.querySelector('#report-config-name').value.trim();
+  entry.cat = Number(document.querySelector('#report-config-category').value);
+  entry.t = document.querySelector('#report-config-text').value.trim();
+  entry.reportText = document.querySelector('#report-config-report-text').value.trim();
+  entry.enabled = document.querySelector('#report-config-enabled').checked;
+}
+function loadReportConfigEntry() {
+  const entry = reportConfigDraft?.interventions.find(item => item.id === document.querySelector('#report-config-entry').value);
+  document.querySelector('#report-config-id').value = entry?.id || '';
+  document.querySelector('#report-config-category').value = String(entry?.cat || 1);
+  document.querySelector('#report-config-category').disabled = Boolean(entry && reportConfigDefaultIds.has(entry.id));
+  document.querySelector('#report-config-name').value = entry?.name || '';
+  document.querySelector('#report-config-text').value = entry?.t || '';
+  document.querySelector('#report-config-report-text').value = entry?.reportText || '';
+  document.querySelector('#report-config-enabled').checked = entry?.enabled !== false;
+}
+function populateReportConfigTexts(texts) {
+  document.querySelector('#report-config-brand-title').value = texts.brandTitle;
+  document.querySelector('#report-config-brand-subtitle').value = texts.brandSubtitle;
+  document.querySelector('#report-config-page-title').value = texts.pageTitle;
+  document.querySelector('#report-config-footer-department').value = texts.footerDepartment;
+  document.querySelector('#report-config-footer-note').value = texts.footerNote;
+}
+function captureReportConfigTexts() {
+  reportConfigDraft.texts = {
+    brandTitle: document.querySelector('#report-config-brand-title').value.trim(),
+    brandSubtitle: document.querySelector('#report-config-brand-subtitle').value.trim(),
+    pageTitle: document.querySelector('#report-config-page-title').value.trim(),
+    footerDepartment: document.querySelector('#report-config-footer-department').value.trim(),
+    footerNote: document.querySelector('#report-config-footer-note').value.trim()
+  };
+}
+function nextReportConfigId(category) {
+  const prefix = `${category}.`;
+  const used = new Set(reportConfigDraft.interventions.map(entry => entry.id));
+  const highest = reportConfigDraft.interventions.reduce((max, entry) => {
+    if (!entry.id.startsWith(prefix)) return max;
+    return Math.max(max, Number(entry.id.slice(prefix.length)) || 0);
+  }, 0);
+  for (let number = highest + 1; number <= 99; number += 1) {
+    const id = `${category}.${String(number).padStart(2, '0')}`;
+    if (!used.has(id)) return id;
+  }
+  return '';
+}
+async function openReportConfigEditor(frame) {
+  const status = document.querySelector('#report-config-status');
+  const saveButton = document.querySelector('#report-config-save');
+  if (!hasLeadershipCallsign(currentUser)) { showSiteToast('Doar conducerea poate edita structura rapoartelor.', 'error'); return; }
+  try {
+    const getCurrentConfig = frame.contentWindow?.getReportConfig;
+    if (typeof getCurrentConfig !== 'function') throw new Error('Generatorul de rapoarte încă se încarcă.');
+    const current = getCurrentConfig();
+    const response = await fetch('/api/report-config', { credentials: 'same-origin' });
+    const payload = await parseApiResponse(response);
+    if (!response.ok) throw new Error(payload.error || 'Structura rapoartelor nu a putut fi încărcată.');
+    if (!payload.canEdit) throw new Error('Doar conducerea poate edita structura rapoartelor.');
+    reportConfigDefaultIds = new Set(current.defaultIds || []);
+    reportConfigDraft = JSON.parse(JSON.stringify(payload.config || current.config));
+    if (!reportConfigDraft || !Array.isArray(reportConfigDraft.interventions)) throw new Error('Generatorul nu a furnizat intervențiile așteptate.');
+    reportConfigSelectEntry();
+    populateReportConfigTexts(reportConfigDraft.texts);
+    status.textContent = payload.storageAvailable
+      ? 'Schimbările vor fi publicate pentru toți membrii după salvare.'
+      : 'Stocarea comună nu este configurată; modificările nu pot fi salvate momentan.';
+    saveButton.disabled = !payload.storageAvailable;
+    document.querySelector('#report-config-dialog').showModal();
+  } catch (error) {
+    console.error('Report configuration editor could not open:', error);
+    showSiteToast(error.message || 'Editorul rapoartelor nu s-a putut deschide.', 'error');
+  }
+}
+function wireReportConfigEditor(frame) {
+  const dialog = document.querySelector('#report-config-dialog');
+  const status = document.querySelector('#report-config-status');
+  const select = document.querySelector('#report-config-entry');
+  const category = document.querySelector('#report-config-category');
+  document.querySelector('#report-config-open')?.addEventListener('click', () => openReportConfigEditor(frame));
+  select.onchange = () => { captureReportConfigEntry(); loadReportConfigEntry(); };
+  category.onchange = () => {
+    const entry = reportConfigDraft?.interventions.find(item => item.id === select.value);
+    if (!entry || reportConfigDefaultIds.has(entry.id)) return;
+    captureReportConfigEntry();
+    const id = nextReportConfigId(category.value);
+    if (!id) { status.textContent = 'Nu mai există coduri libere în categoria selectată.'; loadReportConfigEntry(); return; }
+    entry.id = id;
+    entry.cat = Number(category.value);
+    reportConfigSelectEntry(id);
+  };
+  document.querySelector('#report-config-add').onclick = () => {
+    captureReportConfigEntry();
+    const cat = Number(category.value) || 1;
+    const id = nextReportConfigId(cat);
+    if (!id) { status.textContent = 'Nu mai există coduri libere în categoria selectată.'; return; }
+    const entry = { id, cat, name: '', t: '', reportText: '', enabled: true };
+    reportConfigDraft.interventions.push(entry);
+    reportConfigSelectEntry(id);
+    document.querySelector('#report-config-name').focus();
+    status.textContent = 'Completează denumirea și textul intervenției, apoi salvează.';
+  };
+  document.querySelector('#report-config-remove').onclick = async () => {
+    captureReportConfigEntry();
+    const id = select.value;
+    const entry = reportConfigDraft?.interventions.find(item => item.id === id);
+    if (!entry) return;
+    const isDefault = reportConfigDefaultIds.has(id);
+    if (!await showSiteConfirm(
+      isDefault ? `Ascunzi intervenția „${entry.name}” din generator?` : `Ștergi intervenția „${entry.name}”?`,
+      { title: isDefault ? 'Ascunde intervenția' : 'Șterge intervenția', confirmLabel: isDefault ? 'Ascunde' : 'Șterge' }
+    )) return;
+    if (isDefault) entry.enabled = false;
+    else reportConfigDraft.interventions = reportConfigDraft.interventions.filter(item => item.id !== id);
+    reportConfigSelectEntry(reportConfigDraft.interventions[0]?.id);
+  };
+  document.querySelector('#report-config-cancel').onclick = () => dialog.close();
+  document.querySelector('#report-config-save').onclick = async event => {
+    captureReportConfigEntry();
+    captureReportConfigTexts();
+    const duplicateIds = new Set();
+    const invalidEntry = reportConfigDraft.interventions.find(entry => {
+      if (!entry.name || !entry.t || !Number.isInteger(entry.cat) || !new RegExp(`^${entry.cat}\\.\\d{2}$`).test(entry.id) || duplicateIds.has(entry.id)) return true;
+      duplicateIds.add(entry.id);
+      return false;
+    });
+    if (invalidEntry || !Object.values(reportConfigDraft.texts).every(Boolean) || !reportConfigDraft.interventions.some(entry => entry.enabled)) {
+      status.textContent = 'Verifică denumirile, textele, codurile și câmpurile generale înainte de salvare.';
+      return;
+    }
+    const saveButton = event.currentTarget;
+    saveButton.disabled = true;
+    status.textContent = 'Se salvează pentru toți membrii…';
+    try {
+      const response = await fetch('/api/report-config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ config: reportConfigDraft })
+      });
+      const payload = await parseApiResponse(response);
+      if (!response.ok) throw new Error(payload.error || 'Structura rapoartelor nu a putut fi salvată.');
+      frame.contentWindow.applyReportConfig(payload.config);
+      dialog.close();
+      showSiteToast('Structura rapoartelor a fost salvată pentru toți membrii.');
+    } catch (error) {
+      console.error('Report configuration save failed:', error);
+      status.textContent = error.message || 'Structura rapoartelor nu a putut fi salvată.';
+      saveButton.disabled = false;
+    }
+  };
 }
 function wireReportsEvents() {
   const frame = viewContent.querySelector('.puls-reports-frame');
   if (!frame) return;
+  wireReportConfigEditor(frame);
   frame.addEventListener('load', () => {
     const reportDocument = frame.contentDocument;
     if (!reportDocument) return;
@@ -3941,7 +4156,7 @@ function wireTestEvents(testName, definition) {
 renderRows();
 const modal = document.querySelector('#modal'); const callsignInput=document.querySelector('#callsign'); const memberResult=document.querySelector('#member-result'); const grantChecks=document.querySelector('#grant-checks');
 function openAddModal(member) {
-  if (!hasLeadershipCallsign(currentUser)) { alert('Doar callsign-urile 001–020 pot acorda acces.'); return; }
+  if (!hasLeadershipCallsign(currentUser)) { showSiteToast('Doar callsign-urile 001–020 pot acorda acces.', 'error'); return; }
   modal.classList.add('open');
   callsignInput.value = member ? normalizeCallsign(member.callsign) : '';
   grantChecks.innerHTML = '';
@@ -3976,7 +4191,7 @@ function renderRemoveTestChecks() {
   removeResult.textContent = member ? `Teste active: ${granted.length}` : '';
 }
 function openRemoveModal() {
-  if (!hasLeadershipCallsign(currentUser)) { alert('Doar callsign-urile 001–020 pot retrage accesul.'); return; }
+  if (!hasLeadershipCallsign(currentUser)) { showSiteToast('Doar callsign-urile 001–020 pot retrage accesul.', 'error'); return; }
   if (!removeModal) return;
   removeMemberSelect.innerHTML = testers.map(member => `<option value="${escapeHtml(normalizeCallsign(member.callsign))}">${escapeHtml(memberNameFor(member))} · ${escapeHtml(normalizeCallsign(member.callsign))}</option>`).join('');
   removeTestChecks.innerHTML = '';
@@ -4732,8 +4947,8 @@ function signOutOfSite() {
 }
 const logoutButton = document.querySelector('#logout-button');
 if (logoutButton) {
-  logoutButton.onclick = () => {
-    if (window.confirm('Te deconectezi de pe site?')) signOutOfSite();
+  logoutButton.onclick = async () => {
+    if (await showSiteConfirm('Te deconectezi de pe site?', { title: 'Deconectare', confirmLabel: 'Deconectează-mă' })) signOutOfSite();
   };
 }
 

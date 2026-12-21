@@ -403,6 +403,15 @@ async function route(req, res) {
     return (await import('./api/access/requester.js')).default(req, res);
   }
   if (url.pathname === '/api/test-definitions') return handleTestDefinitions(req, res);
+  if (url.pathname === '/api/report-config') {
+    req.query = Object.fromEntries(url.searchParams);
+    if (req.method === 'PUT') {
+      try { req.body = await readJsonBody(req); }
+      catch (error) { return json(res, error.statusCode || 400, { error: 'Date invalide' }); }
+    }
+    wrapExpressResponse(res);
+    return (await import('./api/report-config.js')).default(req, res);
+  }
   if (url.pathname === '/api/guide') {
     req.query = Object.fromEntries(url.searchParams);
     return handleGuide(req, res);

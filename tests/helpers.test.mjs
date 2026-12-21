@@ -542,6 +542,43 @@ test('reports and hospital guide scroll with the page instead of inside nested p
   assert.match(styleSource, /\.topbar \.theme-search input\{background:transparent!important/);
 });
 
+test('site confirmations and report notifications use themed dialogs instead of browser prompts', () => {
+  const topbar = indexSource.match(/<header class="topbar">[\s\S]*?<\/header>/)?.[0] || '';
+  assert.ok(topbar.indexOf('id="profile-theme-toggle"') > topbar.indexOf('class="top-status"'));
+  assert.doesNotMatch(indexSource.match(/<section class="panel profile-card">[\s\S]*?<\/section>/)?.[0] || '', /profile-theme-toggle|profile-theme-picker/);
+  assert.match(indexSource, /<dialog[^>]*id="site-feedback-dialog"/);
+  assert.match(source, /function showSiteConfirm\([\s\S]*siteFeedbackDialog\.showModal\(\)/);
+  assert.match(source, /function showSiteToast\([\s\S]*siteToast\.hidden = false/);
+  assert.match(source, /event\.source !== reportFrame\.contentWindow/);
+  assert.match(source, /medici-site-confirm-request/);
+  assert.match(reportsAppSource, /<dialog id="site-prompt"/);
+  assert.match(reportsAppSource, /function showSiteConfirm\([\s\S]*promptDialog\.showModal\(\)/);
+  assert.match(reportsAppSource, /function showSiteToast\([\s\S]*siteToast\.hidden=false/);
+  assert.match(reportsAppSource, /window\.parent\.postMessage\(\{type:'medici-site-confirm-request'/);
+  assert.match(reportsAppSource, /type:'medici-site-toast'/);
+  assert.doesNotMatch(source, /\b(?:alert|confirm)\s*\(/);
+  assert.doesNotMatch(reportsAppSource, /\b(?:alert|confirm)\s*\(/);
+  assert.match(styleSource, /body:not\(\.eclipse-theme\) \.topbar-title,body:not\(\.eclipse-theme\) \.topbar \.crumb\{display:none\}/);
+});
+
+test('report content editor is limited to leadership and applies the shared saved config', () => {
+  const reportApiSource = readFileSync(join(here, '..', 'api', 'report-config.js'), 'utf8');
+  const reportStoreSource = readFileSync(join(here, '..', 'lib', 'report-config-store.js'), 'utf8');
+  assert.match(source, /function renderReportsView\(\)[\s\S]*hasLeadershipCallsign\(currentUser\)[\s\S]*report-config-open/);
+  assert.match(source, /async function openReportConfigEditor\([\s\S]*payload\.canEdit[\s\S]*payload\.config/);
+  assert.match(source, /fetch\('\/api\/report-config',[\s\S]*method: 'PUT'[\s\S]*JSON\.stringify\(\{ config: reportConfigDraft \}\)/);
+  assert.match(source, /frame\.contentWindow\.applyReportConfig\(payload\.config\)/);
+  assert.match(indexSource, /id="report-config-dialog"[\s\S]*id="report-config-save"/);
+  assert.match(reportApiSource, /if \(!user\.isLeadership\) return json\(res, 403/);
+  assert.match(reportApiSource, /if \(!sameOrigin\(req\)\) return json\(res, 403/);
+  assert.match(reportStoreSource, /function normalizeReportConfig\(/);
+  assert.match(reportStoreSource, /duplicate|ids\.has\(id\)/);
+  assert.match(reportsAppSource, /window\.getReportConfig=/);
+  assert.match(reportsAppSource, /window\.applyReportConfig=applyRemoteReportConfig/);
+  assert.match(reportsAppSource, /d\.enabled!==false/);
+  assert.match(reportsAppSource, /d\.reportText/);
+});
+
 test('normalizeCallsign pads to three digits', () => {
   assert.equal(normalizeCallsign('7'), 'M-007');
   assert.equal(normalizeCallsign('M-7'), 'M-007');

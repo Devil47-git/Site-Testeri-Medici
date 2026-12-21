@@ -12,7 +12,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261221a">
+    <link rel="stylesheet" href="style.css?v=20261221b">
     <script defer src="/js/speed-insights.js"></script>
 </head>
 
@@ -58,22 +58,15 @@
                 <div class="global-search"><label class="theme-search"><span aria-hidden="true">⌕</span><input id="theme-nav-search" type="search" placeholder="Caută în panel..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="global-search-results" aria-expanded="false"></label><div class="global-search-results" id="global-search-results" role="listbox" aria-label="Rezultatele căutării" hidden></div></div></div>
                 <div class="crumb"><span class="site-tester-brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><path class="brand-shield" d="M20 3.5 33 8v10.5c0 8.2-5.5 14.1-13 18-7.5-3.9-13-9.8-13-18V8l13-4.5Z"/><path class="brand-pulse" d="M9.5 21h6l2.5-5 4 10 3-6h5.5"/></svg></span><b id="section-label">Panel Medici</b> <span>&gt;</span> <b id="page-label">Profilul tău</b></div>
                 <div class="topbar-title" aria-hidden="true">Panel Medici</div>
-                <div class="top-actions"><span class="top-status" aria-hidden="true"><i></i>Online</span><button class="outline profile-logout-button" id="logout-button" type="button"><span aria-hidden="true">&#9211;</span> Deconectare</button></div>
+                <div class="top-actions"><span class="top-status" aria-hidden="true"><i></i>Online</span><div class="topbar-theme-controls"><button class="profile-theme-button" id="profile-theme-toggle" type="button" aria-expanded="false" aria-controls="profile-theme-picker" title="Alege tema site-ului"><span aria-hidden="true">◐</span> Tema</button><div class="profile-theme-picker" id="profile-theme-picker" role="group" aria-label="Selectează tema" hidden><button class="profile-theme-option" type="button" data-theme-choice="standard" aria-pressed="true"><span aria-hidden="true">◐</span> Standard</button><button class="profile-theme-option" type="button" data-theme-choice="eclipse" aria-pressed="false"><span aria-hidden="true">◉</span> Eclipse</button><button class="profile-theme-option" type="button" data-theme-choice="christmas" aria-pressed="false"><span aria-hidden="true">❄</span> Crăciun</button></div><span class="profile-theme-status" id="profile-theme-status" role="status" aria-live="polite"></span></div><button class="outline profile-logout-button" id="logout-button" type="button"><span aria-hidden="true">&#9211;</span> Deconectare</button></div>
             </header>
             <section class="page-wrap" id="app">
                 <div id="overview-view">
                 <div class="profile-layout">
                     <section class="panel profile-card">
                         <div class="profile-header-actions">
-                            <button class="profile-theme-button" id="profile-theme-toggle" type="button" aria-expanded="false" aria-controls="profile-theme-picker" title="Alege tema site-ului"><span aria-hidden="true">◐</span> Tema</button>
-                            <div class="profile-theme-picker" id="profile-theme-picker" role="group" aria-label="Selectează tema" hidden>
-                                <button class="profile-theme-option" type="button" data-theme-choice="standard" aria-pressed="true"><span aria-hidden="true">◐</span> Standard</button>
-                                <button class="profile-theme-option" type="button" data-theme-choice="eclipse" aria-pressed="false"><span aria-hidden="true">◉</span> Eclipse</button>
-                                <button class="profile-theme-option" type="button" data-theme-choice="christmas" aria-pressed="false"><span aria-hidden="true">❄</span> Crăciun</button>
-                            </div>
                             <button class="profile-settings-button" id="profile-settings" type="button" aria-label="Setări" title="Setări" hidden><span aria-hidden="true">⚙</span></button>
                         </div>
-                        <span class="profile-theme-status" id="profile-theme-status" role="status" aria-live="polite"></span>
                         <p class="eyebrow profile-datetime"><span id="today-label"></span><time id="local-time" aria-label="Ora României"></time></p>
                         <div class="profile-identity"><div id="profile-avatar"></div><div><h1 id="profile-name">Profilul tău</h1></div></div>
 <dl class="profile-details"><div><dt>ID</dt><dd id="profile-member-id">—</dd></div><div><dt>CALLSIGN</dt><dd id="profile-callsign">—</dd></div><div><dt>NUME</dt><dd id="profile-member-name">—</dd></div><div><dt>GRAD</dt><dd id="profile-member-rank">—</dd></div></dl>
@@ -154,6 +147,49 @@
             </div>
         </form>
     </dialog>
+    <dialog class="site-feedback-dialog" id="site-feedback-dialog" aria-labelledby="site-feedback-title" aria-describedby="site-feedback-message">
+        <form class="site-feedback-content" method="dialog">
+            <p class="eyebrow" id="site-feedback-eyebrow">CONFIRMARE</p>
+            <h2 id="site-feedback-title">Confirmă acțiunea</h2>
+            <p id="site-feedback-message"></p>
+            <div class="site-feedback-actions">
+                <button class="outline" type="submit" id="site-feedback-cancel" value="cancel">Anulează</button>
+                <button class="primary" type="submit" id="site-feedback-confirm" value="confirm">Confirmă</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog class="report-config-dialog" id="report-config-dialog" aria-labelledby="report-config-title">
+        <form class="report-config-content" id="report-config-form">
+            <p class="eyebrow">DOAR CONDUCEREA POATE MODIFICA</p>
+            <h2 id="report-config-title">Editează structura rapoartelor</h2>
+            <p class="report-config-description">Modificările sunt salvate pentru toți membrii. Intervențiile standard pot fi ascunse sau redenumite, iar intervențiile noi pot fi adăugate în categoriile existente.</p>
+            <div class="report-config-entry-tools">
+                <label>Intervenție<select id="report-config-entry"></select></label>
+                <button class="outline" type="button" id="report-config-add">Adaugă</button>
+                <button class="outline" type="button" id="report-config-remove">Șterge / ascunde</button>
+            </div>
+            <div class="report-config-grid">
+                <label>Cod<input id="report-config-id" readonly></label>
+                <label>Categorie<select id="report-config-category"><option value="1">Consultații</option><option value="2">Plăgi</option><option value="3">Fracturi</option><option value="4">Arsuri</option><option value="5">Intoxicații</option><option value="6">Resuscitare</option><option value="7">Chirurgie</option><option value="8">Transport</option></select></label>
+                <label class="report-config-wide">Denumire<input id="report-config-name" maxlength="120"></label>
+                <label class="report-config-wide">Text de bază pentru intervenție<textarea id="report-config-text" maxlength="1000" rows="3"></textarea></label>
+                <label class="report-config-wide">Înlocuire opțională a propoziției generate<textarea id="report-config-report-text" maxlength="1500" rows="3" placeholder="Lasă gol pentru formularea automată."></textarea></label>
+                <label class="report-config-active"><input id="report-config-enabled" type="checkbox"> Vizibilă în generator</label>
+                <h3 class="report-config-wide">Texte generale</h3>
+                <label>Titlu brand<input id="report-config-brand-title" maxlength="160"></label>
+                <label>Subtitlu brand<input id="report-config-brand-subtitle" maxlength="160"></label>
+                <label>Titlu pagină<input id="report-config-page-title" maxlength="160"></label>
+                <label>Departament în subsol<input id="report-config-footer-department" maxlength="160"></label>
+                <label class="report-config-wide">Notă subsol<input id="report-config-footer-note" maxlength="160"></label>
+            </div>
+            <p class="report-config-status" id="report-config-status" role="status" aria-live="polite"></p>
+            <div class="report-config-actions">
+                <button class="outline" type="button" id="report-config-cancel">Anulează</button>
+                <button class="primary" type="button" id="report-config-save">Salvează pentru toți</button>
+            </div>
+        </form>
+    </dialog>
+    <div class="site-toast" id="site-toast" role="status" aria-live="polite" hidden></div>
     <div class="image-viewer" id="image-viewer" hidden>
         <button class="image-viewer-close" id="image-viewer-close" type="button" aria-label="Închide imaginea mărită">&times;</button>
         <img class="image-viewer-image" id="image-viewer-image" alt="Imagine mărită">
@@ -161,7 +197,7 @@
     <div class="christmas-snowfall" id="christmas-snowfall" aria-hidden="true"></div>
     <script src="js/storage.js?v=20261005a"></script>
     <script src="js/mdt-guide.js?v=20261221a"></script>
-    <script src="script.js?v=20261221a"></script>
+    <script src="script.js?v=20261221b"></script>
 </body>
 
 </html>
