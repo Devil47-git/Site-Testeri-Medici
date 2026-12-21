@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 
 const previousEnvironment = {
   apiKey: process.env.GOOGLE_API_KEY,
+  memberRange: process.env.GOOGLE_SHEETS_RANGE,
   sessionSecret: process.env.APP_SESSION_SECRET
 };
 process.env.GOOGLE_API_KEY = 'test-key';
+process.env.GOOGLE_SHEETS_RANGE = 'LISTA DEPARTAMENT!A1:T400';
 process.env.APP_SESSION_SECRET = 'test-session-secret';
 
 const { default: handler } = await import('../api/auth/session.js');
@@ -23,6 +25,7 @@ function createResponse() {
 }
 
 test('session validates its signed identity and exposes only the public member fields', async () => {
+  const requestedRanges = [];
   const member = Array(21).fill('');
   member[1] = 'internal-row-id';
   member[2] = '101';
@@ -35,6 +38,7 @@ test('session validates its signed identity and exposes only the public member f
   member[20] = 'discord-123';
   globalThis.fetch = async url => {
     assert.match(String(url), /sheets\.googleapis\.com/);
+    requestedRanges.push(decodeURIComponent(new URL(String(url)).pathname.split('/values/')[1]));
     return new Response(JSON.stringify({ values: [['header'], member] }), { status: 200 });
   };
 
@@ -45,6 +49,7 @@ test('session validates its signed identity and exposes only the public member f
     assert.equal(response.statusCode, 200);
     assert.equal(response.body.user.discordId, 'discord-123');
     assert.equal(response.body.user.name, 'Tester');
+    assert.equal(requestedRanges[0], 'LISTA DEPARTAMENT!A1:U400');
     assert.equal(Object.hasOwn(response.body.user, 'email'), false);
     assert.equal(Object.hasOwn(response.body.user, 'password'), false);
     assert.equal(Object.hasOwn(response.body.user, 'passwordHash'), false);
@@ -53,6 +58,8 @@ test('session validates its signed identity and exposes only the public member f
     globalThis.fetch = importedFetch;
     if (previousEnvironment.apiKey === undefined) delete process.env.GOOGLE_API_KEY;
     else process.env.GOOGLE_API_KEY = previousEnvironment.apiKey;
+    if (previousEnvironment.memberRange === undefined) delete process.env.GOOGLE_SHEETS_RANGE;
+    else process.env.GOOGLE_SHEETS_RANGE = previousEnvironment.memberRange;
     if (previousEnvironment.sessionSecret === undefined) delete process.env.APP_SESSION_SECRET;
     else process.env.APP_SESSION_SECRET = previousEnvironment.sessionSecret;
   }
