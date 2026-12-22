@@ -20,6 +20,7 @@ const styleSource = readFileSync(join(here, '..', 'style.css'), 'utf8');
 const indexSource = readFileSync(join(here, '..', 'index.html'), 'utf8');
 const mdtGuideSource = readFileSync(join(here, '..', 'js', 'mdt-guide.js'), 'utf8');
 const reportsAppSource = readFileSync(join(here, '..', 'assets', 'puls-1.5.4.html'), 'utf8');
+const reportOcrPayloadSource = readFileSync(join(here, '..', 'assets', 'puls-ocr-data.html'), 'utf8');
 const speedInsightsSource = readFileSync(join(here, '..', 'js', 'speed-insights.js'), 'utf8');
 const packageConfig = JSON.parse(readFileSync(join(here, '..', 'package.json'), 'utf8'));
 const packageLock = JSON.parse(readFileSync(join(here, '..', 'package-lock.json'), 'utf8'));
@@ -526,6 +527,13 @@ test('reports tab generates a coherent medical report and supports OCR', () => {
   assert.match(source, /puls-report-panel/);
   assert.match(source, /src="\/assets\/puls-1\.5\.4\.html\?theme=/);
   assert.match(reportsAppSource, /data-theme="standard"/);
+  assert.match(reportsAppSource, /async function loadOcrPayloads\(\)[\s\S]*fetch\('\/assets\/puls-ocr-data\.html\?v=20261223a'\)/);
+  assert.doesNotMatch(reportsAppSource, /<script[^>]+id="(?:lib|worker|binary|core|lang)"/);
+  assert.ok(statSync(join(here, '..', 'assets', 'puls-1.5.4.html')).size < 250_000, 'the initial reports app stays small');
+  assert.deepEqual(
+    [...reportOcrPayloadSource.matchAll(/<script[^>]+id="(lib|worker|binary|core|lang)"/g)].map(([, id]) => id).sort(),
+    ['binary', 'core', 'lang', 'lib', 'worker']
+  );
   assert.doesNotMatch(reportsAppSource, />PULS(?:\s|<)/i);
   assert.match(source, /function renderMdtGuideView\(\)/);
   assert.match(source, /SITE OVERWATCH/);

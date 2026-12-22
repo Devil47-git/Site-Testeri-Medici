@@ -2184,7 +2184,7 @@ function renderReportsView() {
   const editor = hasLeadershipCallsign(currentUser)
     ? '<div class="report-config-toolbar"><p>Poți actualiza intervențiile și textele generatorului pentru toți membrii.</p><button class="outline" type="button" id="report-config-open">Editează structura</button></div>'
     : '';
-  return `<section class="panel report-panel puls-report-panel">${editor}<iframe class="puls-reports-frame" src="/assets/puls-1.5.4.html?theme=${encodeURIComponent(themeParam)}&v=20261221c" title="Rapoarte Medicale — Eclipse Medical Department" allow="clipboard-write"></iframe></section>`;
+  return `<section class="panel report-panel puls-report-panel">${editor}<iframe class="puls-reports-frame" src="/assets/puls-1.5.4.html?theme=${encodeURIComponent(themeParam)}&v=20261223a" title="Rapoarte Medicale — Eclipse Medical Department" allow="clipboard-write"></iframe></section>`;
 }
 let reportConfigDraft = null;
 let reportConfigDefaultIds = new Set();
