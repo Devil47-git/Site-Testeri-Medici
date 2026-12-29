@@ -71,7 +71,7 @@ export default async function handler(req, res) {
     const effectiveRow = [...row];
     effectiveRow[10] = functionsForDepartmentRow(row, functionOverrides);
     const user = mapSheetRowToUser(effectiveRow, discordUser);
-    void persistAvatarHash(user, discordUser);
+    await persistAvatarHash(user, discordUser);
     if (grant) {
       user.grantMode = grant.grantMode || '';
       user.grantedTests = effectiveTestsForMember(user.functions, grant, user.csNum, user.rank, user.dept);

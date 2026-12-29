@@ -7,7 +7,6 @@ import { accessFor, automaticCoreTestsForMember, callsignNumber as accessCallsig
 import { canResetTestCounts, discordTesterMentionPayload, createAdmissionEmbed, createAdmissionTesterComponents, webhookComponentsUrl, webhookWaitUrl, webhookIdentity, createAlsResultEmbed, createSpecialtyResultEmbed, specialtyNotificationDetails, createMedicalCertificateComponents, createMedicalCertificateEmbeds, medicalCertificateNumberForRow, withMedicalCertificateCounts, bonusEntryFromRow } from '../api/access/test-results.js';
 import { cooldownPayersFromRows, statusFromRow } from '../api/access/directory.js';
 import { cooldownIsActive, failedTestCooldownExpiry, parseCooldownS } from '../lib/access/cooldowns.js';
-import { adventWinnerWeight, canViewAdventParticipants, isAdventWinnerEligible, weightedAdventWinner } from '../api/access/advent-calendar.js';
 import { applyBundledParachutismRequirements } from '../lib/test-definitions-store.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -26,7 +25,6 @@ const packageConfig = JSON.parse(readFileSync(join(here, '..', 'package.json'), 
 const packageLock = JSON.parse(readFileSync(join(here, '..', 'package-lock.json'), 'utf8'));
 const vercelConfig = JSON.parse(readFileSync(join(here, '..', 'vercel.json'), 'utf8').replace(/^\uFEFF/, ''));
 const directorySource = readFileSync(join(here, '..', 'api', 'access', 'directory.js'), 'utf8');
-const adventCalendarSource = readFileSync(join(here, '..', 'api', 'access', 'advent-calendar.js'), 'utf8');
 const grantsSource = readFileSync(join(here, '..', 'api', 'access', 'grants.js'), 'utf8');
 const testResultsSource = readFileSync(join(here, '..', 'api', 'access', 'test-results.js'), 'utf8');
 const serverSource = readFileSync(join(here, '..', 'server.js'), 'utf8');
@@ -167,44 +165,6 @@ test('guide navigation handlers are mapped before unsafe inline handlers are rem
     assert.ok(mapping >= 0 && mapping < cleanup, `${action} must be mapped before cleanup`);
   }
   assert.match(source, /event\.target\.closest\('\[data-guide-target\]'\)/);
-});
-
-test('Advent Calendar is visible to members and keeps registration restrictions', () => {
-  assert.match(indexSource, /id="advent-calendar-nav"[\s\S]*hidden/);
-  const permissionsSource = extract('renderAvailableTestsSubmenu');
-  const navigationSource = source.match(/function navigateTo\(view, \{ push = true \} = \{\}\) \{[\s\S]*?^\}/m)?.[0] || '';
-  const adventViewSource = extract('renderAdventCalendarView');
-  assert.match(permissionsSource, /adventCalendarNav\.hidden = !currentUser\?\.discordId/);
-  assert.doesNotMatch(permissionsSource, /adventCalendarNav\.hidden = !hasLeadershipCallsign/);
-  assert.match(navigationSource, /view === 'advent-calendar' && !currentUser\?\.discordId/);
-  assert.doesNotMatch(navigationSource, /view === 'advent-calendar' && !hasLeadershipCallsign/);
-  assert.doesNotMatch(adventViewSource, /Test mesaj extragere|advent-test-panel/);
-  assert.match(adventCalendarSource, /if \(!member\) return json\(res, 403/);
-  assert.doesNotMatch(adventCalendarSource, /preview-winner|send-test/);
-  assert.match(adventCalendarSource, /nowMs < new Date\(window\.openAt\)\.getTime\(\)/);
-  assert.match(adventCalendarSource, /nowMs >= new Date\(window\.closeAt\)\.getTime\(\)/);
-  assert.match(adventCalendarSource, /state\.participants\.some\(participant => participant\.discordId === requesterId\)/);
-});
-
-test('only callsigns 001 through 020 receive Advent participant names', () => {
-  assert.equal(canViewAdventParticipants(['', '', '001']), true);
-  assert.equal(canViewAdventParticipants(['', '', '020']), true);
-  assert.equal(canViewAdventParticipants(['', '', '021', '', 'Director']), false);
-  assert.equal(canViewAdventParticipants(['', '', '100', '', 'Director']), false);
-  assert.match(adventCalendarSource, /canViewParticipants \? \{\s*participantNames: state\.participants\.map\(participant => String\(participant\.name \|\| ''\)\.trim\(\)\)\.filter\(Boolean\)/);
-  assert.match(source, /const canViewParticipants = hasLeadershipCallsign\(currentUser\)/);
-  assert.match(source, /data-advent-participants aria-expanded="false"/);
-  assert.match(source, /participantNames\.map\(participantName => `<li>\$\{escapeHtml\(participantName\)\}<\/li>`\)/);
-});
-
-test('Advent participant lists refresh automatically and concurrent signups are serialized', () => {
-  assert.match(source, /hasLeadershipCallsign\(currentUser\)\) return;\s*loadAdventCalendar\(true\);\s*\}, 5000\)/);
-  assert.match(source, /if \(adventCalendarLoading\) \{\s*adventCalendarRefreshQueued = true;\s*adventCalendarQueuedLiveOnly = adventCalendarQueuedLiveOnly && liveOnly;\s*return;/);
-  assert.match(source, /dayData\.registered = true/);
-  assert.match(adventCalendarSource, /withAdventRegistrationLock\(date\.year, day, async \(\) => \{/);
-  assert.match(adventCalendarSource, /adventRedis\.command\('SET', lockKey, lockToken, 'NX', 'EX', '30'\)/);
-  assert.match(adventCalendarSource, /req\.query\?\.view === 'participants'[\s\S]*readAdventStates\(date\.year\)/);
-  assert.doesNotMatch(source, /fiecare câștig anterior reduce cumulativ/);
 });
 
 test('Vercel Speed Insights loads from the deployed built-in endpoint', () => {
@@ -380,37 +340,6 @@ test('member cards group by rank and stack callsign above the name', () => {
 test('admin panel does not show the restore test counts action', () => {
   assert.doesNotMatch(indexSource, /admin-restore-tests|Restaurează Teste/);
   assert.doesNotMatch(source, /restoreTestCounts|admin-restore-tests/);
-});
-
-test('Advent repeat winners receive 10% less draw weight per win', () => {
-  assert.equal(adventWinnerWeight(0), 1_000_000);
-  assert.equal(adventWinnerWeight(1), 900_000);
-  assert.equal(adventWinnerWeight(2), 810_000);
-  const participants = [{ discordId: 'previous-winner' }, { discordId: 'new-participant' }];
-  const selected = weightedAdventWinner(
-    participants,
-    new Map([['discord:previous-winner', 1]]),
-    totalWeight => {
-      assert.equal(totalWeight, 1_900_000);
-      return 950_000;
-    }
-  );
-  assert.equal(selected.discordId, 'new-participant');
-  assert.match(adventCalendarSource, /weightedAdventWinner\(eligibleParticipants, previousWinsByKey\)/);
-});
-
-test('Advent leadership may register but is ineligible to win on every day', () => {
-  for (let callsign = 1; callsign <= 20; callsign++) {
-    const participant = { callsign: String(callsign).padStart(3, '0'), name: `Leader ${callsign}` };
-    for (let day = 1; day <= 24; day++) assert.equal(isAdventWinnerEligible(participant, day), false);
-  }
-
-  for (const name of ['Marius Mark', 'Antonio Shades', 'Xender NDC', 'Mihail Parvu', 'Erwin Moretti', 'Vlad Samson', 'AlMajdi Tariq']) {
-    for (let day = 1; day <= 24; day++) assert.equal(isAdventWinnerEligible({ name }, day), false);
-  }
-
-  assert.equal(isAdventWinnerEligible({ callsign: '021', name: 'Medic' }, 2), true);
-  assert.equal(isAdventWinnerEligible({ callsign: '400', name: 'Medic' }, 1), false);
 });
 
 test('SMULS, Moto, Pilot, and parachutism test pages show their fixed corner logos', () => {
