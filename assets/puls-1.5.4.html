@@ -623,7 +623,7 @@ reasonMenu.value=''
 }
 $('#reasonChoice').hidden=options.length<2
 const reason=(options.find(([k])=>k===preferredReason)||options[0])?.[1]
-const title=name&&confirmedCode&&reason?[name.replace(/\s+/g,' '),'Cod '+confirmedCode,reason].join(' - '):''
+const title=confirmedCode&&reason?['Cod '+confirmedCode,reason].join(' - '):''
 if(headline.textContent!==title){clearTimeout(titleCopyTimer);titleButton.textContent='Copiază triajul'}
 headline.textContent=title
 titleButton.disabled=!title
